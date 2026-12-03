@@ -5,6 +5,7 @@ import { branchWhere, checkBranch, permitted } from "./operation-access";
 import { can } from "./permissions";
 import { accountBalance, expenseDue, today } from "./finance-ledger";
 export type FinanceQuery = {
+  action?: string;
   id?: string;
   branch?: string;
   q?: string;

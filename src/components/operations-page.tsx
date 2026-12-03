@@ -65,18 +65,16 @@ export async function OperationsPage({
 }) {
   const user = await requireUser();
   const currentSession = await session();
-  // Resolve the alternative draft-only entry permission without trusting the browser.
-  const role = await tenantAccess(
+  const data = await tenantAccess(
     tenantId,
     "dashboard.view",
     false,
-    async (_, ctx) => ctx.role,
-  );
-  const data = await tenantAccess(
-    tenantId,
-    sectionPermission(role, section),
-    false,
-    (tx, ctx) => loadOperations(tx, ctx, section, query),
+    (tx, ctx) => {
+      // Preserve both entry and section permissions in the same scoped transaction.
+      if (!can(ctx.role, sectionPermission(ctx.role, section)))
+        throw new Error("You do not have permission for this action");
+      return loadOperations(tx, ctx, section, query);
+    },
   );
   const { ctx, customer, service, pkg, job, bill, receipt } = data,
     t = ctx.tenant,

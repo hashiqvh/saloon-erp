@@ -67,11 +67,13 @@ export async function SalonPage({
     end = new Date(start.getTime() + 86400000);
   const data = await tenantAccess(
     tenantId,
-    section === "services"
-      ? "services.view"
-      : section === "appointments"
-        ? "appointments.view"
-        : "dashboard.view",
+    section === "new-appointment"
+      ? "appointments.manage"
+      : section === "services"
+        ? "services.view"
+        : section === "appointments"
+          ? "appointments.view"
+          : "dashboard.view",
     false,
     async (tx, ctx) => {
       if (query.branch) await checkBranch(tx, ctx, query.branch);
@@ -151,7 +153,7 @@ export async function SalonPage({
     <Shell
       name={data.tenant.name}
       user={user.name}
-      section={section}
+      section={section === "new-appointment" ? "appointments" : section}
       links={workspaceLinks(tenantId, data.role)}
       color={data.tenant.color}
       appearance={user.appearance}
@@ -160,25 +162,94 @@ export async function SalonPage({
         <Heading
           eyebrow="SALON & BEAUTY"
           title={
-            section === "services"
-              ? "Treatments & services"
-              : section === "appointments"
-                ? "Appointment book"
-                : "A little care. A beautifully organised day."
+            section === "new-appointment"
+              ? "New appointment"
+              : section === "services"
+                ? "Treatments & services"
+                : section === "appointments"
+                  ? "Appointment book"
+                  : "A little care. A beautifully organised day."
           }
           description={
-            section === "services"
-              ? "Your treatment menu, prices and time with every client."
-              : "Your salon, your team and every appointment — all in one place."
+            section === "new-appointment"
+              ? "Choose a client, treatment and available time for their visit."
+              : section === "services"
+                ? "Your treatment menu, prices and time with every client."
+                : "Your salon, your team and every appointment — all in one place."
           }
         />
-        {section !== "services" && manage && (
-          <a className="primary" href="#new-appointment">
+        {section === "services" && servicesManage && (
+          <div className="page-actions">
+            <Link className="secondary" href={`${base}/new-combo`}>
+              Create a combo package
+            </Link>
+            <Link className="primary" href={`${base}/new-treatment`}>
+              <Plus size={17} aria-hidden="true" /> Add a treatment
+            </Link>
+          </div>
+        )}
+        {section !== "services" && section !== "new-appointment" && manage && (
+          <Link
+            className="primary"
+            href={`${base}/new-appointment?${new URLSearchParams({ date: day, ...(query.branch ? { branch: query.branch } : {}) })}`}
+          >
             <Plus size={17} /> New appointment
-          </a>
+          </Link>
         )}
       </div>
-      {section !== "services" ? (
+      {section === "new-appointment" ? (
+        <>
+          <Link
+            className="secondary"
+            href={`${base}/appointments?${new URLSearchParams({ date: day, ...(query.branch ? { branch: query.branch } : {}) })}`}
+          >
+            Back to appointments
+          </Link>
+          {manage && (
+            <Panel
+              title="Book an appointment"
+              description="Select a treatment, choose a free slot and record the booking source. All times are Asia/Dubai."
+            >
+              <BookingForm
+                tenantId={tenantId}
+                requestKey={randomUUID()}
+                day={day}
+                initialBranch={query.branch}
+                branches={data.branches.map((b) => ({
+                  id: b.id,
+                  name: b.name,
+                }))}
+                clients={data.clients.map((c) => ({ id: c.id, name: c.name }))}
+                staff={data.staff.map((e) => ({
+                  id: e.id,
+                  name: e.name,
+                  branchId: e.branchId,
+                }))}
+                services={data.services.map((s) => ({
+                  id: s.id,
+                  name: s.name,
+                  durationMinutes: s.durationMinutes,
+                  price: s.serviceFee.toFixed(2),
+                }))}
+                weddings={data.weddings.map((w) => ({
+                  id: w.id,
+                  branchId: w.branchId,
+                  name: `${data.clients.find((c) => c.id === w.customerId)?.name ?? "Wedding"} · ${w.eventDate}`,
+                }))}
+              />
+
+              <p className="muted">
+                Booking reserves time only. Create an invoice in Invoices and
+                record payment through Payments. Catalog and client selectors
+                show up to 500 records.
+              </p>
+            </Panel>
+          )}
+          {!manage && (
+            <p>Bookings are unavailable while this workspace is read-only.</p>
+          )}
+        </>
+      ) : section !== "services" ? (
         <>
           <div className="salon-datebar">
             <div>
@@ -390,46 +461,6 @@ export async function SalonPage({
               </div>
             </aside>
           </div>
-          {manage && (
-            <Panel
-              title="Book an appointment"
-              description="Select a treatment, choose a free slot and record the booking source. All times are Asia/Dubai."
-            >
-              <div id="new-appointment" />
-              <BookingForm
-                tenantId={tenantId}
-                requestKey={randomUUID()}
-                day={day}
-                branches={data.branches.map((b) => ({
-                  id: b.id,
-                  name: b.name,
-                }))}
-                clients={data.clients.map((c) => ({ id: c.id, name: c.name }))}
-                staff={data.staff.map((e) => ({
-                  id: e.id,
-                  name: e.name,
-                  branchId: e.branchId,
-                }))}
-                services={data.services.map((s) => ({
-                  id: s.id,
-                  name: s.name,
-                  durationMinutes: s.durationMinutes,
-                  price: s.serviceFee.toFixed(2),
-                }))}
-                weddings={data.weddings.map((w) => ({
-                  id: w.id,
-                  branchId: w.branchId,
-                  name: `${data.clients.find((c) => c.id === w.customerId)?.name ?? "Wedding"} · ${w.eventDate}`,
-                }))}
-              />
-
-              <p className="muted">
-                Booking reserves time only. Create an invoice in Invoices and
-                record payment through Payments. Catalog and client selectors
-                show up to 500 records.
-              </p>
-            </Panel>
-          )}
         </>
       ) : (
         <>
@@ -468,38 +499,12 @@ export async function SalonPage({
                   <strong>{money(Number(s.serviceFee))}</strong>
                 </div>
                 {servicesManage && (
-                  <details>
-                    <summary>Edit treatment</summary>
-                    <Form action={operate} label="Save treatment">
-                      <MutationFields tenantId={tenantId} op="salon.service" />
-                      <Hidden name="id" value={s.id} />
-                      <Field
-                        label="Treatment name"
-                        name="name"
-                        value={s.name}
-                      />
-                      <Field
-                        label="Category"
-                        name="category"
-                        value={s.category}
-                      />
-                      <Field
-                        label="Price before tax (AED)"
-                        name="price"
-                        type="number"
-                        min={0}
-                        value={s.serviceFee.toString()}
-                      />
-                      <Field
-                        label="Duration (minutes)"
-                        name="durationMinutes"
-                        type="number"
-                        min={5}
-                        max={480}
-                        value={s.durationMinutes}
-                      />
-                    </Form>
-                  </details>
+                  <Link
+                    className="secondary"
+                    href={`${base}/edit-treatment?id=${encodeURIComponent(s.id)}`}
+                  >
+                    Edit treatment
+                  </Link>
                 )}
               </Panel>
             ))}
@@ -514,63 +519,6 @@ export async function SalonPage({
                   offers.
                 </p>
               </div>
-            </Panel>
-          )}
-          {servicesManage && (
-            <Panel
-              title="Add a treatment"
-              description="Prices exclude tax. Bookings keep a snapshot of the price and duration."
-            >
-              <Form action={operate} label="Add treatment">
-                <MutationFields tenantId={tenantId} op="salon.service" />
-                <div className="grid two">
-                  <Field label="Treatment name" name="name" />
-                  <Field label="Category" name="category" />
-                  <Field
-                    label="Price before tax (AED)"
-                    name="price"
-                    type="number"
-                    min={0}
-                  />
-                  <Field
-                    label="Duration (minutes)"
-                    name="durationMinutes"
-                    type="number"
-                    min={5}
-                    max={480}
-                    value={60}
-                  />
-                </div>
-              </Form>
-            </Panel>
-          )}
-          {servicesManage && (
-            <Panel
-              title="Create a combo package"
-              description="Choose treatments and set one combo price. Their durations are added together; one stylist is reserved for the full combo."
-            >
-              <Form action={operate} label="Create combo">
-                <MutationFields tenantId={tenantId} op="salon.combo" />
-                <div className="grid two">
-                  <Field label="Combo name" name="name" />
-                  <Field
-                    label="Combo price before tax (AED)"
-                    name="price"
-                    type="number"
-                    min={0}
-                  />
-                </div>
-                <div className="combo-options">
-                  {data.services
-                    .filter((s) => s.category !== "Combo packages")
-                    .map((s) => (
-                      <label key={s.id}>
-                        <input type="checkbox" name="serviceIds" value={s.id} />
-                        {s.name} · {s.durationMinutes} min
-                      </label>
-                    ))}
-                </div>
-              </Form>
             </Panel>
           )}
         </>

@@ -1,5 +1,4 @@
-import { requireUser, tenantAccess } from "@/lib/auth";
-import { scoped } from "@/lib/db";
+import { tenantAccess } from "@/lib/auth";
 import { BranchSwitcher } from "./branch-switcher";
 import { Navigation } from "./navigation";
 import Link from "next/link";
@@ -199,25 +198,25 @@ export async function Shell({
   const tenantId = links
     .map((l) => l.href.match(/^\/t\/([^/]+)\//)?.[1])
     .find(Boolean);
-  const account = tenantId ? await requireUser() : null;
-  const branchData = tenantId
-    ? await tenantAccess(tenantId, "dashboard.view", false, async (tx, ctx) =>
-        tx.branch.findMany({
-          where: {
-            tenantId,
-            active: true,
-            ...(!ctx.role.owner ? { id: { in: ctx.member.branchIds } } : {}),
-          },
-          select: { id: true, name: true },
-          orderBy: { name: "asc" },
-        }),
-      )
-    : [];
-  const membershipCount = account
-    ? await scoped(account.id, "", false, (tx) =>
-        tx.membership.count({ where: { userId: account.id, active: true } }),
-      )
-    : 0;
+  const shellData = tenantId
+    ? await tenantAccess(tenantId, "dashboard.view", false, async (tx, ctx) => {
+        const [branches, membershipCount] = await Promise.all([
+          tx.branch.findMany({
+            where: {
+              tenantId,
+              active: true,
+              ...(!ctx.role.owner ? { id: { in: ctx.member.branchIds } } : {}),
+            },
+            select: { id: true, name: true },
+            orderBy: { name: "asc" },
+          }),
+          tx.membership.count({ where: { userId: ctx.userId, active: true } }),
+        ]);
+        return { branches, membershipCount };
+      })
+    : { branches: [], membershipCount: 0 };
+  const branchData = shellData.branches;
+  const membershipCount = shellData.membershipCount;
   const selectedBranch = tenantId
     ? ((await cookies()).get(`branch-${tenantId}`)?.value ?? "")
     : "";

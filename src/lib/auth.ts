@@ -1,10 +1,12 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, scoped, type Tx } from "./db";
 import { digest, token } from "./crypto";
 import { can, writable, type Permission } from "./permissions";
 import { requestDomain } from "./request-domain";
-export async function session() {
+// Deduplicate only within a server render; never share authentication across requests.
+export const session = cache(async function session() {
   const raw = (await cookies()).get("saloon_session")?.value;
   if (!raw) return null;
   const s = await db.session.findUnique({
@@ -25,7 +27,7 @@ export async function session() {
     if (!member?.active) return null;
   }
   return s;
-}
+});
 export async function requireUser() {
   const s = await session();
   if (!s) redirect("/login");

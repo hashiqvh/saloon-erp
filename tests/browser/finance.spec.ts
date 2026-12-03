@@ -173,6 +173,7 @@ test("expense draft → private attachment → approval → partial payment → 
   await pay.getByRole("button", { name: "Record supplier payment" }).click();
   await expect(page.getByText("BANK-PAY-1", { exact: false })).toBeVisible();
   await page.goto(`/t/${tenantId}/accounts`);
+  await page.getByRole("link", { name: "Record income", exact: true }).click();
   const income = panel(page, "Record direct income");
   await income.getByLabel("Account", { exact: true }).selectOption(bankId);
   await income.getByLabel("Amount (AED)", { exact: true }).fill("150");
@@ -180,6 +181,12 @@ test("expense draft → private attachment → approval → partial payment → 
     .getByLabel("Reason / description")
     .fill("Other operational income");
   await income.getByRole("button", { name: "Record income" }).click();
+  await expect(
+    income.getByText("Changes saved.", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Back to accounts & income", exact: true })
+    .click();
   await expect(
     page.getByRole("cell", { name: "Other operational income", exact: true }),
   ).toBeVisible();
@@ -196,7 +203,7 @@ test("expense draft → private attachment → approval → partial payment → 
   await page.goto(`/t/${tenantId}/closing`);
   await page.getByRole("button", { name: "Submit daily closing" }).click();
   await expect(
-    page.getByText("Submitted for approval.", { exact: false }),
+    page.getByRole("heading", { name: "Daily closing submitted", exact: true }),
   ).toBeVisible();
   await page.goto(`/t/${tenantId}/approvals`);
   const pending = page
@@ -207,6 +214,7 @@ test("expense draft → private attachment → approval → partial payment → 
   await pending.getByRole("button", { name: "Save decision" }).click();
   await expect(pending).toHaveCount(0);
   await page.goto(`/t/${tenantId}/accounts`);
+  await page.getByRole("link", { name: "Record income", exact: true }).click();
   const locked = panel(page, "Record direct income");
   await locked.getByLabel("Account", { exact: true }).selectOption(bankId);
   await locked.getByLabel("Amount (AED)", { exact: true }).fill("10");

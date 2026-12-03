@@ -1,3 +1,4 @@
+import { SalonServiceEditor } from "@/components/salon-service-editor";
 import { SalonBusinessPage } from "@/components/salon-business-page";
 import { SalonPage } from "@/components/salon-page";
 import { JobDashboard } from "@/components/job-dashboard";
@@ -47,6 +48,7 @@ export default async function Workspace({
     to?: string;
     employee?: string;
     documentId?: string;
+    action?: string;
     serviceId?: string;
     id?: string;
     edit?: string;
@@ -63,7 +65,22 @@ export default async function Workspace({
 }) {
   const { tenantId, section } = await params;
   const query = await searchParams;
-  if (["inventory","weddings","schedule","payroll","whatsapp"].includes(section)) return <SalonBusinessPage tenantId={tenantId} section={section}/>;
+  if (["new-treatment", "edit-treatment", "new-combo"].includes(section))
+    return (
+      <SalonServiceEditor tenantId={tenantId} section={section} id={query.id} />
+    );
+  if (
+    ["inventory", "weddings", "schedule", "payroll", "whatsapp"].includes(
+      section,
+    )
+  )
+    return (
+      <SalonBusinessPage
+        tenantId={tenantId}
+        section={section}
+        action={query.action}
+      />
+    );
   if (section === "team") redirect(`/t/${tenantId}/employees`);
   if (query.branch === undefined) {
     const selected = (await cookies()).get(`branch-${tenantId}`)?.value;
@@ -87,7 +104,12 @@ export default async function Workspace({
           )?.id,
       );
   }
-  if (["overview", "appointments", "services"].includes(section) && !query.id)
+  if (
+    ["overview", "appointments", "new-appointment", "services"].includes(
+      section,
+    ) &&
+    !query.id
+  )
     return <SalonPage tenantId={tenantId} section={section} query={query} />;
   if (["service-pricing", "application-workflows"].includes(section))
     return <BlueprintSettings tenantId={tenantId} section={section} />;

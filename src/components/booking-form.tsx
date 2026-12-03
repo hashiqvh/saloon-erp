@@ -9,6 +9,7 @@ export function BookingForm({
   tenantId,
   requestKey,
   day,
+  initialBranch,
   branches,
   clients,
   services,
@@ -18,13 +19,14 @@ export function BookingForm({
   tenantId: string;
   requestKey: string;
   day: string;
+  initialBranch?: string;
   branches: Option[];
   clients: Option[];
   services: (Option & { durationMinutes: number; price: string })[];
   staff: (Option & { branchId: string })[];
   weddings: (Option & { branchId: string })[];
 }) {
-  const [branch, setBranch] = useState(branches[0]?.id ?? ""),
+  const [branch, setBranch] = useState(initialBranch ?? branches[0]?.id ?? ""),
     [service, setService] = useState(""),
     [date, setDate] = useState(day),
     [employee, setEmployee] = useState(""),
