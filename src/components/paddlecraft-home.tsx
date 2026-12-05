@@ -7,6 +7,8 @@ import { PaddlecraftShell } from "./paddlecraft-shell";
 import { ShopToggle } from "./shop-toggle";
 import { ServiceCompleteDialog } from "./service-complete-dialog";
 import { CustomerInForm } from "./customer-in-form";
+import { QueueStatCard } from "./queue-stat-card";
+import { SalesPrivacyCard } from "./sales-privacy-card";
 import { ExternalLink } from "lucide-react";
 
 const activityLabels: Record<string, string> = {
@@ -146,18 +148,17 @@ export async function PaddlecraftHome({
 
           {/* ── Stat cards ── */}
           <div className="stats">
-            <div className="stat">
-              <span>Active queue</span>
-              <strong>{String(stats.queueWaiting).padStart(2, "0")}</strong>
-            </div>
+            <QueueStatCard
+              tenantId={tenantId}
+              branchId={selectedBranch.id}
+              queueWaiting={stats.queueWaiting}
+              editable={data.editable}
+            />
             <div className="stat">
               <span>Served today</span>
               <strong>{stats.customersServedToday}</strong>
             </div>
-            <div className="stat">
-              <span>{"Today's sales"}</span>
-              <strong>₹{Number(stats.todaySales).toLocaleString("en-IN")}</strong>
-            </div>
+            <SalesPrivacyCard amount={Number(stats.todaySales).toLocaleString("en-IN")} />
             <div className="stat">
               <span>Page views</span>
               <strong>{stats.pageViewsToday}</strong>

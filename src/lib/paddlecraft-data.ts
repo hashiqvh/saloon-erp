@@ -77,10 +77,13 @@ export async function dashboardStats(
     db.pageView.findUnique({ where: { tenantId_date: { tenantId, date: today } } }),
   ]);
 
-  const customersIn = allEvents.filter((e) => e.kind === "customer_in").length;
   const completions = allEvents.filter((e) => e.kind === "service_complete");
   const served = completions.length;
-  const queueWaiting = Math.max(0, customersIn - served);
+  // Sum quantity for all non-service_complete events (customer_in = +1, queue_adjust = -N)
+  const netAdditions = allEvents
+    .filter((e) => e.kind !== "service_complete")
+    .reduce((sum, e) => sum + (e.quantity ?? 1), 0);
+  const queueWaiting = Math.max(0, netAdditions - served);
   const todaySales = completions.reduce(
     (sum, e) => sum.plus(e.amountPaid ?? 0),
     new Decimal(0),

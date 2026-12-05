@@ -10,6 +10,7 @@ export const paddlecraftPermissions: Record<string, Permission> = {
   "shop.close": "settings.manage",
   "queue.customerIn": "dashboard.view",
   "queue.serviceComplete": "dashboard.view",
+  "queue.adjust": "dashboard.view",
 };
 
 const val = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -116,6 +117,56 @@ export async function runPaddlecraft(
     });
     await audit(tx, ctx.userId, tenantId, op, branchId);
     return { success: `Sale of ₹${amount} recorded.` };
+  }
+
+  if (op === "queue.adjust") {
+    const adjustment = z
+      .number()
+      .int()
+      .min(-20)
+      .max(-1)
+      .parse(Number(val(f, "adjustment")));
+    const reason = val(f, "reason").slice(0, 200) || "Manual correction";
+
+    // Compute current queue count inside the same transaction (serializable)
+    const allEvents = await tx.queueEvent.findMany({
+      where: { tenantId, branchId },
+      select: { kind: true, quantity: true },
+    });
+    const served = allEvents.filter((e) => e.kind === "service_complete").length;
+    const netAdditions = allEvents
+      .filter((e) => e.kind !== "service_complete")
+      .reduce((sum, e) => sum + (e.quantity ?? 1), 0);
+    const currentQueue = Math.max(0, netAdditions - served);
+
+    if (currentQueue + adjustment < 0) {
+      throw new Error(
+        `Cannot reduce queue below zero (current: ${currentQueue}, adjustment: ${adjustment}).`,
+      );
+    }
+
+    const newCount = currentQueue + adjustment;
+
+    await tx.queueEvent.create({
+      data: {
+        tenantId,
+        branchId,
+        kind: "queue_adjust",
+        quantity: adjustment,
+        recordedBy: ctx.userId,
+        ref: reason,
+      },
+    });
+    await tx.activityEvent.create({
+      data: {
+        tenantId,
+        branchId,
+        kind: "queue_adjust",
+        detail: `Queue corrected from ${currentQueue} to ${newCount}. Reason: ${reason}`,
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, branchId);
+    return { success: `Queue adjusted to ${newCount}.` };
   }
 
   throw new Error("Unknown paddlecraft operation");

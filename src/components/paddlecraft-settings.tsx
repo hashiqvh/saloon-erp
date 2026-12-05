@@ -5,6 +5,7 @@ import { PaddlecraftShell } from "./paddlecraft-shell";
 import { Heading, Panel, Field, Hidden, Badge } from "./ui";
 import { Form } from "./form";
 import { mutate } from "@/app/actions";
+import { AppearancePicker } from "./appearance-picker";
 
 export async function PaddlecraftSettings({ tenantId }: { tenantId: string }) {
   const user = await requireUser();
@@ -84,6 +85,14 @@ export async function PaddlecraftSettings({ tenantId }: { tenantId: string }) {
       {!editable && (
         <p className="notice warning">Subscription expired — workspace is read-only.</p>
       )}
+
+      {/* Appearance */}
+      <Panel
+        title="Appearance"
+        description="Choose your preferred colour scheme for this device."
+      >
+        <AppearancePicker tenantId={tenantId} current={user.appearance} />
+      </Panel>
 
       {/* Salon profile */}
       <Panel

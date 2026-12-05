@@ -866,6 +866,7 @@ model QueueEvent {
  tenantId   String
  branchId   String
  kind       String
+ quantity   Int      @default(1)
  amountPaid Decimal? @db.Decimal(14,2)
  ref        String   @default("")
  recordedBy String
