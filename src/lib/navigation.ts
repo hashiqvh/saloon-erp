@@ -110,6 +110,10 @@ export const sections: {
     permission: "subscription.view",
   },
   { key: "audit", label: "Audit log", permission: "audit.view" },
+  { key: "paddlecraft-home", label: "Home", permission: "dashboard.view" },
+  { key: "paddlecraft-analytics", label: "Analytics", permission: "dashboard.view" },
+  { key: "paddlecraft-ledger", label: "Ledger", permission: "finance.view" },
+  { key: "paddlecraft-settings", label: "Settings", permission: "settings.manage" },
 ];
 export const operationalSections = [
   "customers",
@@ -168,7 +172,7 @@ export function workspaceLinks(
     .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))
     .filter(
       (s) =>
-        !["application-workflows", "service-locations"].includes(s.key) &&
+        !["application-workflows", "service-locations", "paddlecraft-home", "paddlecraft-analytics", "paddlecraft-ledger", "paddlecraft-settings"].includes(s.key) &&
         can(role, sectionPermission(role, s.key)),
     )
     .map((s) => ({
@@ -193,3 +197,20 @@ export const platformLinks = [
   ["payments", "Payments"],
   ["audit", "Audit log"],
 ].map(([key, label]) => ({ key, label, href: `/platform?tab=${key}` }));
+
+export const paddlecraftTabKeys = [
+  "paddlecraft-home",
+  "paddlecraft-analytics",
+  "paddlecraft-ledger",
+  "paddlecraft-settings",
+] as const;
+
+export function paddlecraftLinks(
+  tenantId: string,
+  role: { owner: boolean; permissions: string[] },
+) {
+  return paddlecraftTabKeys
+    .map((key) => sections.find((s) => s.key === key)!)
+    .filter((s) => s && can(role, sectionPermission(role, s.key)))
+    .map((s) => ({ key: s.key, label: s.label, href: `/t/${tenantId}/${s.key}` }));
+}

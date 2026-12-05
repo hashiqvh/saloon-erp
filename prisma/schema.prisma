@@ -849,3 +849,46 @@ model WhatsAppMessage {
  createdAt DateTime @default(now())
  @@index([tenantId,status])
 }
+
+model ShopState {
+ id           String    @id @default(cuid())
+ tenantId     String
+ branchId     String
+ status       String    @default("closed")
+ reopenAt     DateTime?
+ closedReason String    @default("")
+ updatedAt    DateTime  @updatedAt
+ @@unique([tenantId,branchId])
+}
+
+model QueueEvent {
+ id         String   @id @default(cuid())
+ tenantId   String
+ branchId   String
+ kind       String
+ amountPaid Decimal? @db.Decimal(14,2)
+ ref        String   @default("")
+ recordedBy String
+ createdAt  DateTime @default(now())
+ @@unique([tenantId,id])
+ @@index([tenantId,branchId,createdAt])
+}
+
+model ActivityEvent {
+ id        String   @id @default(cuid())
+ tenantId  String
+ branchId  String
+ kind      String
+ detail    String   @default("")
+ createdAt DateTime @default(now())
+ @@unique([tenantId,id])
+ @@index([tenantId,branchId,createdAt])
+}
+
+model PageView {
+ id       String @id @default(cuid())
+ tenantId String
+ date     String
+ count    Int    @default(0)
+ @@unique([tenantId,date])
+}

@@ -7,6 +7,10 @@ import { PettyCashPage } from "@/components/petty-cash-page";
 import { ReportsPage } from "@/components/reports-page";
 import { NotificationsPage } from "@/components/notifications-page";
 import { BlueprintSettings } from "@/components/blueprint-settings";
+import { PaddlecraftHome } from "@/components/paddlecraft-home";
+import { PaddlecraftAnalytics } from "@/components/paddlecraft-analytics";
+import { PaddlecraftLedger } from "@/components/paddlecraft-ledger";
+import { PaddlecraftSettings } from "@/components/paddlecraft-settings";
 import { cookies } from "next/headers";
 import { BankDetailsPage } from "@/components/bank-details-page";
 import { ServiceSettingsPage } from "@/components/service-settings-page";
@@ -82,6 +86,27 @@ export default async function Workspace({
       />
     );
   if (section === "team") redirect(`/t/${tenantId}/employees`);
+  if (section === "paddlecraft-home")
+    return <PaddlecraftHome tenantId={tenantId} branchId={query.branch} />;
+  if (section === "paddlecraft-analytics")
+    return (
+      <PaddlecraftAnalytics
+        tenantId={tenantId}
+        branchId={query.branch}
+        filter={query.tab ?? "monthly"}
+      />
+    );
+  if (section === "paddlecraft-ledger")
+    return (
+      <PaddlecraftLedger
+        tenantId={tenantId}
+        branchId={query.branch}
+        filter={query.tab ?? "monthly"}
+        category={query.category ?? "financial"}
+      />
+    );
+  if (section === "paddlecraft-settings")
+    return <PaddlecraftSettings tenantId={tenantId} />;
   if (query.branch === undefined) {
     const selected = (await cookies()).get(`branch-${tenantId}`)?.value;
     if (selected)

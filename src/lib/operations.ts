@@ -1,5 +1,6 @@
 import { businessPermissions, runBusiness } from "./salon-business";
 import { salonPermissions, runSalon } from "./salon-operations";
+import { paddlecraftPermissions, runPaddlecraft } from "./paddlecraft-operations";
 import { createInvoiceJob } from "./invoice-job";
 import { jobWorkflow, type JobItem } from "./job-workflow";
 import { queueJobStatus } from "./notifications";
@@ -66,6 +67,7 @@ import { putObject, fileType } from "./storage";
 export const operationPermissions: Record<string, Permission> = {
   ...salonPermissions,
   ...businessPermissions,
+  ...paddlecraftPermissions,
   "petty.configure": "settings.manage",
   "petty.expense": "pettycash.manage",
   "petty.submit": "pettycash.manage",
@@ -278,6 +280,8 @@ export async function runOperation(
     result = await runBusiness(tx, ctx, op, f);
   } else if (salonPermissions[op]) {
     result = await runSalon(tx, ctx, op, f);
+  } else if (paddlecraftPermissions[op]) {
+    result = await runPaddlecraft(tx, ctx, op, f);
   } else if (op.startsWith("petty.")) {
     result = await runPetty(tx, ctx, op, f, file);
   } else if (blueprintPermissions[op]) {
