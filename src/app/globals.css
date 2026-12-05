@@ -4024,3 +4024,21 @@ input[type="file"]::file-selector-button:hover {
   background: #e6f4ec;
   color: #1a6b3c;
 }
+
+/* ── Dark mode: inputs stand out from card surface ───────────────── */
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+  [data-theme="system"] select,
+  [data-theme="system"] textarea {
+    background: var(--soft);
+    border-color: var(--line);
+    color: var(--text);
+  }
+}
