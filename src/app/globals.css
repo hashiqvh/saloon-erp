@@ -2976,290 +2976,314 @@ input[type="file"]::file-selector-button:hover {
   .chart-bars { height: 140px; }
 }
 
-/* ── Paddlecraft Shell — Mobile App Layout ──────────────────────── */
 
-/* Hide desktop shell on mobile, show mobile shell on mobile */
-.pc-desktop-shell { display: contents; }
-.pc-mobile-shell  { display: none; }
+/* ══════════════════════════════════════════════════════════════════
+   PADDLECRAFT SHELL — single shell, children rendered once
+   Desktop: sidebar nav (inherits existing .shell / .sidebar styles)
+   Mobile:  fixed top bar + fixed bottom tab nav
+   ══════════════════════════════════════════════════════════════════ */
 
+/* Mobile nav hidden by default (desktop view) */
+.pc-topbar      { display: none; }
+.pc-bottom-nav  { display: none; }
+
+/* ── MOBILE LAYOUT (≤760px) ───────────────────────────────────── */
 @media (max-width: 760px) {
-  .pc-desktop-shell { display: none; }
-  .pc-mobile-shell  {
+
+  /* Hide desktop sidebar on mobile */
+  .pc-shell .pc-sidebar  { display: none; }
+  .pc-shell .pc-desktop-topbar  { display: none; }
+  .pc-shell .pc-desktop-footer  { display: none; }
+
+  /* Main area takes full width, no sidebar offset */
+  .pc-shell .pc-main {
+    margin-left: 0 !important;
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    min-height: 100vh;
+  }
+
+  /* Content fills space between top bar and bottom nav */
+  .pc-shell .pc-content {
+    padding: 16px 16px calc(80px + env(safe-area-inset-bottom, 0px));
+    padding-top: 16px;
+    max-width: 100%;
+  }
+
+  /* ── Top app bar ── */
+  .pc-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: 56px;
+    padding: 0 14px;
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Push main content below the top bar */
+  .pc-shell .pc-main { padding-top: 56px; }
+
+  .pc-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+  .pc-topbar-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    background: var(--brand, #34363a);
+    color: #fff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pc-topbar-logo {
+    flex-shrink: 0;
+    height: 30px;
+    max-width: 70px;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .pc-topbar-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .pc-topbar-profile {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    border-radius: 50%;
+  }
+  .pc-topbar-profile:hover { color: var(--text); }
+
+  /* ── Bottom tab nav ── */
+  .pc-bottom-nav {
+    display: flex;
+    align-items: stretch;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--sidebar);
+    border-top: 1.5px solid var(--line);
+  }
+  .pc-bottom-nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 4px;
+    transition: color .12s;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+  }
+  .pc-bottom-nav a::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: var(--brand, #34363a);
+    border-radius: 0 0 2px 2px;
+    opacity: 0;
+    transition: opacity .12s;
+  }
+  .pc-bottom-nav a.active {
+    color: var(--brand, #34363a);
+    font-weight: 700;
+  }
+  .pc-bottom-nav a.active::after { opacity: 1; }
+
+  /* ── Mobile page heading ── */
+  .pc-shell .heading { margin-bottom: 16px; }
+  .pc-shell h1       { font-size: 22px; }
+  .pc-shell .eyebrow { font-size: 10px; letter-spacing: 1.4px; }
+
+  /* ── Filter chips — horizontal scroll strip ── */
+  .pc-shell .filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .pc-shell .filter-row::-webkit-scrollbar { display: none; }
+
+  /* ── Stats — 2-col grid, no overflow ── */
+  .pc-shell .stats { gap: 10px; }
+  @media (max-width: 380px) {
+    .pc-shell .stats { grid-template-columns: 1fr; }
+  }
+
+  /* ── Panel ── */
+  .pc-shell .panel { border-radius: 14px; }
+  .pc-shell .panel-head h2 { font-size: 15px; }
+
+  /* ── Thumb-friendly quick action buttons ── */
+  .pc-shell .quick-action-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .pc-shell .quick-action-grid button.primary,
+  .pc-shell .quick-action-grid button[class~="primary"] {
+    min-height: 72px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 14px;
+    width: 100%;
+  }
+  .pc-shell .quick-action-grid .form fieldset { display: contents; }
+
+  /* ── Shop open/close ── */
+  .pc-shell .shop-open-btn,
+  .pc-shell .shop-close-btn {
+    width: 100%;
+    min-height: 60px;
+    border-radius: 14px;
+    font-size: 17px;
+  }
+
+  /* ── Recent activity pills ── */
+  .activity-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .activity-pill {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .activity-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand, #34363a);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .activity-pill-body { flex: 1; min-width: 0; }
+  .activity-pill-label { font-size: 13px; font-weight: 500; }
+  .activity-pill-detail { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .activity-pill-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+
+  /* ── Card-style table rows on mobile ── */
+  .pc-shell .table-wrap table { display: block; }
+  .pc-shell .table-wrap thead { display: none; }
+  .pc-shell .table-wrap tbody { display: flex; flex-direction: column; gap: 8px; }
+  .pc-shell .table-wrap tfoot { display: block; }
+  .pc-shell .table-wrap tr {
+    display: grid;
+    grid-template-columns: 1fr;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    gap: 4px;
+  }
+  .pc-shell .table-wrap td {
+    display: block;
+    border: none;
+    padding: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .pc-shell .table-wrap td.num { text-align: left; }
+  .pc-shell .table-wrap tfoot tr {
+    background: color-mix(in srgb, var(--brand,#34363a) 6%, transparent);
+    border-color: var(--brand,#34363a);
+  }
+
+  /* ── Analytics chart ── */
+  .pc-shell .chart-bars { height: 150px; }
+  .pc-shell .chart-bar-col { min-width: 24px; }
+  .pc-shell .chart-label { font-size: 9px; }
+
+  /* ── Ledger toolbar ── */
+  .pc-shell .ledger-toolbar {
+    justify-content: stretch;
+    margin-bottom: 12px;
+  }
+  .pc-shell .ledger-toolbar a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    text-align: center;
+  }
+
+  /* ── Dialog ── */
+  .pc-shell .dialog-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .pc-shell .dialog {
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    max-width: 100%;
+    box-shadow: 0 -8px 40px rgba(0,0,0,.14);
+  }
+  .pc-shell .close-options { gap: 12px; }
+  .pc-shell .close-options label.check {
+    min-height: 48px;
+    padding: 10px 14px;
     background: var(--bg);
-    color: var(--text);
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    gap: 12px;
   }
-}
-
-/* ── Top App Bar ─────────────────────────────────────────────────── */
-.pc-topbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 200;
-  height: 56px;
-  background: var(--sidebar);
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  gap: 12px;
-}
-
-.pc-topbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  overflow: hidden;
-  flex: 1;
-  min-width: 0;
-}
-
-.pc-topbar-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  background: var(--brand, #34363a);
-  color: #fff;
-  border-radius: 8px;
-  flex-shrink: 0;
-}
-
-.pc-topbar-logo {
-  height: 32px;
-  width: auto;
-  max-width: 80px;
-  object-fit: contain;
-  border-radius: 6px;
-  flex-shrink: 0;
-}
-
-.pc-topbar-name {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text);
-}
-
-.pc-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.pc-topbar-profile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  color: var(--muted);
-  transition: color .15s;
-}
-
-.pc-topbar-profile:hover { color: var(--text); }
-
-/* ── Scrollable Content ──────────────────────────────────────────── */
-.pc-content {
-  flex: 1;
-  overflow-y: auto;
-  margin-top: 56px;
-  padding: 20px 16px calc(72px + env(safe-area-inset-bottom, 0px));
-}
-
-/* Headings inside mobile shell */
-.pc-mobile-shell .heading { margin-bottom: 20px; }
-.pc-mobile-shell h1       { font-size: 22px; }
-.pc-mobile-shell .eyebrow { font-size: 10px; }
-
-/* ── Bottom Tab Navigation ───────────────────────────────────────── */
-.pc-bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 200;
-  height: calc(60px + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--sidebar);
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: stretch;
-}
-
-.pc-bottom-nav a {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--muted);
-  text-decoration: none;
-  padding: 8px 4px;
-  transition: color .15s, background .15s;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.pc-bottom-nav a:hover,
-.pc-bottom-nav a:active {
-  background: color-mix(in srgb, var(--brand, #34363a) 8%, transparent);
-  color: var(--text);
-}
-
-.pc-bottom-nav a.active {
-  color: var(--brand, #34363a);
-}
-
-.pc-bottom-nav a svg { flex-shrink: 0; }
-
-/* Dark mode adjustments for pc-shell */
-@media (prefers-color-scheme: dark) {
-  .pc-mobile-shell[data-theme="system"] .pc-topbar,
-  .pc-mobile-shell[data-theme="system"] .pc-bottom-nav {
-    background: #1e2023;
-    border-color: #2e3035;
+  .pc-shell .close-options label.check:has(input:checked) {
+    border-color: var(--brand, #34363a);
+    background: color-mix(in srgb, var(--brand,#34363a) 6%, transparent);
   }
-}
-.pc-mobile-shell[data-theme="dark"] .pc-topbar,
-.pc-mobile-shell[data-theme="dark"] .pc-bottom-nav {
-  background: #1e2023;
-  border-color: #2e3035;
-}
+  .pc-shell .dialog-actions { gap: 10px; }
+  .pc-shell .dialog-actions button { min-height: 50px; font-size: 15px; }
 
-/* ── Mobile Content Improvements ────────────────────────────────── */
+} /* end @media max-width:760px */
 
-/* Thumb-friendly quick action buttons inside pc-mobile-shell */
-.pc-mobile-shell .quick-action-grid {
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+/* ── Desktop: hide mobile-only elements ───────────────────────── */
+@media (min-width: 761px) {
+  .pc-topbar     { display: none !important; }
+  .pc-bottom-nav { display: none !important; }
 }
-.pc-mobile-shell .quick-action-grid button.primary,
-.pc-mobile-shell .quick-action-grid .service-complete-btn {
-  min-height: 72px;
-  font-size: 16px;
-  font-weight: 600;
-  border-radius: 14px;
-  padding: 12px 8px;
-}
-@media (max-width: 400px) {
-  .pc-mobile-shell .quick-action-grid { grid-template-columns: 1fr; }
-}
-
-/* Full-width shop toggle buttons on mobile */
-.pc-mobile-shell .shop-open-btn,
-.pc-mobile-shell .shop-close-btn {
-  width: 100%;
-  min-height: 60px;
-  border-radius: 14px;
-  font-size: 17px;
-}
-
-/* Filter chips — horizontal scroll, no wrap */
-.pc-mobile-shell .filter-row {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  margin: 0 -16px 20px;
-  padding: 0 16px;
-  gap: 8px;
-}
-.pc-mobile-shell .filter-row::-webkit-scrollbar { display: none; }
-
-/* Stats grid — 2-col on mobile, 1-col below 380px */
-.pc-mobile-shell .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (max-width: 380px) {
-  .pc-mobile-shell .stats { grid-template-columns: 1fr; }
-}
-
-/* Panel cards on mobile: slightly reduced padding */
-.pc-mobile-shell .panel { border-radius: 14px; padding: 16px; }
-.pc-mobile-shell .panel-head { margin-bottom: 14px; }
-.pc-mobile-shell .panel-head h2 { font-size: 15px; }
-
-/* Card-style table rows on mobile (Ledger, Recent Activity) */
-.pc-mobile-shell .table-wrap table,
-.pc-mobile-shell .table-wrap thead,
-.pc-mobile-shell .table-wrap tbody,
-.pc-mobile-shell .table-wrap tfoot,
-.pc-mobile-shell .table-wrap tr,
-.pc-mobile-shell .table-wrap th,
-.pc-mobile-shell .table-wrap td {
-  display: block;
-}
-.pc-mobile-shell .table-wrap thead { display: none; }
-.pc-mobile-shell .table-wrap tr {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 12px;
-  margin-bottom: 8px;
-  position: relative;
-}
-.pc-mobile-shell .table-wrap td {
-  border: none;
-  padding: 2px 0;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-.pc-mobile-shell .table-wrap td[data-label]::before {
-  content: attr(data-label) ": ";
-  font-weight: 600;
-  color: var(--muted);
-  font-size: 11px;
-}
-.pc-mobile-shell .table-wrap tfoot tr {
-  border-top: 2px solid var(--brand, #34363a);
-  background: color-mix(in srgb, var(--brand, #34363a) 5%, transparent);
-}
-.pc-mobile-shell .table-wrap td.num { text-align: left; }
-
-/* Recent activity — event pill list on mobile */
-.pc-mobile-shell .activity-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.pc-mobile-shell .activity-pill {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  background: var(--surface);
-  border-radius: 10px;
-  border: 1px solid var(--line);
-}
-.pc-mobile-shell .activity-pill-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--brand, #34363a);
-  flex-shrink: 0;
-  margin-top: 5px;
-}
-.pc-mobile-shell .activity-pill-body { flex: 1; min-width: 0; }
-.pc-mobile-shell .activity-pill-label { font-size: 13px; font-weight: 500; }
-.pc-mobile-shell .activity-pill-detail { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-.pc-mobile-shell .activity-pill-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
-
-/* Analytics chart on mobile — taller touch targets */
-.pc-mobile-shell .chart-bars { height: 160px; }
-.pc-mobile-shell .chart-bar-col { min-width: 28px; }
-.pc-mobile-shell .chart-label { font-size: 9px; }
-
-/* Ledger toolbar on mobile */
-.pc-mobile-shell .ledger-toolbar { justify-content: flex-start; }
-.pc-mobile-shell .ledger-toolbar a { flex: 1; text-align: center; justify-content: center; min-height: 44px; display: flex; align-items: center; }
-
-/* Notice blocks */
-.pc-mobile-shell .notice { border-radius: 10px; }
