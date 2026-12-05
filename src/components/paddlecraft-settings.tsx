@@ -5,11 +5,7 @@ import { Heading } from "./ui";
 import { mutate } from "@/app/actions";
 import { operate } from "@/app/operations-actions";
 import { AppearancePicker } from "./appearance-picker";
-import { ServicesPanel } from "./settings-services-panel";
-import { StaffPanel } from "./settings-staff-panel";
-import { HoursPanel } from "./settings-hours-panel";
-import { WhatsAppPanel } from "./settings-whatsapp-panel";
-import { PasswordPanel } from "./settings-password-panel";
+import { SettingsBody } from "./settings-body";
 
 export async function PaddlecraftSettings({
   tenantId,
@@ -21,7 +17,6 @@ export async function PaddlecraftSettings({
     "settings.manage",
     false,
     async (tx, ctx) => {
-      // Fetch user info inside the same transaction — no extra connection
       const user = await tx.user.findUniqueOrThrow({
         where: { id: ctx.userId },
         select: { email: true, appearance: true },
@@ -73,7 +68,28 @@ export async function PaddlecraftSettings({
   );
 
   const t = data.ctx.tenant;
-  const defaultBranchId = data.branches[0]?.id ?? "";
+
+  // Server-rendered nodes passed down to client shell
+  const profileFormNode = (
+    <Form action={mutate} className="grid-form">
+      <Hidden name="op" value="branding.save" />
+      <Hidden name="tenantId" value={tenantId} />
+      <Field label="Salon name" name="name" value={data.tenant.name} />
+      <Field label="Name (secondary language)" name="arabicName" value={data.tenant.arabicName} required={false} />
+      <Field label="Phone" name="phone" value={data.tenant.phone} required={false} />
+      <Field label="Email" name="email" value={data.tenant.email} type="email" required={false} />
+      <Field label="Address" name="address" value={data.tenant.address} required={false} />
+      <Field label="Footer / terms" name="footer" value={data.tenant.footer} required={false} />
+      <label className="field">
+        Brand color
+        <input name="color" type="color" defaultValue={t.color} />
+      </label>
+    </Form>
+  );
+
+  const appearanceNode = (
+    <AppearancePicker tenantId={tenantId} current={data.user.appearance} />
+  );
 
   return (
     <>
@@ -84,129 +100,51 @@ export async function PaddlecraftSettings({
         <Badge>{data.ctx.role.name}</Badge>
       </Heading>
 
-      {/* Appearance */}
-      <Panel
-        title="Appearance"
-        description="Choose your preferred colour scheme for this device."
-      >
-        <AppearancePicker tenantId={tenantId} current={data.user.appearance} />
-      </Panel>
-
-      {/* Salon profile */}
-      <Panel
-        title="Salon profile"
-        description="Name, logo, and contact information displayed on the WaitHere Customer App."
-      >
-        <Form action={mutate} className="grid-form">
-          <Hidden name="op" value="branding.save" />
-          <Hidden name="tenantId" value={tenantId} />
-          <Field label="Salon name" name="name" value={data.tenant.name} />
-          <Field
-            label="Name (secondary language)"
-            name="arabicName"
-            value={data.tenant.arabicName}
-            required={false}
-          />
-          <Field
-            label="Phone"
-            name="phone"
-            value={data.tenant.phone}
-            required={false}
-          />
-          <Field
-            label="Email"
-            name="email"
-            value={data.tenant.email}
-            type="email"
-            required={false}
-          />
-          <Field
-            label="Address"
-            name="address"
-            value={data.tenant.address}
-            required={false}
-          />
-          <Field
-            label="Footer / terms"
-            name="footer"
-            value={data.tenant.footer}
-            required={false}
-          />
-          <label className="field">
-            Brand color
-            <input name="color" type="color" defaultValue={t.color} />
-          </label>
-        </Form>
-      </Panel>
-
-      {/* Business hours */}
-      <HoursPanel
+      <SettingsBody
         tenantId={tenantId}
+        tenant={{
+          name: data.tenant.name,
+          arabicName: data.tenant.arabicName,
+          phone: data.tenant.phone,
+          email: data.tenant.email,
+          address: data.tenant.address,
+          footer: data.tenant.footer,
+          color: data.tenant.color,
+          slug: data.tenant.slug,
+          whatsapp: data.tenant.whatsapp,
+        }}
         branches={data.branches}
-        hours={data.hours}
+        hours={data.hours.map((h) => ({
+          id: h.id,
+          branchId: h.branchId,
+          openMinute: h.openMinute,
+          closeMinute: h.closeMinute,
+          closedWeekdays: h.closedWeekdays,
+        }))}
+        services={data.services.map((s) => ({
+          id: s.id,
+          name: s.name,
+          arabicName: s.arabicName,
+          category: s.category,
+          serviceFee: s.serviceFee.toString(),
+          durationMinutes: s.durationMinutes,
+          active: s.active,
+          publicVisible: s.publicVisible,
+        }))}
+        employees={data.employees.map((e) => ({
+          id: e.id,
+          name: e.name,
+          jobTitle: e.jobTitle,
+          branchId: e.branchId,
+          phone: e.phone,
+          email: e.email,
+          active: e.active,
+        }))}
+        userEmail={data.user.email}
+        userAppearance={data.user.appearance}
         operate={operate}
-        defaultBranchId={defaultBranchId}
-      />
-
-      {/* Services */}
-      <ServicesPanel
-        tenantId={tenantId}
-        services={data.services}
-        operate={operate}
-      />
-
-      {/* Staff */}
-      <StaffPanel
-        tenantId={tenantId}
-        employees={data.employees}
-        branches={data.branches}
-        operate={operate}
-        defaultBranchId={defaultBranchId}
-      />
-
-      {/* WhatsApp */}
-      <WhatsAppPanel
-        tenantId={tenantId}
-        whatsapp={data.tenant.whatsapp ?? ""}
-        operate={operate}
-      />
-
-      {/* WaitHere Customer App */}
-      <Panel
-        title="WaitHere Customer App"
-        description="Your salon's public page on the WaitHere platform."
-      >
-        <dl>
-          <dt style={{ fontWeight: 600, fontSize: 13, color: "var(--muted)" }}>
-            Public page URL
-          </dt>
-          <dd style={{ marginBottom: 12 }}>
-            <a
-              href={`/api/waithere/${data.tenant.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              /api/waithere/{data.tenant.slug}
-            </a>
-          </dd>
-          <dt style={{ fontWeight: 600, fontSize: 13, color: "var(--muted)" }}>
-            Salon slug
-          </dt>
-          <dd>
-            <code>{data.tenant.slug}</code>
-          </dd>
-        </dl>
-        <p className="notice" style={{ marginTop: 12 }}>
-          The Customer App updates automatically when you open/close the shop,
-          record Customer In, or complete a service.
-        </p>
-      </Panel>
-
-      {/* Account */}
-      <PasswordPanel
-        tenantId={tenantId}
-        email={data.user.email}
-        operate={operate}
+        AppearancePickerNode={appearanceNode}
+        ProfileFormNode={profileFormNode}
       />
     </>
   );
