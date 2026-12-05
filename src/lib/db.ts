@@ -38,8 +38,14 @@ function transactionModeUrl(url: string | undefined): string {
       u.searchParams.set("pgbouncer", "true");
       // Prisma must disable prepared statements in transaction mode
       u.searchParams.set("statement_cache_size", "0");
-      return u.toString();
     }
+    // Remove sslmode/sslrootcert from URL — SSL is configured on the Pool
+    // object directly (ssl: { rejectUnauthorized: false }) because the pg
+    // library treats sslmode=require as verify-full, which fails without a
+    // local cert file (Supabase's pooler cert is self-signed in its chain).
+    u.searchParams.delete("sslmode");
+    u.searchParams.delete("sslrootcert");
+    return u.toString();
   } catch {
     // not a valid URL — leave unchanged
   }
@@ -60,6 +66,12 @@ const pool =
     max: 10,                    // transaction mode supports many more clients
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 10_000,
+    // Handle SSL at the Pool level — NOT via sslmode= in the URL.
+    // The pg library treats sslmode=require as an alias for verify-full,
+    // which fails because Supabase's pgBouncer presents a self-signed cert.
+    // rejectUnauthorized:false keeps TLS encryption on while skipping
+    // certificate chain verification (safe for Supabase-managed endpoints).
+    ssl: { rejectUnauthorized: false },
   });
 
 if (process.env.NODE_ENV !== "production") g._pgPool = pool;
