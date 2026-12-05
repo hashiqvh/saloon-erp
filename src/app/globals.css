@@ -2983,79 +2983,98 @@ input[type="file"]::file-selector-button:hover {
    Mobile:  fixed top bar + fixed bottom tab nav
    ══════════════════════════════════════════════════════════════════ */
 
-/* Mobile nav hidden by default (desktop view) */
+/* ── Hidden by default (desktop shows sidebar instead) ──────────── */
 .pc-topbar      { display: none; }
 .pc-bottom-nav  { display: none; }
 
-/* ── MOBILE LAYOUT (≤760px) ───────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════
+   MOBILE  ≤ 760 px  — Native app layout
+   ══════════════════════════════════════════════════════════════════ */
 @media (max-width: 760px) {
 
-  /* Hide desktop sidebar on mobile */
-  .pc-shell .pc-sidebar  { display: none; }
-  .pc-shell .pc-desktop-topbar  { display: none; }
-  .pc-shell .pc-desktop-footer  { display: none; }
+  /* ── 1. Hide desktop chrome ─────────────────────────────────── */
+  .pc-shell .pc-sidebar         { display: none !important; }
+  .pc-shell .pc-desktop-topbar  { display: none !important; }
+  .pc-shell .pc-desktop-footer  { display: none !important; }
 
-  /* Main area takes full width, no sidebar offset */
+  /* ── 2. App root background — slightly different from cards ──── */
+  .pc-shell {
+    --app-gap: 12px;
+    background: var(--bg);
+  }
+
+  /* ── 3. Main column: full width, padded for top+bottom bars ──── */
   .pc-shell .pc-main {
     margin-left: 0 !important;
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
+    padding-top: 60px;
+    background: var(--bg);
   }
 
-  /* Content fills space between top bar and bottom nav */
   .pc-shell .pc-content {
-    padding: 16px 16px calc(80px + env(safe-area-inset-bottom, 0px));
-    padding-top: 16px;
+    flex: 1;
+    padding: 20px 16px calc(84px + env(safe-area-inset-bottom, 0px)) 16px;
     max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
 
-  /* ── Top app bar ── */
+  /* ── 4. TOP APP BAR ─────────────────────────────────────────── */
   .pc-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    height: 56px;
-    padding: 0 14px;
+    top: 0; left: 0; right: 0;
+    z-index: 200;
+    height: 60px;
+    padding: 0 16px;
     background: var(--sidebar);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
-
-  /* Push main content below the top bar */
-  .pc-shell .pc-main { padding-top: 56px; }
 
   .pc-topbar-brand {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     min-width: 0;
     flex: 1;
     overflow: hidden;
   }
+
   .pc-topbar-icon {
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     background: var(--brand, #34363a);
     color: #fff;
-    border-radius: 8px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--brand, #34363a) 40%, transparent);
   }
+
   .pc-topbar-logo {
     flex-shrink: 0;
-    height: 30px;
-    max-width: 70px;
+    height: 34px;
+    max-width: 80px;
     object-fit: contain;
-    border-radius: 6px;
+    border-radius: 8px;
   }
+
+  .pc-topbar-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
   .pc-topbar-name {
     font-size: 15px;
     font-weight: 700;
@@ -3063,13 +3082,25 @@ input[type="file"]::file-selector-button:hover {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.2;
   }
+
+  .pc-topbar-sub {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1;
+  }
+
   .pc-topbar-actions {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
     flex-shrink: 0;
   }
+
   .pc-topbar-profile {
     width: 36px;
     height: 36px;
@@ -3078,147 +3109,256 @@ input[type="file"]::file-selector-button:hover {
     justify-content: center;
     color: var(--muted);
     border-radius: 50%;
+    -webkit-tap-highlight-color: transparent;
   }
-  .pc-topbar-profile:hover { color: var(--text); }
 
-  /* ── Bottom tab nav ── */
+  .pc-topbar-profile:hover,
+  .pc-topbar-profile:active { color: var(--text); }
+
+  /* ── 5. BOTTOM TAB BAR ──────────────────────────────────────── */
   .pc-bottom-nav {
     display: flex;
     align-items: stretch;
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    bottom: 0; left: 0; right: 0;
+    z-index: 200;
+    height: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding: 0 8px;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--sidebar);
-    border-top: 1.5px solid var(--line);
+    border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
+
   .pc-bottom-nav a {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
+    text-decoration: none;
+    padding: 8px 4px 10px;
+    -webkit-tap-highlight-color: transparent;
+    border-radius: 12px;
+    margin: 6px 2px;
+    transition: background 0.15s;
+  }
+
+  .pc-nav-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 28px;
+    border-radius: 14px;
+    transition: background 0.15s, color 0.15s;
+    color: var(--muted);
+  }
+
+  .pc-nav-label {
     font-size: 10px;
     font-weight: 500;
     color: var(--muted);
-    text-decoration: none;
-    padding: 6px 4px;
-    transition: color .12s;
-    -webkit-tap-highlight-color: transparent;
-    position: relative;
+    letter-spacing: 0.01em;
+    transition: color 0.15s;
   }
-  .pc-bottom-nav a::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 20%;
-    right: 20%;
-    height: 2px;
-    background: var(--brand, #34363a);
-    border-radius: 0 0 2px 2px;
-    opacity: 0;
-    transition: opacity .12s;
+
+  /* Active tab — pill background + brand colour */
+  .pc-bottom-nav a.active .pc-nav-icon-wrap {
+    background: color-mix(in srgb, var(--brand, #34363a) 15%, transparent);
+    color: var(--brand, #34363a);
   }
-  .pc-bottom-nav a.active {
+
+  .pc-bottom-nav a.active .pc-nav-label {
     color: var(--brand, #34363a);
     font-weight: 700;
   }
-  .pc-bottom-nav a.active::after { opacity: 1; }
 
-  /* ── Mobile page heading ── */
-  .pc-shell .heading { margin-bottom: 16px; }
-  .pc-shell h1       { font-size: 22px; }
-  .pc-shell .eyebrow { font-size: 10px; letter-spacing: 1.4px; }
+  /* ── 6. PAGE HEADING ────────────────────────────────────────── */
+  /* Replace the web "section header" look with app screen title */
+  .pc-shell .heading {
+    margin-bottom: 0;          /* gap handled by flex gap on pc-content */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
 
-  /* ── Filter chips — horizontal scroll strip ── */
+  .pc-shell .heading > div { flex: 1; min-width: 0; }
+
+  .pc-shell h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  .pc-shell .eyebrow {
+    display: none;             /* hide "TENANT / WAITHERE" on mobile */
+  }
+
+  /* ── 7. BRANCH FILTER CHIPS ─────────────────────────────────── */
   .pc-shell .filter-row {
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    margin-left: -16px;
-    margin-right: -16px;
-    padding-left: 16px;
-    padding-right: 16px;
+    margin: 0 -16px;
+    padding: 0 16px;
     gap: 8px;
-    margin-bottom: 16px;
   }
   .pc-shell .filter-row::-webkit-scrollbar { display: none; }
 
-  /* ── Stats — 2-col grid, no overflow ── */
-  .pc-shell .stats { gap: 10px; }
-  @media (max-width: 380px) {
-    .pc-shell .stats { grid-template-columns: 1fr; }
+  .pc-shell .filter-row .filter-chip {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    color: var(--muted);
+    text-decoration: none;
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+  }
+  .pc-shell .filter-row .filter-chip.active,
+  .pc-shell .filter-row .filter-chip[aria-current="true"] {
+    background: var(--brand, #34363a);
+    border-color: var(--brand, #34363a);
+    color: #fff;
   }
 
-  /* ── Panel ── */
-  .pc-shell .panel { border-radius: 14px; }
-  .pc-shell .panel-head h2 { font-size: 15px; }
-
-  /* ── Thumb-friendly quick action buttons ── */
-  .pc-shell .quick-action-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+  /* ── 8. STAT CARDS ──────────────────────────────────────────── */
+  .pc-shell .stats {
+    gap: var(--app-gap);
   }
-  .pc-shell .quick-action-grid button.primary,
-  .pc-shell .quick-action-grid button[class~="primary"] {
-    min-height: 72px;
-    font-size: 16px;
-    font-weight: 600;
-    border-radius: 14px;
-    width: 100%;
-  }
-  .pc-shell .quick-action-grid .form fieldset { display: contents; }
 
-  /* ── Shop open/close ── */
+  .pc-shell .stat {
+    border-radius: 16px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
+  }
+
+  .pc-shell .stat strong {
+    font-size: 30px;
+    letter-spacing: -1.5px;
+    margin: 10px 0 4px;
+  }
+
+  /* ── 9. PANELS / CARDS ──────────────────────────────────────── */
+  .pc-shell .panel {
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+    padding: 16px;
+    margin-bottom: 0;          /* gap handled by flex gap on pc-content */
+    overflow: hidden;
+  }
+
+  .pc-shell .panel-head {
+    margin-bottom: 12px;
+  }
+
+  .pc-shell .panel-head h2 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .pc-shell .panel-head p {
+    font-size: 12px;
+    margin-bottom: 0;
+    margin-top: 2px;
+  }
+
+  /* ── 10. SHOP OPEN / CLOSE BUTTON ───────────────────────────── */
   .pc-shell .shop-open-btn,
   .pc-shell .shop-close-btn {
     width: 100%;
-    min-height: 60px;
+    min-height: 56px;
     border-radius: 14px;
     font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
-  /* ── Recent activity pills ── */
-  .activity-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  /* ── 11. QUICK ACTION BUTTONS ───────────────────────────────── */
+  .pc-shell .quick-action-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .pc-shell .quick-action-grid button.primary,
+  .pc-shell .quick-action-grid button[class~="primary"] {
+    min-height: 80px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 16px;
+    width: 100%;
+    letter-spacing: -0.01em;
+  }
+
+  .pc-shell .quick-action-grid .form fieldset { display: contents; }
+
+  /* ── 12. ACTIVITY FEED ──────────────────────────────────────── */
+  .activity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
   .activity-pill {
     display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 11px 12px;
-    background: var(--surface);
-    border-radius: 10px;
-    border: 1px solid var(--line);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
   }
+
+  .activity-pill:last-child { border-bottom: none; }
+
   .activity-pill-dot {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: var(--brand, #34363a);
     flex-shrink: 0;
-    margin-top: 5px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand,#34363a) 15%, transparent);
   }
-  .activity-pill-body { flex: 1; min-width: 0; }
-  .activity-pill-label { font-size: 13px; font-weight: 500; }
-  .activity-pill-detail { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-  .activity-pill-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
 
-  /* ── Card-style table rows on mobile ── */
-  .pc-shell .table-wrap table { display: block; }
-  .pc-shell .table-wrap thead { display: none; }
-  .pc-shell .table-wrap tbody { display: flex; flex-direction: column; gap: 8px; }
-  .pc-shell .table-wrap tfoot { display: block; }
+  .activity-pill-body { flex: 1; min-width: 0; }
+  .activity-pill-label  { font-size: 14px; font-weight: 600; }
+  .activity-pill-detail { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; margin-top: 1px; }
+  .activity-pill-time   { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+
+  /* ── 13. ANALYTICS CHART ────────────────────────────────────── */
+  .pc-shell .chart-bars     { height: 160px; }
+  .pc-shell .chart-bar-col  { min-width: 24px; }
+  .pc-shell .chart-label    { font-size: 9px; }
+
+  /* ── 14. LEDGER TABLE — card rows on mobile ─────────────────── */
+  .pc-shell .table-wrap table  { display: block; }
+  .pc-shell .table-wrap thead  { display: none; }
+  .pc-shell .table-wrap tbody  { display: flex; flex-direction: column; gap: 8px; }
+  .pc-shell .table-wrap tfoot  { display: block; }
   .pc-shell .table-wrap tr {
     display: grid;
     grid-template-columns: 1fr;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 11px 12px;
+    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    border-radius: 12px;
+    padding: 12px 14px;
     gap: 4px;
+    background: var(--surface);
   }
   .pc-shell .table-wrap td {
     display: block;
@@ -3229,16 +3369,11 @@ input[type="file"]::file-selector-button:hover {
   }
   .pc-shell .table-wrap td.num { text-align: left; }
   .pc-shell .table-wrap tfoot tr {
-    background: color-mix(in srgb, var(--brand,#34363a) 6%, transparent);
+    background: color-mix(in srgb, var(--brand,#34363a) 8%, transparent);
     border-color: var(--brand,#34363a);
   }
 
-  /* ── Analytics chart ── */
-  .pc-shell .chart-bars { height: 150px; }
-  .pc-shell .chart-bar-col { min-width: 24px; }
-  .pc-shell .chart-label { font-size: 9px; }
-
-  /* ── Ledger toolbar ── */
+  /* ── 15. LEDGER TOOLBAR ─────────────────────────────────────── */
   .pc-shell .ledger-toolbar {
     justify-content: stretch;
     margin-bottom: 12px;
@@ -3252,37 +3387,56 @@ input[type="file"]::file-selector-button:hover {
     text-align: center;
   }
 
-  /* ── Dialog ── */
+  /* ── 16. BOTTOM-SHEET DIALOG ────────────────────────────────── */
   .pc-shell .dialog-overlay {
     align-items: flex-end;
     padding: 0;
   }
+
   .pc-shell .dialog {
-    border-radius: 20px 20px 0 0;
-    padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px calc(28px + env(safe-area-inset-bottom, 0px));
     width: 100%;
     max-width: 100%;
-    box-shadow: 0 -8px 40px rgba(0,0,0,.14);
+    box-shadow: 0 -12px 48px rgba(0,0,0,.18);
   }
-  .pc-shell .close-options { gap: 12px; }
+
+  /* Drag handle */
+  .pc-shell .dialog::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    margin: -8px auto 20px;
+  }
+
+  .pc-shell .close-options { gap: 10px; }
   .pc-shell .close-options label.check {
-    min-height: 48px;
-    padding: 10px 14px;
+    min-height: 52px;
+    padding: 12px 16px;
     background: var(--bg);
-    border-radius: 10px;
+    border-radius: 12px;
     border: 1.5px solid var(--line);
     gap: 12px;
+    font-size: 15px;
   }
   .pc-shell .close-options label.check:has(input:checked) {
     border-color: var(--brand, #34363a);
-    background: color-mix(in srgb, var(--brand,#34363a) 6%, transparent);
+    background: color-mix(in srgb, var(--brand,#34363a) 8%, transparent);
   }
   .pc-shell .dialog-actions { gap: 10px; }
-  .pc-shell .dialog-actions button { min-height: 50px; font-size: 15px; }
+  .pc-shell .dialog-actions button {
+    min-height: 54px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 14px;
+  }
 
 } /* end @media max-width:760px */
 
-/* ── Desktop: hide mobile-only elements ───────────────────────── */
+/* ── Desktop: hide mobile-only elements ─────────────────────────── */
 @media (min-width: 761px) {
   .pc-topbar     { display: none !important; }
   .pc-bottom-nav { display: none !important; }

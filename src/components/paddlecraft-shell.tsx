@@ -138,20 +138,12 @@ export async function PaddlecraftShell({
               <Scissors size={20} aria-hidden="true" />
             </span>
           )}
-          <span className="pc-topbar-name">{name}</span>
+          <div className="pc-topbar-text">
+            <span className="pc-topbar-name">{name}</span>
+            <span className="pc-topbar-sub">WaitHere</span>
+          </div>
         </div>
         <div className="pc-topbar-actions">
-          {shellData.branches.length > 1 && (
-            <BranchSwitcher
-              tenantId={tenantId}
-              branches={shellData.branches}
-              value={
-                shellData.branches.some((b) => b.id === selectedBranch)
-                  ? selectedBranch
-                  : ""
-              }
-            />
-          )}
           <ThemeToggle appearance={appearance} cookieName="workspace-theme" />
           <Link
             href={`/profile?tenantId=${tenantId}`}
@@ -213,15 +205,18 @@ export async function PaddlecraftShell({
         {TABS.map(({ key, label, Icon }) => {
           const tab = links.find((l) => l.key === key);
           if (!tab) return null;
+          const active = section === key;
           return (
             <Link
               key={key}
               href={tab.href}
-              aria-current={section === key ? "page" : undefined}
-              className={section === key ? "active" : ""}
+              aria-current={active ? "page" : undefined}
+              className={active ? "active" : ""}
             >
-              <Icon size={22} aria-hidden="true" />
-              <span>{label}</span>
+              <span className="pc-nav-icon-wrap">
+                <Icon size={24} aria-hidden="true" />
+              </span>
+              <span className="pc-nav-label">{label}</span>
             </Link>
           );
         })}
