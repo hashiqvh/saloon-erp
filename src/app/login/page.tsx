@@ -56,10 +56,6 @@ export default function LoginPage() {
 
           <LoginForm action={login} />
 
-          <div className="split-login-alt-links">
-            <a href="/workspaces">Workspace sign-in</a>
-            <a href="/platform/login">Platform sign-in</a>
-          </div>
         </div>
       </main>
     </div>
