@@ -3,35 +3,37 @@ import { can, writable } from "@/lib/permissions";
 import { paddlecraftLinks } from "@/lib/navigation";
 import { dashboardStats } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
-import { operate } from "@/app/operations-actions";
-import { randomUUID } from "node:crypto";
 import { PaddlecraftShell } from "./paddlecraft-shell";
-import { Heading, Panel, Stats, Badge, Hidden } from "./ui";
-import { Form } from "./form";
 import { ShopToggle } from "./shop-toggle";
 import { ServiceCompleteDialog } from "./service-complete-dialog";
-import {
-  ExternalLink,
-} from "lucide-react";
-
-function Fields({ tenantId, branchId, op }: { tenantId: string; branchId: string; op: string }) {
-  return (
-    <>
-      <Hidden name="tenantId" value={tenantId} />
-      <Hidden name="op" value={op} />
-      <Hidden name="branchId" value={branchId} />
-      <Hidden name="requestKey" value={randomUUID()} />
-    </>
-  );
-}
+import { CustomerInForm } from "./customer-in-form";
+import { ExternalLink } from "lucide-react";
 
 const activityLabels: Record<string, string> = {
-  shop_opened: "Shop opened",
-  shop_closed: "Shop closed",
-  customer_in: "Customer arrived",
+  shop_opened:      "Shop opened",
+  shop_closed:      "Shop closed",
+  customer_in:      "Customer arrived",
   service_complete: "Service completed",
-  page_view: "Public page viewed",
+  page_view:        "Public page viewed",
 };
+
+function fmtTime(d: Date) {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour:     "2-digit",
+    minute:   "2-digit",
+    hour12:   true,
+  }).format(d);
+}
+
+function todayLabel() {
+  return new Intl.DateTimeFormat("en-AE", {
+    timeZone: "Asia/Dubai",
+    weekday: "short",
+    day:     "numeric",
+    month:   "short",
+  }).format(new Date());
+}
 
 export async function PaddlecraftHome({
   tenantId,
@@ -41,6 +43,7 @@ export async function PaddlecraftHome({
   branchId?: string;
 }) {
   const user = await requireUser();
+
   const data = await tenantAccess(tenantId, "dashboard.view", false, async (tx, ctx) => {
     const branches = await tx.branch.findMany({
       where: {
@@ -51,28 +54,38 @@ export async function PaddlecraftHome({
       orderBy: { name: "asc" },
     });
 
-    const selectedBranch =
-      branches.find((b) => b.id === branchId) ?? branches[0];
-
+    const selectedBranch = branches.find((b) => b.id === branchId) ?? branches[0];
     const stats = selectedBranch
       ? await dashboardStats(db, tenantId, selectedBranch.id)
       : null;
-
-    const tenantSlug = ctx.tenant.slug;
 
     return {
       ctx,
       branches,
       selectedBranch,
       stats,
-      tenantSlug,
-      editable: writable(ctx.tenant),
+      tenantSlug: ctx.tenant.slug,
+      editable:    writable(ctx.tenant),
       canManageShop: can(ctx.role, "settings.manage"),
     };
   });
 
   const links = paddlecraftLinks(tenantId, data.ctx.role);
   const { selectedBranch, stats, branches } = data;
+  const isOpen = stats?.shopStatus === "open";
+
+  /* ── queue entries from recent activity ── */
+  const queueItems = stats?.recentActivity
+    .filter((a) => a.kind === "customer_in" || a.kind === "service_complete")
+    .slice(0, 5) ?? [];
+
+  /* ── estimated wait (3 min per person in queue) ── */
+  const waitMin = (stats?.queueWaiting ?? 0) * 3;
+  const waitLabel = waitMin >= 60
+    ? `~${Math.round(waitMin / 60)} hr wait`
+    : waitMin > 0
+      ? `~${waitMin} min wait`
+      : null;
 
   return (
     <PaddlecraftShell
@@ -85,22 +98,25 @@ export async function PaddlecraftHome({
       color={data.ctx.tenant.color}
       logo={data.ctx.tenant.logo ? `/t/${tenantId}/logo` : undefined}
     >
-      <Heading
-        eyebrow={`${data.ctx.tenant.name.toUpperCase()} / WAITHERE`}
-        title="Home"
-      >
-        <Badge tone={stats?.shopStatus === "open" ? "green" : "neutral"}>
-          {stats?.shopStatus === "open" ? "Open" : "Closed"}
-        </Badge>
-      </Heading>
+      {/* ── Page heading ── */}
+      <div className="heading">
+        <div>
+          <p className="eyebrow">WAITHERE.PADDLECRAFT</p>
+          <h1>Salon dashboard</h1>
+        </div>
+        <span className="pc-date-badge" aria-hidden="true">{todayLabel()}</span>
+      </div>
 
-      {!data.editable && (
-        <p className="notice warning">
-          Subscription expired — workspace is read-only.
-        </p>
+      {/* ── Branch / location label ── */}
+      {selectedBranch && (
+        <p className="pc-branch-label">{selectedBranch.name}</p>
       )}
 
-      {/* Branch selector if multiple */}
+      {!data.editable && (
+        <p className="notice warning">Subscription expired — workspace is read-only.</p>
+      )}
+
+      {/* ── Branch selector chips ── */}
       {branches.length > 1 && (
         <div className="filter-row">
           {branches.map((b) => (
@@ -117,7 +133,7 @@ export async function PaddlecraftHome({
 
       {selectedBranch && stats ? (
         <>
-          {/* Shop open/close control */}
+          {/* ── Shop status card ── */}
           <ShopToggle
             tenantId={tenantId}
             branchId={selectedBranch.id}
@@ -128,74 +144,78 @@ export async function PaddlecraftHome({
             editable={data.editable}
           />
 
-          {/* Stats */}
-          <Stats
-            items={[
-              {
-                label: "Waiting",
-                value: stats.queueWaiting,
-                note: stats.queueWaiting === 1 ? "customer in queue" : "customers in queue",
-              },
-              {
-                label: "Served today",
-                value: stats.customersServedToday,
-                note: "completed services",
-              },
-              {
-                label: "Sales today",
-                value: `₹${stats.todaySales}`,
-                note: "collected",
-              },
-              {
-                label: "Page views",
-                value: stats.pageViewsToday,
-                note: "today on WaitHere",
-              },
-            ]}
-          />
+          {/* ── Stat cards ── */}
+          <div className="stats">
+            <div className="stat">
+              <span>Active queue</span>
+              <strong>{String(stats.queueWaiting).padStart(2, "0")}</strong>
+            </div>
+            <div className="stat">
+              <span>Served today</span>
+              <strong>{stats.customersServedToday}</strong>
+            </div>
+            <div className="stat">
+              <span>{"Today's sales"}</span>
+              <strong>₹{Number(stats.todaySales).toLocaleString("en-IN")}</strong>
+            </div>
+            <div className="stat">
+              <span>Page views</span>
+              <strong>{stats.pageViewsToday}</strong>
+            </div>
+          </div>
 
-          {/* Quick actions */}
-          <Panel title="Quick actions" description="One-tap operations for walk-in customers">
-            <div className="quick-action-grid">
-              {/* Customer In */}
-              <Form
-                action={operate}
-                label="Customer In"
-                variant="primary"
-                resetFieldsOnSuccess={true}
-              >
-                <Fields tenantId={tenantId} branchId={selectedBranch.id} op="queue.customerIn" />
-              </Form>
+          {/* ── Quick actions ── */}
+          <div className="pc-quick-actions">
+            <p className="pc-quick-actions-title">Quick actions</p>
+            <div className="pc-quick-grid">
+              {/* Customer In — inline form so we can style button freely */}
+              <CustomerInForm
+                tenantId={tenantId}
+                branchId={selectedBranch.id}
+                editable={data.editable}
+              />
 
-              {/* Service Complete (requires amount) */}
+              {/* Service Complete */}
               <ServiceCompleteDialog
                 tenantId={tenantId}
                 branchId={selectedBranch.id}
                 editable={data.editable}
               />
             </div>
-          </Panel>
+          </div>
 
-          {/* WaitHere Customer App shortcut */}
-          <Panel title="WaitHere Customer App">
-            <p>
-              Customers can see your live queue and availability at:
-            </p>
-            <a
-              href={`/api/waithere/${data.tenantSlug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="secondary"
-            >
-              View public salon page <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          </Panel>
+          {/* ── Live queue ── */}
+          {(stats.queueWaiting > 0 || stats.customersServedToday > 0) && (
+            <div className="pc-queue-section">
+              <div className="pc-queue-header">
+                <span className="pc-queue-title">Live queue</span>
+                {waitLabel && <span className="pc-wait-badge">{waitLabel}</span>}
+              </div>
+              <p className="pc-queue-summary">
+                {stats.queueWaiting} waiting · {stats.customersServedToday} in service
+              </p>
+              {queueItems.length > 0 && (
+                <ul className="pc-queue-list">
+                  {queueItems.map((a) => (
+                    <li key={a.id} className="pc-queue-item">
+                      <div className="pc-queue-item-name">
+                        {a.kind === "customer_in" ? "Walk-in arrived" : "Service completed"}
+                        {a.detail ? ` · ${a.detail}` : ""}
+                      </div>
+                      <div className="pc-queue-item-meta">
+                        {fmtTime(a.createdAt)} · {a.kind === "service_complete" ? "Completed" : "In service"}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
-          {/* Recent activity */}
-          <Panel title="Recent activity">
-            {stats.recentActivity.length === 0 ? (
-              <p className="empty">No activity recorded yet today.</p>
-            ) : (
+          {/* ── Recent activity ── */}
+          {stats.recentActivity.length > 0 && (
+            <div>
+              <p className="pc-quick-actions-title" style={{ marginBottom: 8 }}>Recent activity</p>
               <ul className="activity-list">
                 {stats.recentActivity.map((a) => (
                   <li key={a.id} className="activity-pill">
@@ -206,24 +226,31 @@ export async function PaddlecraftHome({
                         <div className="activity-pill-detail">{a.detail}</div>
                       )}
                     </div>
-                    <span className="activity-pill-time">
-                      {new Intl.DateTimeFormat("en-IN", {
-                        timeZone: "Asia/Kolkata",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        hour12: true,
-                      }).format(a.createdAt)}
-                    </span>
+                    <span className="activity-pill-time">{fmtTime(a.createdAt)}</span>
                   </li>
                 ))}
               </ul>
-            )}
-          </Panel>
+            </div>
+          )}
+
+          {/* ── WaitHere shortcut ── */}
+          <div>
+            <p className="pc-quick-actions-title" style={{ marginBottom: 8 }}>WaitHere Customer App</p>
+            <a
+              href={`/api/waithere/${data.tenantSlug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="secondary external pc-shell"
+            >
+              View public salon page <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </div>
         </>
       ) : (
-        <Panel title="No branch available">
+        <section className="panel">
+          <div className="panel-head"><h2>No branch available</h2></div>
           <p>No active branch found. Contact an owner to set one up.</p>
-        </Panel>
+        </section>
       )}
     </PaddlecraftShell>
   );

@@ -2983,224 +2983,180 @@ input[type="file"]::file-selector-button:hover {
    Mobile:  fixed top bar + fixed bottom tab nav
    ══════════════════════════════════════════════════════════════════ */
 
+/* ══════════════════════════════════════════════════════════════════
+   WAITHERE PADDLECRAFT — NATIVE MOBILE APP STYLES
+   Reference: 3-screen design (Home / Analytics / Ledger)
+   ══════════════════════════════════════════════════════════════════ */
+
 /* ── Hidden by default (desktop shows sidebar instead) ──────────── */
 .pc-topbar      { display: none; }
 .pc-bottom-nav  { display: none; }
 
 /* ══════════════════════════════════════════════════════════════════
-   MOBILE  ≤ 760 px  — Native app layout
+   MOBILE  ≤ 760 px
    ══════════════════════════════════════════════════════════════════ */
 @media (max-width: 760px) {
 
-  /* ── 1. Hide desktop chrome ─────────────────────────────────── */
+  /* 1 ── Shell & page scaffold ─────────────────────────────────── */
   .pc-shell .pc-sidebar         { display: none !important; }
   .pc-shell .pc-desktop-topbar  { display: none !important; }
   .pc-shell .pc-desktop-footer  { display: none !important; }
 
-  /* ── 2. App root background — slightly different from cards ──── */
   .pc-shell {
-    --app-gap: 12px;
-    background: var(--bg);
+    --pc-brand:   var(--brand, #35634e);
+    --pc-bg:      var(--bg);
+    --pc-surface: var(--surface);
+    --pc-line:    var(--line);
+    --pc-muted:   var(--muted);
+    --pc-text:    var(--text);
   }
 
-  /* ── 3. Main column: full width, padded for top+bottom bars ──── */
   .pc-shell .pc-main {
     margin-left: 0 !important;
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    padding-top: 60px;
-    background: var(--bg);
+    padding-top: 0;            /* no desktop topbar offset on mobile */
+    background: var(--pc-bg);
   }
 
   .pc-shell .pc-content {
     flex: 1;
-    padding: 20px 16px calc(84px + env(safe-area-inset-bottom, 0px)) 16px;
+    padding: 20px 16px calc(90px + env(safe-area-inset-bottom, 0px)) 16px;
     max-width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
   }
 
-  /* ── 4. TOP APP BAR ─────────────────────────────────────────── */
-  .pc-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 200;
-    height: 60px;
-    padding: 0 16px;
-    background: var(--sidebar);
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
+  /* 2 ── Top app bar ───────────────────────────────────────────── */
+  /* On mobile the top app bar is hidden; the page title lives in the content */
+  .pc-topbar { display: none !important; }
 
-  .pc-topbar-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    flex: 1;
-    overflow: hidden;
-  }
-
-  .pc-topbar-icon {
-    flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    background: var(--brand, #34363a);
-    color: #fff;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--brand, #34363a) 40%, transparent);
-  }
-
-  .pc-topbar-logo {
-    flex-shrink: 0;
-    height: 34px;
-    max-width: 80px;
-    object-fit: contain;
-    border-radius: 8px;
-  }
-
-  .pc-topbar-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .pc-topbar-name {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    line-height: 1.2;
-  }
-
-  .pc-topbar-sub {
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    line-height: 1;
-  }
-
-  .pc-topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .pc-topbar-profile {
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--muted);
-    border-radius: 50%;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .pc-topbar-profile:hover,
-  .pc-topbar-profile:active { color: var(--text); }
-
-  /* ── 5. BOTTOM TAB BAR ──────────────────────────────────────── */
-  .pc-bottom-nav {
-    display: flex;
-    align-items: stretch;
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    z-index: 200;
-    height: calc(68px + env(safe-area-inset-bottom, 0px));
-    padding: 0 8px;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--sidebar);
-    border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  .pc-bottom-nav a {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    text-decoration: none;
-    padding: 8px 4px 10px;
-    -webkit-tap-highlight-color: transparent;
-    border-radius: 12px;
-    margin: 6px 2px;
-    transition: background 0.15s;
-  }
-
-  .pc-nav-icon-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 28px;
-    border-radius: 14px;
-    transition: background 0.15s, color 0.15s;
-    color: var(--muted);
-  }
-
-  .pc-nav-label {
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--muted);
-    letter-spacing: 0.01em;
-    transition: color 0.15s;
-  }
-
-  /* Active tab — pill background + brand colour */
-  .pc-bottom-nav a.active .pc-nav-icon-wrap {
-    background: color-mix(in srgb, var(--brand, #34363a) 15%, transparent);
-    color: var(--brand, #34363a);
-  }
-
-  .pc-bottom-nav a.active .pc-nav-label {
-    color: var(--brand, #34363a);
-    font-weight: 700;
-  }
-
-  /* ── 6. PAGE HEADING ────────────────────────────────────────── */
-  /* Replace the web "section header" look with app screen title */
+  /* 3 ── Page heading block (WAITHERE.PADDLECRAFT + big title) ─── */
   .pc-shell .heading {
-    margin-bottom: 0;          /* gap handled by flex gap on pc-content */
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
+    margin-bottom: 0;
   }
 
   .pc-shell .heading > div { flex: 1; min-width: 0; }
 
+  .pc-shell .eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pc-brand);
+    margin-bottom: 4px;
+  }
+
   .pc-shell h1 {
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 800;
     letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin: 0 0 4px;
+    color: var(--pc-text);
+  }
+
+  .pc-shell .heading-desc {
+    font-size: 13px;
+    color: var(--pc-muted);
+    line-height: 1.4;
+    margin: 4px 0 0;
+  }
+
+  /* Date badge in heading (home page) */
+  .pc-date-badge {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    background: var(--pc-brand);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  /* Branch name under heading */
+  .pc-branch-label {
+    font-size: 14px;
+    color: var(--pc-muted);
+    margin-top: -8px;
+  }
+
+  /* 4 ── Filter card (wraps chips + date input) ────────────────── */
+  .pc-filter-card {
+    background: var(--pc-surface);
+    border: 1px solid var(--pc-line);
+    border-radius: 16px;
+    padding: 14px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ── Filter chip rows inside the card ── */
+  .pc-filter-card .filter-row {
+    flex-wrap: wrap;
+    overflow-x: visible;
     margin: 0;
-    line-height: 1.1;
+    padding: 0;
+    gap: 8px;
   }
 
-  .pc-shell .eyebrow {
-    display: none;             /* hide "TENANT / WAITHERE" on mobile */
+  .pc-filter-card .filter-chip {
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: transparent;
+    border: 1.5px solid var(--pc-line);
+    color: var(--pc-muted);
+    text-decoration: none;
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  /* ── 7. BRANCH FILTER CHIPS ─────────────────────────────────── */
+  .pc-filter-card .filter-chip.active {
+    background: var(--pc-brand);
+    border-color: var(--pc-brand);
+    color: #fff;
+  }
+
+  /* ── Date input row ── */
+  .pc-date-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pc-date-row label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .pc-date-row input[type="date"] {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--pc-line);
+    background: var(--pc-bg);
+    color: var(--pc-text);
+    font-size: 15px;
+    font-weight: 500;
+    width: 100%;
+  }
+
+  /* ── Free-standing filter row (branch chips) ── */
   .pc-shell .filter-row {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -3212,54 +3168,390 @@ input[type="file"]::file-selector-button:hover {
   }
   .pc-shell .filter-row::-webkit-scrollbar { display: none; }
 
-  .pc-shell .filter-row .filter-chip {
+  .pc-shell .filter-chip {
     flex-shrink: 0;
     padding: 7px 16px;
     border-radius: 999px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     white-space: nowrap;
-    background: var(--surface);
-    border: 1.5px solid var(--line);
-    color: var(--muted);
+    background: var(--pc-surface);
+    border: 1.5px solid var(--pc-line);
+    color: var(--pc-muted);
     text-decoration: none;
-    transition: background 0.1s, color 0.1s, border-color 0.1s;
+    -webkit-tap-highlight-color: transparent;
   }
-  .pc-shell .filter-row .filter-chip.active,
-  .pc-shell .filter-row .filter-chip[aria-current="true"] {
-    background: var(--brand, #34363a);
-    border-color: var(--brand, #34363a);
+  .pc-shell .filter-chip.active {
+    background: var(--pc-brand);
+    border-color: var(--pc-brand);
     color: #fff;
   }
 
-  /* ── 8. STAT CARDS ──────────────────────────────────────────── */
+  /* 5 ── Shop status card ──────────────────────────────────────── */
+  .pc-shop-card {
+    border-radius: 18px;
+    padding: 18px 18px 18px;
+    background: color-mix(in srgb, var(--pc-brand) 20%, var(--pc-surface));
+    border: 1.5px solid color-mix(in srgb, var(--pc-brand) 35%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pc-shop-card--closed {
+    background: var(--pc-surface);
+    border-color: var(--pc-line);
+  }
+
+  .pc-shop-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pc-shop-card-top h2 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pc-text);
+    margin: 0;
+  }
+
+  .pc-shop-status-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .pc-shop-status-badge::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .pc-shop-status-badge.open  { color: #4ade80; }
+  .pc-shop-status-badge.closed { color: var(--pc-muted); }
+
+  .pc-shop-card-state {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .pc-shop-card--open .pc-shop-card-state  { color: #4ade80; }
+  .pc-shop-card--closed .pc-shop-card-state { color: var(--pc-text); }
+
+  .pc-shop-card-desc {
+    font-size: 13px;
+    color: var(--pc-muted);
+    margin: -4px 0 0;
+  }
+
+  .pc-shop-card-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pc-brand);
+    text-decoration: none;
+  }
+
+  /* ── Open / Close buttons inside shop card ── */
+  .pc-shop-card .shop-open-btn,
+  .pc-shop-card .shop-close-btn {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .pc-shop-card .shop-open-btn {
+    background: var(--pc-brand);
+    color: #fff;
+  }
+
+  .pc-shop-card .shop-close-btn {
+    background: #5c1f1f;
+    color: #fff;
+    border: none;
+  }
+
+  /* ── ShopToggle panel → shop card on mobile ── */
+  .pc-shell .shop-toggle-panel {
+    all: unset;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-radius: 18px;
+    padding: 18px;
+    background: var(--pc-surface);
+    border: 1.5px solid var(--pc-line);
+    box-sizing: border-box;
+  }
+
+  .pc-shell .shop-toggle-panel.shop-is-open {
+    background: color-mix(in srgb, var(--pc-brand) 20%, var(--pc-surface));
+    border-color: color-mix(in srgb, var(--pc-brand) 35%, transparent);
+  }
+
+  .pc-shell .shop-toggle-panel .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0;
+    gap: 8px;
+  }
+
+  .pc-shell .shop-toggle-panel .panel-head h2 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .pc-shell .shop-toggle-panel .shop-open-btn,
+  .pc-shell .shop-toggle-panel .shop-close-btn {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .pc-shell .shop-toggle-panel .shop-close-btn {
+    background: #5c1f1f !important;
+    color: #fff !important;
+    border: none !important;
+  }
+
+  .pc-shell .shop-is-open-label {
+    font-size: 20px;
+    font-weight: 800;
+    color: #4ade80;
+    letter-spacing: -0.02em;
+  }
+
+  .pc-shell .shop-is-open-desc {
+    font-size: 13px;
+    color: var(--pc-muted);
+  }
+
+  .pc-shell .shop-view-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pc-brand);
+    text-decoration: none;
+  }
+
+  /* 6 ── Stat cards ────────────────────────────────────────────── */
   .pc-shell .stats {
-    gap: var(--app-gap);
+    gap: 10px;
   }
 
   .pc-shell .stat {
     border-radius: 16px;
-    padding: 16px 18px;
-    background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
+    padding: 16px 16px 14px;
+    background: var(--pc-surface);
+    border: 1px solid var(--pc-line);
+    box-shadow: none;
+  }
+
+  .pc-shell .stat > span {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--pc-muted);
   }
 
   .pc-shell .stat strong {
-    font-size: 30px;
+    font-size: 28px;
+    font-weight: 800;
     letter-spacing: -1.5px;
-    margin: 10px 0 4px;
+    margin: 8px 0 0;
   }
 
-  /* ── 9. PANELS / CARDS ──────────────────────────────────────── */
+  .pc-shell .stat small { display: none; }   /* hide note — save space */
+
+  /* 7 ── Quick action cards ───────────────────────────────────── */
+  .pc-quick-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .pc-quick-actions-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+
+  .pc-quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .pc-quick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 16px 14px;
+    border-radius: 16px;
+    background: var(--pc-surface);
+    border: 1.5px solid var(--pc-line);
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 80px;
+    font-family: inherit;
+    transition: opacity 0.1s;
+  }
+
+  .pc-quick-btn:active { opacity: 0.75; }
+
+  .pc-quick-btn-icon {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--pc-brand);
+    line-height: 1;
+  }
+
+  .pc-quick-btn-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--pc-text);
+    line-height: 1.2;
+  }
+
+  .pc-quick-btn-sub {
+    font-size: 11px;
+    color: var(--pc-muted);
+    font-weight: 400;
+  }
+
+  /* ── Old quick-action-grid still used on desktop — keep ── */
+  .pc-shell .quick-action-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pc-shell .quick-action-grid button.primary,
+  .pc-shell .quick-action-grid button[class~="primary"] {
+    min-height: 80px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 16px;
+    width: 100%;
+  }
+  .pc-shell .quick-action-grid .form fieldset { display: contents; }
+
+  /* 8 ── Live queue section ───────────────────────────────────── */
+  .pc-queue-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pc-queue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pc-queue-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .pc-wait-badge {
+    padding: 5px 12px;
+    background: color-mix(in srgb, var(--pc-brand) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--pc-brand) 40%, transparent);
+    color: var(--pc-brand);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pc-queue-summary {
+    font-size: 13px;
+    color: var(--pc-muted);
+  }
+
+  .pc-queue-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pc-queue-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--pc-line);
+  }
+
+  .pc-queue-item:last-child { border-bottom: none; }
+
+  .pc-queue-item-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--pc-text);
+  }
+
+  .pc-queue-item-meta {
+    font-size: 12px;
+    color: var(--pc-muted);
+    margin-top: 2px;
+  }
+
+  /* 9 ── Recent activity ──────────────────────────────────────── */
+  .activity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .activity-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--pc-line);
+  }
+
+  .activity-pill:last-child { border-bottom: none; }
+
+  .activity-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pc-brand);
+    flex-shrink: 0;
+  }
+
+  .activity-pill-body { flex: 1; min-width: 0; }
+  .activity-pill-label  { font-size: 14px; font-weight: 600; }
+  .activity-pill-detail { font-size: 12px; color: var(--pc-muted); margin-top: 2px; }
+  .activity-pill-time   { font-size: 12px; color: var(--pc-muted); flex-shrink: 0; }
+
+  /* 10 ── Panels / section cards ─────────────────────────────── */
   .pc-shell .panel {
-    border-radius: 18px;
-    background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+    border-radius: 16px;
+    background: var(--pc-surface);
+    border: 1px solid var(--pc-line);
     padding: 16px;
-    margin-bottom: 0;          /* gap handled by flex gap on pc-content */
-    overflow: hidden;
+    margin-bottom: 0;
   }
 
   .pc-shell .panel-head {
@@ -3269,125 +3561,137 @@ input[type="file"]::file-selector-button:hover {
   .pc-shell .panel-head h2 {
     font-size: 15px;
     font-weight: 700;
-    letter-spacing: -0.01em;
   }
 
   .pc-shell .panel-head p {
     font-size: 12px;
-    margin-bottom: 0;
-    margin-top: 2px;
+    margin: 2px 0 0;
   }
 
-  /* ── 10. SHOP OPEN / CLOSE BUTTON ───────────────────────────── */
-  .pc-shell .shop-open-btn,
-  .pc-shell .shop-close-btn {
-    width: 100%;
-    min-height: 56px;
-    border-radius: 14px;
+  /* 11 ── Section headings inside panels ─────────────────────── */
+  .pc-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pc-section-head h2 {
     font-size: 17px;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 
-  /* ── 11. QUICK ACTION BUTTONS ───────────────────────────────── */
-  .pc-shell .quick-action-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+  /* 12 ── Ledger transaction list ─────────────────────────────── */
+  .pc-ledger-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 2px;
   }
 
-  .pc-shell .quick-action-grid button.primary,
-  .pc-shell .quick-action-grid button[class~="primary"] {
-    min-height: 80px;
-    font-size: 15px;
+  .pc-ledger-total-label {
+    font-size: 17px;
     font-weight: 700;
-    border-radius: 16px;
-    width: 100%;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 
-  .pc-shell .quick-action-grid .form fieldset { display: contents; }
+  .pc-ledger-total-value {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--pc-brand);
+  }
 
-  /* ── 12. ACTIVITY FEED ──────────────────────────────────────── */
-  .activity-list {
+  .pc-txn-list {
     list-style: none;
     padding: 0;
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 1px;
   }
 
-  .activity-pill {
+  .pc-txn-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--pc-line);
   }
 
-  .activity-pill:last-child { border-bottom: none; }
+  .pc-txn-item:last-child { border-bottom: none; }
 
-  .activity-pill-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--brand, #34363a);
+  .pc-txn-info { flex: 1; min-width: 0; }
+
+  .pc-txn-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pc-text);
+    overflow-wrap: anywhere;
+  }
+
+  .pc-txn-meta {
+    font-size: 12px;
+    color: var(--pc-muted);
+    margin-top: 2px;
+  }
+
+  .pc-txn-amount {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--pc-text);
     flex-shrink: 0;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand,#34363a) 15%, transparent);
   }
 
-  .activity-pill-body { flex: 1; min-width: 0; }
-  .activity-pill-label  { font-size: 14px; font-weight: 600; }
-  .activity-pill-detail { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; margin-top: 1px; }
-  .activity-pill-time   { font-size: 12px; color: var(--muted); flex-shrink: 0; }
-
-  /* ── 13. ANALYTICS CHART ────────────────────────────────────── */
-  .pc-shell .chart-bars     { height: 160px; }
-  .pc-shell .chart-bar-col  { min-width: 24px; }
-  .pc-shell .chart-label    { font-size: 9px; }
-
-  /* ── 14. LEDGER TABLE — card rows on mobile ─────────────────── */
+  /* ── Hide desktop table on mobile ── */
   .pc-shell .table-wrap table  { display: block; }
   .pc-shell .table-wrap thead  { display: none; }
-  .pc-shell .table-wrap tbody  { display: flex; flex-direction: column; gap: 8px; }
-  .pc-shell .table-wrap tfoot  { display: block; }
+  .pc-shell .table-wrap tbody  { display: flex; flex-direction: column; }
+  .pc-shell .table-wrap tfoot  { display: none; }
   .pc-shell .table-wrap tr {
-    display: grid;
-    grid-template-columns: 1fr;
-    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-    border-radius: 12px;
-    padding: 12px 14px;
-    gap: 4px;
-    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--pc-line);
+    gap: 2px;
   }
+  .pc-shell .table-wrap tr:last-child { border-bottom: none; }
   .pc-shell .table-wrap td {
     display: block;
     border: none;
     padding: 0;
     font-size: 13px;
-    overflow-wrap: anywhere;
   }
-  .pc-shell .table-wrap td.num { text-align: left; }
-  .pc-shell .table-wrap tfoot tr {
-    background: color-mix(in srgb, var(--brand,#34363a) 8%, transparent);
-    border-color: var(--brand,#34363a);
-  }
+  .pc-shell .table-wrap td.num { text-align: left; font-weight: 700; }
 
-  /* ── 15. LEDGER TOOLBAR ─────────────────────────────────────── */
-  .pc-shell .ledger-toolbar {
-    justify-content: stretch;
-    margin-bottom: 12px;
-  }
-  .pc-shell .ledger-toolbar a {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
+  /* 13 ── Analytics chart ─────────────────────────────────────── */
+  .pc-shell .chart-bars    { height: 160px; }
+  .pc-shell .chart-bar-col { min-width: 24px; }
+  .pc-shell .chart-label   { font-size: 9px; }
+
+  /* 14 ── Ledger heading action (PDF button) ──────────────────── */
+  .pc-heading-action {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--pc-brand);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
     text-align: center;
+    line-height: 1.3;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  /* ── 16. BOTTOM-SHEET DIALOG ────────────────────────────────── */
+  .pc-heading-action:hover { opacity: 0.9; color: #fff; }
+
+  /* 15 ── Bottom-sheet dialog ─────────────────────────────────── */
   .pc-shell .dialog-overlay {
     align-items: flex-end;
     padding: 0;
@@ -3398,17 +3702,16 @@ input[type="file"]::file-selector-button:hover {
     padding: 24px 20px calc(28px + env(safe-area-inset-bottom, 0px));
     width: 100%;
     max-width: 100%;
-    box-shadow: 0 -12px 48px rgba(0,0,0,.18);
+    box-shadow: 0 -16px 48px rgba(0,0,0,.24);
   }
 
-  /* Drag handle */
   .pc-shell .dialog::before {
     content: '';
     display: block;
     width: 36px;
     height: 4px;
     border-radius: 2px;
-    background: var(--line);
+    background: var(--pc-line);
     margin: -8px auto 20px;
   }
 
@@ -3416,15 +3719,15 @@ input[type="file"]::file-selector-button:hover {
   .pc-shell .close-options label.check {
     min-height: 52px;
     padding: 12px 16px;
-    background: var(--bg);
+    background: var(--pc-bg);
     border-radius: 12px;
-    border: 1.5px solid var(--line);
+    border: 1.5px solid var(--pc-line);
     gap: 12px;
     font-size: 15px;
   }
   .pc-shell .close-options label.check:has(input:checked) {
-    border-color: var(--brand, #34363a);
-    background: color-mix(in srgb, var(--brand,#34363a) 8%, transparent);
+    border-color: var(--pc-brand);
+    background: color-mix(in srgb, var(--pc-brand) 8%, transparent);
   }
   .pc-shell .dialog-actions { gap: 10px; }
   .pc-shell .dialog-actions button {
@@ -3434,10 +3737,71 @@ input[type="file"]::file-selector-button:hover {
     border-radius: 14px;
   }
 
+  /* 16 ── BOTTOM TAB BAR ───────────────────────────────────────── */
+  .pc-bottom-nav {
+    display: flex;
+    align-items: stretch;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 200;
+    height: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--pc-surface);
+    border-top: 1px solid var(--pc-line);
+  }
+
+  .pc-bottom-nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-decoration: none;
+    padding: 8px 2px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pc-nav-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 28px;
+    color: var(--pc-muted);
+    transition: color 0.12s;
+  }
+
+  .pc-nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--pc-muted);
+    transition: color 0.12s, font-weight 0.12s;
+  }
+
+  /* Active: icon + text turn white/bright */
+  .pc-bottom-nav a.active .pc-nav-icon-wrap {
+    color: var(--pc-text);
+  }
+
+  .pc-bottom-nav a.active .pc-nav-label {
+    color: var(--pc-text);
+    font-weight: 700;
+  }
+
+  /* 17 ── WaitHere shortcut link ──────────────────────────────── */
+  .pc-shell .secondary.external {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+
 } /* end @media max-width:760px */
 
 /* ── Desktop: hide mobile-only elements ─────────────────────────── */
 @media (min-width: 761px) {
   .pc-topbar     { display: none !important; }
   .pc-bottom-nav { display: none !important; }
+  .pc-heading-action { display: none; }
 }

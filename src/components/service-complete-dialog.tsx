@@ -30,11 +30,14 @@ export function ServiceCompleteDialog({
   return (
     <>
       <button
-        className="primary"
+        className="pc-quick-btn"
         onClick={() => setOpen(true)}
         disabled={!editable}
+        type="button"
       >
-        Service Complete
+        <span className="pc-quick-btn-icon">✓</span>
+        <span className="pc-quick-btn-label">Service Complete</span>
+        <span className="pc-quick-btn-sub">Record a payment</span>
       </button>
 
       {open && (

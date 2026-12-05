@@ -49,16 +49,27 @@ export function ShopToggle({
   }
 
   return (
-    <section className="panel shop-toggle-panel">
-      <div className="panel-head">
+    <section className={`panel shop-toggle-panel${isOpen ? " shop-is-open" : " shop-is-closed"}`}>
+      <div className="panel-head" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <h2>Shop status</h2>
-        {closedReason && !isOpen && <p>{closedReason}</p>}
-        {reopenAt && !isOpen && (
-          <p className="notice info">
-            Expected to reopen at {formatReopenTime(reopenAt)}
-          </p>
-        )}
+        <span className={`pc-shop-status-badge${isOpen ? " open" : " closed"}`}>
+          {isOpen ? "Open" : "Closed"}
+        </span>
       </div>
+
+      {!isOpen && closedReason && <p>{closedReason}</p>}
+      {!isOpen && reopenAt && (
+        <p className="notice info">
+          Expected to reopen at {formatReopenTime(reopenAt)}
+        </p>
+      )}
+
+      {isOpen && (
+        <>
+          <p className="shop-is-open-label">Your shop is open</p>
+          <p className="shop-is-open-desc">Customers can see your current availability.</p>
+        </>
+      )}
 
       {!canManage ? (
         <p className="notice info">
