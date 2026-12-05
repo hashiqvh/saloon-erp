@@ -1,0 +1,259 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Plan {
+  id           String   @id
+  name         String   @unique
+  monthlyPrice Decimal  @db.Decimal(12, 2)
+  maxBranches  Int
+  maxUsers     Int
+  storageMb    Int
+  tenants      Tenant[]
+}
+
+model Tenant {
+  id               String       @id
+  name             String
+  slug             String       @unique
+  arabicName       String       @default("")
+  email            String       @default("")
+  phone            String       @default("")
+  address          String       @default("")
+  taxNumber        String       @default("")
+  footer           String       @default("")
+  color            String       @default("#34363a")
+  logo             Bytes?
+  logoType         String?
+  status           String       @default("active")
+  subscription     String       @default("trial")
+  renewsAt         DateTime
+  planId           String
+  createdAt        DateTime     @default(now())
+  storageUsedBytes BigInt       @default(0)
+  workflowSettings Json         @default("{}")
+  vatEnabled       Boolean      @default(false)
+  vatRevision      Int          @default(0)
+  plan             Plan         @relation(fields: [planId], references: [id])
+  members          Membership[]
+  roles            Role[]
+  branches         Branch[]
+  invitations      Invitation[]
+  audits           Audit[]
+
+  @@map("Tenant")
+}
+
+model User {
+  id            String       @id
+  email         String       @unique
+  name          String
+  password      String
+  platform      Boolean      @default(false)
+  totpSecret    String?
+  totpEnabled   Boolean      @default(false)
+  lastTotpStep  Int          @default(0)
+  appearance    String       @default("system")
+  createdAt     DateTime     @default(now())
+  sessions      Session[]
+  memberships   Membership[]
+}
+
+model Session {
+  id         String   @id
+  userId     String
+  expiresAt  DateTime
+  mfa        Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  mfaSkipped Boolean  @default(false)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Branch {
+  id        String   @id
+  tenantId  String
+  name      String
+  code      String
+  address   String   @default("")
+  phone     String   @default("")
+  footer    String   @default("")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, code])
+  @@unique([tenantId, id])
+}
+
+model Role {
+  id          String       @id
+  tenantId    String
+  name        String
+  owner       Boolean      @default(false)
+  permissions String[]
+  tenant      Tenant       @relation(fields: [tenantId], references: [id])
+  memberships Membership[]
+  invitations Invitation[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name])
+}
+
+model Membership {
+  id        String    @id
+  tenantId  String
+  userId    String
+  roleId    String
+  branchIds String[]
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+  role      Role      @relation(fields: [tenantId, roleId], references: [tenantId, id])
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id         String    @id
+  tenantId   String
+  email      String
+  roleId     String
+  branchIds  String[]
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  createdAt  DateTime  @default(now())
+  tenant     Tenant    @relation(fields: [tenantId], references: [id])
+  role       Role      @relation(fields: [tenantId, roleId], references: [tenantId, id])
+
+  @@index([tenantId, email])
+}
+
+model Audit {
+  id        String   @id
+  tenantId  String?
+  actorId   String
+  action    String
+  detail    String
+  createdAt DateTime @default(now())
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+}
+
+model SalonHours {
+  id              String @id
+  tenantId        String
+  branchId        String
+  openMinute      Int    @default(540)
+  closeMinute     Int    @default(1260)
+  closedWeekdays  Int[]  @default([])
+
+  @@unique([tenantId, branchId])
+}
+
+model Service {
+  id              String   @id
+  tenantId        String
+  name            String
+  arabicName      String   @default("")
+  category        String
+  governmentFee   Decimal  @db.Decimal(14, 2)
+  serviceFee      Decimal  @db.Decimal(14, 2)
+  otherFee        Decimal  @db.Decimal(14, 2)
+  governmentTax   String   @default("outside")
+  serviceTax      String   @default("standard")
+  otherTax        String   @default("standard")
+  estimatedCost   Decimal  @db.Decimal(14, 2)
+  checklist       String[]
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  kind            String   @default("single")
+  packageItems    Json     @default("[]")
+  categoryId      String?
+  location        String   @default("")
+  locationId      String?
+  durationMinutes Int      @default(60)
+  comboItems      Json     @default("[]")
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name, location])
+}
+
+model Employee {
+  id               String   @id
+  tenantId         String
+  branchId         String
+  userId           String?
+  staffNumber      String
+  name             String
+  jobTitle         String
+  email            String   @default("")
+  phone            String   @default("")
+  joinedOn         String?
+  active           Boolean  @default(true)
+  notes            String   @default("")
+  employmentStatus String   @default("unspecified")
+  probationEndsOn  String?
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, staffNumber])
+  @@unique([tenantId, userId])
+}
+
+model ShopState {
+  id           String    @id @default(cuid())
+  tenantId     String
+  branchId     String
+  status       String    @default("closed")
+  reopenAt     DateTime?
+  closedReason String    @default("")
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([tenantId, branchId])
+}
+
+model QueueEvent {
+  id         String   @id @default(cuid())
+  tenantId   String
+  branchId   String
+  kind       String
+  quantity   Int      @default(1)
+  amountPaid Decimal? @db.Decimal(14, 2)
+  ref        String   @default("")
+  recordedBy String
+  createdAt  DateTime @default(now())
+
+  @@unique([tenantId, id])
+  @@index([tenantId, branchId, createdAt])
+}
+
+model ActivityEvent {
+  id        String   @id @default(cuid())
+  tenantId  String
+  branchId  String
+  kind      String
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, id])
+  @@index([tenantId, branchId, createdAt])
+}
+
+model PageView {
+  id       String @id @default(cuid())
+  tenantId String
+  date     String
+  count    Int    @default(0)
+
+  @@unique([tenantId, date])
+}

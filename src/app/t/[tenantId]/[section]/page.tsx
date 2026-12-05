@@ -1,0 +1,34 @@
+import { notFound } from "next/navigation";
+import { PaddlecraftHome } from "@/components/paddlecraft-home";
+import { PaddlecraftAnalytics } from "@/components/paddlecraft-analytics";
+import { PaddlecraftLedger } from "@/components/paddlecraft-ledger";
+import { PaddlecraftSettings } from "@/components/paddlecraft-settings";
+
+interface Props {
+  params: Promise<{ tenantId: string; section: string }>;
+  searchParams: Promise<Record<string, string>>;
+}
+
+export default async function SectionPage({ params, searchParams }: Props) {
+  const { tenantId, section } = await params;
+  const sp = await searchParams;
+
+  switch (section) {
+    case "paddlecraft-home":
+      return <PaddlecraftHome tenantId={tenantId} branchId={sp.branch} />;
+    case "paddlecraft-analytics":
+      return <PaddlecraftAnalytics tenantId={tenantId} period={sp.period} />;
+    case "paddlecraft-ledger":
+      return (
+        <PaddlecraftLedger
+          tenantId={tenantId}
+          period={sp.period}
+          category={sp.category}
+        />
+      );
+    case "paddlecraft-settings":
+      return <PaddlecraftSettings tenantId={tenantId} />;
+    default:
+      notFound();
+  }
+}
