@@ -4435,7 +4435,7 @@ body:has(.pc-shell) { background: var(--bg); }
 .split-login-form-panel {
   flex: 0 0 50%;
   width: 50%;
-  max-width: none;
+  max-width: 50%;
   background: #f8f9fb !important;
   color-scheme: light;
   display: flex;
@@ -4579,22 +4579,56 @@ body:has(.pc-shell) { background: var(--bg); }
 @media (max-width: 700px) {
   .split-login {
     flex-direction: column;
+    min-height: 100svh;
   }
 
+  /* Hero: compact top banner, full width */
   .split-login-hero {
-    padding: 28px 24px 36px;
-    min-height: 44svh;
+    flex: 0 0 auto;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: unset;
+    padding: 28px 24px 32px;
+    background:
+      radial-gradient(ellipse 100% 80% at 90% 120%, rgba(76,94,247,0.22) 0%, transparent 65%),
+      #111318;
   }
+
+  .split-login-deco { display: none; }
 
   .split-login-headline {
-    font-size: 36px;
-    letter-spacing: -1px;
+    font-size: 30px;
+    letter-spacing: -0.8px;
+    margin-bottom: 12px;
   }
 
+  .split-login-sub {
+    display: none;
+  }
+
+  .split-login-eyebrow {
+    margin-bottom: 12px;
+  }
+
+  .split-login-tagline {
+    margin-top: 20px;
+    font-size: 11px;
+  }
+
+  /* Form panel: take remaining space, full width */
   .split-login-form-panel {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 32px 24px 48px;
+    background: #f8f9fb !important;
+    color-scheme: light;
+    align-items: flex-start;
+  }
+
+  .split-login-form-inner {
     width: 100%;
-    max-width: none;
-    padding: 32px 24px 40px;
+    max-width: 100%;
   }
 }
 
