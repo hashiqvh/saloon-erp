@@ -2,7 +2,8 @@ import { tenantAccess, requireUser } from "@/lib/auth";
 import { paddlecraftLinks } from "@/lib/navigation";
 import { analyticsData, type DateFilter } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
-import { Shell, Heading, Panel, Stats } from "./ui";
+import { PaddlecraftShell } from "./paddlecraft-shell";
+import { Heading, Panel, Stats } from "./ui";
 import { AnalyticsChart } from "./analytics-chart";
 
 const FILTERS: { key: DateFilter; label: string }[] = [
@@ -48,7 +49,8 @@ export async function PaddlecraftAnalytics({
   const links = paddlecraftLinks(tenantId, data.ctx.role);
 
   return (
-    <Shell
+    <PaddlecraftShell
+      tenantId={tenantId}
       name={data.ctx.tenant.name}
       user={user.name}
       appearance={user.appearance}
@@ -126,6 +128,6 @@ export async function PaddlecraftAnalytics({
           <p>No active branch found for analytics.</p>
         </Panel>
       )}
-    </Shell>
+    </PaddlecraftShell>
   );
 }

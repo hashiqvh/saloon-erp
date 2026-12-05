@@ -5,18 +5,12 @@ import { dashboardStats } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
 import { operate } from "@/app/operations-actions";
 import { randomUUID } from "node:crypto";
-import { Shell, Heading, Panel, Stats, Badge, Hidden } from "./ui";
+import { PaddlecraftShell } from "./paddlecraft-shell";
+import { Heading, Panel, Stats, Badge, Hidden } from "./ui";
 import { Form } from "./form";
 import { ShopToggle } from "./shop-toggle";
 import { ServiceCompleteDialog } from "./service-complete-dialog";
 import {
-  Home,
-  Users,
-  CheckCircle2,
-  Store,
-  TrendingUp,
-  Eye,
-  Clock,
   ExternalLink,
 } from "lucide-react";
 
@@ -81,7 +75,8 @@ export async function PaddlecraftHome({
   const { selectedBranch, stats, branches } = data;
 
   return (
-    <Shell
+    <PaddlecraftShell
+      tenantId={tenantId}
       name={data.ctx.tenant.name}
       user={user.name}
       appearance={user.appearance}
@@ -201,33 +196,27 @@ export async function PaddlecraftHome({
             {stats.recentActivity.length === 0 ? (
               <p className="empty">No activity recorded yet today.</p>
             ) : (
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Event</th>
-                      <th>Detail</th>
-                      <th>Time</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {stats.recentActivity.map((a) => (
-                      <tr key={a.id}>
-                        <td>{activityLabels[a.kind] ?? a.kind}</td>
-                        <td>{a.detail}</td>
-                        <td>
-                          {new Intl.DateTimeFormat("en-IN", {
-                            timeZone: "Asia/Kolkata",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            hour12: true,
-                          }).format(a.createdAt)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="activity-list">
+                {stats.recentActivity.map((a) => (
+                  <li key={a.id} className="activity-pill">
+                    <span className="activity-pill-dot" aria-hidden="true" />
+                    <div className="activity-pill-body">
+                      <div className="activity-pill-label">{activityLabels[a.kind] ?? a.kind}</div>
+                      {a.detail && (
+                        <div className="activity-pill-detail">{a.detail}</div>
+                      )}
+                    </div>
+                    <span className="activity-pill-time">
+                      {new Intl.DateTimeFormat("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true,
+                      }).format(a.createdAt)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             )}
           </Panel>
         </>
@@ -236,6 +225,6 @@ export async function PaddlecraftHome({
           <p>No active branch found. Contact an owner to set one up.</p>
         </Panel>
       )}
-    </Shell>
+    </PaddlecraftShell>
   );
 }

@@ -1,7 +1,8 @@
 import { tenantAccess, requireUser } from "@/lib/auth";
 import { can, writable } from "@/lib/permissions";
 import { paddlecraftLinks } from "@/lib/navigation";
-import { Shell, Heading, Panel, Field, Hidden, Badge } from "./ui";
+import { PaddlecraftShell } from "./paddlecraft-shell";
+import { Heading, Panel, Field, Hidden, Badge } from "./ui";
 import { Form } from "./form";
 import { mutate } from "@/app/actions";
 
@@ -63,7 +64,8 @@ export async function PaddlecraftSettings({ tenantId }: { tenantId: string }) {
   const t = data.ctx.tenant;
 
   return (
-    <Shell
+    <PaddlecraftShell
+      tenantId={tenantId}
       name={t.name}
       user={user.name}
       appearance={user.appearance}
@@ -288,6 +290,6 @@ export async function PaddlecraftSettings({ tenantId }: { tenantId: string }) {
           <a href="/profile">Update your password and security settings</a>
         </p>
       </Panel>
-    </Shell>
+    </PaddlecraftShell>
   );
 }

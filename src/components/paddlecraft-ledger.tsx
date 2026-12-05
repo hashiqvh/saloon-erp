@@ -2,7 +2,8 @@ import { tenantAccess, requireUser } from "@/lib/auth";
 import { paddlecraftLinks } from "@/lib/navigation";
 import { ledgerRows, type DateFilter } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
-import { Shell, Heading, Panel, Stats } from "./ui";
+import { PaddlecraftShell } from "./paddlecraft-shell";
+import { Heading, Panel, Stats } from "./ui";
 
 const DATE_FILTERS: { key: DateFilter; label: string }[] = [
   { key: "daily", label: "Today" },
@@ -84,7 +85,8 @@ export async function PaddlecraftLedger({
   });
 
   return (
-    <Shell
+    <PaddlecraftShell
+      tenantId={tenantId}
       name={data.ctx.tenant.name}
       user={user.name}
       appearance={user.appearance}
@@ -214,6 +216,6 @@ export async function PaddlecraftLedger({
           <p>No active branch found for the ledger.</p>
         </Panel>
       )}
-    </Shell>
+    </PaddlecraftShell>
   );
 }
