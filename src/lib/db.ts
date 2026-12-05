@@ -63,7 +63,7 @@ const pool =
   g._pgPool ??
   new Pool({
     connectionString,
-    max: 10,                    // transaction mode supports many more clients
+    max: 10, // transaction mode supports many more clients
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 10_000,
     // Handle SSL at the Pool level — NOT via sslmode= in the URL.
@@ -74,14 +74,13 @@ const pool =
     ssl: { rejectUnauthorized: false },
   });
 
-if (process.env.NODE_ENV !== "production") g._pgPool = pool;
+g._pgPool = pool;
 
 const adapter = new PrismaPg(pool);
 
-export const db =
-  g._prisma ?? new PrismaClient({ adapter });
+export const db = g._prisma ?? new PrismaClient({ adapter });
 
-if (process.env.NODE_ENV !== "production") g._prisma = db;
+g._prisma = db;
 
 export type Tx = Omit<
   PrismaClient,
@@ -101,14 +100,12 @@ export async function withTenant<T>(
       await tx.$executeRawUnsafe(`SET LOCAL app.platform = 'false'`);
       return fn(tx);
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", maxWait: 15000, timeout: 15000 },
   );
 }
 
 /** Set platform-level RLS variables */
-export async function withPlatform<T>(
-  fn: (tx: Tx) => Promise<T>,
-): Promise<T> {
+export async function withPlatform<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   return db.$transaction(async (tx) => {
     await tx.$executeRawUnsafe(`SET LOCAL app.platform = 'true'`);
     return fn(tx);
@@ -147,7 +144,7 @@ export async function scoped<T>(
       await tx.$queryRaw`SELECT set_config('app.user_id',${userId},true), set_config('app.tenant_id',${tenantId},true), set_config('app.platform',${platform ? "true" : "false"},true)`;
       return fn(tx);
     },
-    { isolationLevel: "Serializable", timeout: 15000 },
+    { isolationLevel: "Serializable", maxWait: 15000, timeout: 15000 },
   );
 }
 

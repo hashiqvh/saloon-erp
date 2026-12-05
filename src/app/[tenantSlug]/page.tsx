@@ -1,46 +1,54 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
+import { withPublicSalon } from "@/lib/public-website";
 import { SalonWebsite } from "@/components/salon-website";
 
 export const revalidate = 30; // ISR: revalidate every 30s
 
-async function getSalonData(slug: string) {
-  const tenant = await db.tenant.findUnique({
-    where: { slug },
-    select: {
-      id: true,
-      name: true,
-      arabicName: true,
-      email: true,
-      phone: true,
-      address: true,
-      color: true,
-      footer: true,
-      whatsapp: true,
-      customDomain: true,
-    },
+const getSalonData = cache(async (slug: string) => {
+  return withPublicSalon(slug, async (tx, { tenant, settings }) => {
+    const [branches, services, hours] = await Promise.all([
+      tx.branch.findMany({
+        where: { tenantId: tenant.id, active: true },
+        orderBy: { name: "asc" },
+        select: {
+          id: true,
+          name: true,
+          address: true,
+          phone: true,
+          minWaitMinutes: true,
+        },
+      }),
+      tx.service.findMany({
+        where: { tenantId: tenant.id, active: true, publicVisible: true },
+        orderBy: [{ category: "asc" }, { name: "asc" }],
+        select: {
+          id: true,
+          name: true,
+          arabicName: true,
+          category: true,
+          durationMinutes: true,
+          serviceFee: true,
+        },
+      }),
+      tx.salonHours.findMany({
+        where: { tenantId: tenant.id },
+      }),
+    ]);
+
+    return {
+      tenant,
+      settings,
+      branches,
+      services: services.map((s) => ({
+        ...s,
+        serviceFee: s.serviceFee.toFixed(2),
+      })),
+      hours,
+    };
   });
-  if (!tenant) return null;
-
-  const [branches, services, hours] = await Promise.all([
-    db.branch.findMany({
-      where: { tenantId: tenant.id, active: true },
-      orderBy: { name: "asc" },
-      select: { id: true, name: true, address: true, phone: true, minWaitMinutes: true },
-    }),
-    db.service.findMany({
-      where: { tenantId: tenant.id, active: true, publicVisible: true },
-      orderBy: [{ category: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, arabicName: true, category: true, durationMinutes: true, serviceFee: true },
-    }),
-    db.salonHours.findMany({
-      where: { tenantId: tenant.id },
-    }),
-  ]);
-
-  return { tenant, branches, services, hours };
-}
+});
 
 export async function generateMetadata({
   params,
@@ -51,7 +59,7 @@ export async function generateMetadata({
   const data = await getSalonData(tenantSlug);
   if (!data) return { title: "Not found" };
   return {
-    title: `${data.tenant.name} — Walk-in Queue`,
+    title: `${data.tenant.name} — Salon & studio`,
     description: `Check live queue status and services at ${data.tenant.name}. ${data.tenant.address}`,
   };
 }
@@ -67,22 +75,23 @@ export default async function SalonPublicPage({
 
   const { tenant, branches, services, hours } = data;
 
-  // Group services by category
-  const byCategory = services.reduce<
-    Record<string, typeof services>
-  >((acc, s) => {
-    const cat = s.category || "Services";
-    acc[cat] = [...(acc[cat] ?? []), s];
-    return acc;
-  }, {});
+  // Map safely handles category names such as "__proto__"; fromEntries
+  // creates a plain object that React can serialize across the client boundary.
+  const categories = new Map<string, typeof services>();
+  for (const service of services) {
+    const category = service.category || "Services";
+    const group = categories.get(category) ?? [];
+    group.push(service);
+    categories.set(category, group);
+  }
+  const byCategory = Object.fromEntries(categories);
 
   // Hours per branch
-  const hoursByBranch = Object.fromEntries(
-    hours.map((h) => [h.branchId, h]),
-  );
+  const hoursByBranch = Object.fromEntries(hours.map((h) => [h.branchId, h]));
 
   return (
     <SalonWebsite
+      settings={data.settings}
       tenant={{
         name: tenant.name,
         arabicName: tenant.arabicName,

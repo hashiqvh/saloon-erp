@@ -1,16 +1,25 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
 
+import { useEffect, useState, type CSSProperties } from "react";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Scissors,
+  Menu,
+  X,
+  Phone,
+  MapPin,
+  Clock,
+} from "lucide-react";
+import type { WebsiteSettings } from "@/lib/website-settings";
+import { SalonTransformations } from "./salon-transformations";
+import styles from "./salon-website.module.css";
+
+const HERO =
+  "https://framerusercontent.com/images/6qFMrA7vReWmLSggr88d46kY9U.webp?scale-down-to=2048";
+const STUDIO =
+  "https://framerusercontent.com/images/33WoD3f26gBX3vN4OCYmTjNY1zI.webp?scale-down-to=1024";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-function minToTimeStr(m: number) {
-  const h = Math.floor(m / 60);
-  const min = m % 60;
-  const ampm = h < 12 ? "AM" : "PM";
-  const h12 = h % 12 || 12;
-  return `${h12}:${min.toString().padStart(2, "0")} ${ampm}`;
-}
-
 interface Branch {
   id: string;
   name: string;
@@ -23,170 +32,145 @@ interface Branch {
     closedWeekdays: number[];
   } | null;
 }
-
-interface QueueData {
-  status: "open" | "closed" | string;
+interface Service {
+  id: string;
+  name: string;
+  arabicName: string;
+  category: string;
+  durationMinutes: number;
+  serviceFee: string;
+}
+interface Tenant {
+  name: string;
+  arabicName: string;
+  email: string;
+  phone: string;
+  address: string;
+  color: string;
+  footer: string;
+  whatsapp: string | null;
+  slug: string;
+}
+interface Queue {
+  status: string;
   queueWaiting: number;
   estimatedWaitMinutes: number;
-  reopenAt: string | null;
   closedReason: string;
 }
+function time(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+function phoneHref(value: string) {
+  return `tel:${value.replace(/[^\d+]/g, "")}`;
+}
 
-function useQueuePolling(slug: string, branchId?: string) {
-  const [data, setData] = useState<QueueData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const fetchQueue = useCallback(async () => {
-    try {
-      const url = `/api/waithere/${slug}${branchId ? `?branch=${branchId}` : ""}`;
-      const res = await fetch(url, { cache: "no-store" });
-      if (res.ok) {
-        const json = await res.json();
-        setData({
-          status: json.status,
-          queueWaiting: json.queueWaiting,
-          estimatedWaitMinutes: json.estimatedWaitMinutes,
-          reopenAt: json.reopenAt,
-          closedReason: json.closedReason,
-        });
-      }
-    } catch {
-      // silent
-    } finally {
-      setLoading(false);
-    }
-  }, [slug, branchId]);
-
+function BranchCard({ branch, slug }: { branch: Branch; slug: string }) {
+  const [queue, setQueue] = useState<Queue | null>(null);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
-    fetchQueue();
-    const interval = setInterval(fetchQueue, 30_000);
-    return () => clearInterval(interval);
-  }, [fetchQueue]);
-
-  return { data, loading };
-}
-
-function StatusPill({ status }: { status: string }) {
-  const isOpen = status === "open";
+    const controller = new AbortController();
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      try {
+        const res = await fetch(
+          `/api/waithere/${encodeURIComponent(slug)}?branch=${encodeURIComponent(branch.id)}`,
+          { cache: "no-store", signal: controller.signal },
+        );
+        if (!res.ok) throw new Error("Queue unavailable");
+        const data = await res.json();
+        if (active) {
+          setQueue(data);
+          setError(false);
+        }
+      } catch {
+        if (active) setError(true);
+      } finally {
+        if (active) timer = setTimeout(refresh, 30000);
+      }
+    }
+    void refresh();
+    return () => {
+      active = false;
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [slug, branch.id, retry]);
   return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "4px 12px",
-        borderRadius: 999,
-        fontSize: 12,
-        fontWeight: 600,
-        letterSpacing: "0.06em",
-        background: isOpen ? "#dcfce7" : "#fee2e2",
-        color: isOpen ? "#166534" : "#991b1b",
-        border: `1px solid ${isOpen ? "#bbf7d0" : "#fecaca"}`,
-      }}
-    >
-      <span
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: "50%",
-          background: isOpen ? "#16a34a" : "#dc2626",
-          boxShadow: isOpen ? "0 0 0 2px rgba(22,163,74,0.3)" : undefined,
-          animation: isOpen ? "pulse 2s infinite" : undefined,
-        }}
-      />
-      {isOpen ? "Open now" : "Closed"}
-    </span>
-  );
-}
-
-function QueueCard({ slug, branch }: { slug: string; branch: Branch }) {
-  const { data, loading } = useQueuePolling(slug, branch.id);
-  const isOpen = data?.status === "open";
-
-  return (
-    <div
-      style={{
-        background: "#fff",
-        border: "1px solid #e5e7eb",
-        borderRadius: 16,
-        padding: "24px 28px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 16,
-        boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)",
-      }}
-    >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <div style={{ fontWeight: 700, fontSize: 15, color: "#0c0a09", marginBottom: 2 }}>{branch.name}</div>
-          {branch.address && (
-            <div style={{ fontSize: 12, color: "#78716c" }}>{branch.address}</div>
-          )}
-        </div>
-        {loading ? (
-          <span style={{ fontSize: 12, color: "#a8a29e" }}>Loading…</span>
+    <article className={styles.branch}>
+      <div className={styles.branchTop}>
+        <MapPin size={20} />
+        <span>
+          {error
+            ? "Status unavailable"
+            : !queue
+              ? "Checking availability…"
+              : queue.status === "open"
+                ? "Open now"
+                : "Currently closed"}
+        </span>
+      </div>
+      <h3>{branch.name}</h3>
+      <p>{branch.address || "Contact the studio for directions."}</p>
+      <div className={styles.queue} aria-live="polite">
+        {error ? (
+          <button onClick={() => setRetry((v) => v + 1)}>
+            Refresh live queue <ArrowRight size={16} />
+          </button>
+        ) : queue ? (
+          <>
+            <div className={styles.queueNumbers}>
+              <div>
+                <strong>{queue.queueWaiting}</strong>
+                <span>People waiting</span>
+              </div>
+              <div>
+                <strong>
+                  {queue.status === "open" ? queue.estimatedWaitMinutes : "—"}
+                  <small>{queue.status === "open" ? " min" : ""}</small>
+                </strong>
+                <span>Estimated wait</span>
+              </div>
+            </div>
+            <span>
+              {queue.status === "open"
+                ? "Live walk-in queue · updates every 30 seconds"
+                : queue.closedReason ||
+                  "Currently closed. Queue count shown for reference."}
+            </span>
+          </>
         ) : (
-          <StatusPill status={data?.status ?? "closed"} />
+          <span>Loading live queue…</span>
         )}
       </div>
-
-      {!loading && data && (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-          <div
-            style={{
-              background: isOpen ? "#f0fdf4" : "#fafaf9",
-              border: `1px solid ${isOpen ? "#bbf7d0" : "#e7e5e4"}`,
-              borderRadius: 10,
-              padding: "14px 16px",
-              textAlign: "center",
-            }}
-          >
-            <div style={{ fontSize: 28, fontWeight: 800, color: isOpen ? "#166534" : "#a8a29e", lineHeight: 1 }}>
-              {data.queueWaiting}
-            </div>
-            <div style={{ fontSize: 11, color: "#78716c", marginTop: 4, fontWeight: 500 }}>
-              in queue
-            </div>
-          </div>
-          <div
-            style={{
-              background: isOpen ? "#fffbeb" : "#fafaf9",
-              border: `1px solid ${isOpen ? "#fde68a" : "#e7e5e4"}`,
-              borderRadius: 10,
-              padding: "14px 16px",
-              textAlign: "center",
-            }}
-          >
-            <div style={{ fontSize: 28, fontWeight: 800, color: isOpen ? "#92400e" : "#a8a29e", lineHeight: 1 }}>
-              {data.estimatedWaitMinutes > 0 ? `~${data.estimatedWaitMinutes}` : "—"}
-            </div>
-            <div style={{ fontSize: 11, color: "#78716c", marginTop: 4, fontWeight: 500 }}>
-              min wait
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!loading && data && !isOpen && data.closedReason && (
-        <p style={{ fontSize: 12, color: "#78716c", margin: 0 }}>{data.closedReason}</p>
-      )}
-      {!loading && data && !isOpen && data.reopenAt && (
-        <p style={{ fontSize: 12, color: "#78716c", margin: 0 }}>
-          Reopens at{" "}
-          {new Date(data.reopenAt).toLocaleTimeString("en-AE", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-            timeZone: "Asia/Dubai",
-          })}
+      {branch.hours && (
+        <p className={styles.hours}>
+          <Clock size={16} />
+          {time(branch.hours.openMinute)}–{time(branch.hours.closeMinute)}
+          <br />
+          {branch.hours.closedWeekdays.length
+            ? `Closed ${branch.hours.closedWeekdays.map((d) => DAYS[d]).join(", ")}`
+            : "Open every day"}
         </p>
       )}
-
-      <div style={{ fontSize: 11, color: "#a8a29e", display: "flex", alignItems: "center", gap: 4 }}>
-        <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#a8a29e", display: "inline-block" }} />
-        Updates every 30 seconds
+      <div className={styles.links}>
+        {branch.phone && (
+          <a href={phoneHref(branch.phone)}>
+            Call studio <ArrowUpRight size={16} />
+          </a>
+        )}
+        {branch.address && (
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(branch.address)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Directions <ArrowUpRight size={16} />
+          </a>
+        )}
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -194,380 +178,420 @@ export function SalonWebsite({
   tenant,
   branches,
   servicesByCategory,
+  settings,
 }: {
-  tenant: {
-    name: string;
-    arabicName: string;
-    email: string;
-    phone: string;
-    address: string;
-    color: string;
-    footer: string;
-    whatsapp: string | null;
-    slug: string;
-  };
+  tenant: Tenant;
   branches: Branch[];
-  servicesByCategory: Record<string, { id: string; name: string; arabicName: string; category: string; durationMinutes: number; serviceFee: { toString(): string } }[]>;
+  servicesByCategory: Record<string, Service[]>;
+  settings: WebsiteSettings;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const brand = tenant.color || "#1c1917";
-
+  const [activeCategory, setActiveCategory] = useState(
+    Object.keys(servicesByCategory).find((category) =>
+      /hair|cut/i.test(category),
+    ) ??
+      Object.keys(servicesByCategory)[0] ??
+      "",
+  );
+  const [photo, setPhoto] = useState(0);
+  const images = [settings.heroImage || HERO, ...settings.gallery];
+  const whatsapp = tenant.whatsapp?.replace(/\D/g, "");
+  const booking = whatsapp
+    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hello ${tenant.name}, I would like to enquire about an appointment.`)}`
+    : tenant.phone
+      ? phoneHref(tenant.phone)
+      : "#contact";
   const categories = Object.keys(servicesByCategory);
-  const hasServices = categories.length > 0;
-  const whatsappLink = tenant.whatsapp
-    ? `https://wa.me/${tenant.whatsapp.replace(/\D/g, "")}`
-    : null;
-
+  const price = (value: string) =>
+    new Intl.NumberFormat(settings.currency === "INR" ? "en-IN" : "en-AE", {
+      style: "currency",
+      currency: settings.currency,
+    }).format(Number(value));
+  const firstService = Object.values(servicesByCategory).flat()[0];
   return (
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap');
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body { font-family: 'Jost', system-ui, sans-serif; background: #fafaf9; color: #1c1917; }
-        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-        @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
-        .sw-fade-up { animation: fadeUp 0.6s ease both; }
-        .sw-nav-link { font-size:13px; font-weight:500; color:#57534e; text-decoration:none; letter-spacing:0.04em; transition:color 0.15s; }
-        .sw-nav-link:hover { color:#1c1917; }
-        .sw-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 24px; border-radius:8px; font-family:inherit; font-size:14px; font-weight:600; letter-spacing:0.03em; cursor:pointer; transition:all 0.2s; border:none; text-decoration:none; }
-        .sw-btn-primary { background:var(--brand); color:#fff; }
-        .sw-btn-primary:hover { opacity:0.88; transform:translateY(-1px); }
-        .sw-btn-ghost { background:transparent; color:#1c1917; border:1.5px solid #d6d3d1; }
-        .sw-btn-ghost:hover { border-color:#1c1917; background:#f5f5f4; }
-        .sw-section { max-width:1080px; margin:0 auto; padding:0 24px; }
-        .sw-service-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; border-bottom:1px solid #f5f5f4; }
-        .sw-service-row:last-child { border-bottom:none; }
-        .sw-service-row:hover { background:#fafaf9; margin:0 -16px; padding:16px; border-radius:8px; border-bottom-color:transparent; }
-        @media(max-width:640px) {
-          .sw-hero-title { font-size: clamp(2.2rem, 10vw, 4rem) !important; }
-          .sw-hours-grid { grid-template-columns: 1fr !important; }
-          .sw-queue-grid { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
-
-      <div style={{ "--brand": brand } as React.CSSProperties}>
-
-        {/* ── Navbar ───────────────────────────────────────────────────── */}
-        <nav style={{
-          position: "sticky", top: 0, zIndex: 100,
-          background: "rgba(250,250,249,0.92)",
-          backdropFilter: "blur(12px)",
-          borderBottom: "1px solid #e7e5e4",
-          padding: "0 24px",
-        }}>
-          <div style={{
-            maxWidth: 1080, margin: "0 auto",
-            display: "flex", alignItems: "center",
-            justifyContent: "space-between",
-            height: 60,
-          }}>
-            <div>
-              <span style={{ fontFamily: "'Bodoni Moda', serif", fontWeight: 700, fontSize: 18, color: "#1c1917", letterSpacing: "-0.01em" }}>
-                {tenant.name}
-              </span>
-              {tenant.arabicName && (
-                <span style={{ fontSize: 13, color: "#78716c", marginLeft: 10, direction: "rtl" }}>{tenant.arabicName}</span>
-              )}
-            </div>
-            <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
-              <a href="#queue" className="sw-nav-link" style={{ display: "none" }}>Queue</a>
-              {hasServices && <a href="#services" className="sw-nav-link">Services</a>}
-              {branches.length > 0 && <a href="#hours" className="sw-nav-link">Hours</a>}
-              <a href="#contact" className="sw-nav-link">Contact</a>
-              {whatsappLink && (
-                <a href={whatsappLink} target="_blank" rel="noopener noreferrer"
-                  className="sw-btn sw-btn-primary"
-                  style={{ padding: "8px 18px", fontSize: 13 }}>
-                  WhatsApp
-                </a>
-              )}
-            </div>
+    <div
+      className={`${styles.site} ${styles[settings.theme]}`}
+      style={{ "--site-accent": settings.accent } as CSSProperties}
+    >
+      <a className={styles.skip} href="#services">
+        Skip to services
+      </a>
+      <section id="home" className={styles.hero} aria-label="Introduction">
+        <img
+          className={styles.heroImage}
+          src={images[photo]}
+          alt={
+            settings.heroImage
+              ? `${tenant.name} studio`
+              : "Salon interior inspiration"
+          }
+          fetchPriority="high"
+        />
+        <div className={styles.shade} />
+        <header className={styles.header}>
+          <a href="#home" className={styles.brand}>
+            <Scissors aria-hidden="true" />
+            <span>{tenant.name}</span>
+          </a>
+          <nav
+            aria-label="Main navigation"
+            className={`${styles.navigation} ${menuOpen ? styles.menuOpen : ""}`}
+          >
+            {[
+              ["Studio", "studio"],
+              ["Services", "services"],
+              ["Live queue", "visit"],
+              ["Contact", "contact"],
+            ].map(([label, id]) => (
+              <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <a
+            className={`${styles.button} ${styles.headerBooking}`}
+            href={booking}
+          >
+            Book a chair <ArrowUpRight size={18} />
+          </a>
+          <button
+            className={styles.menuToggle}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+        </header>
+        <div className={styles.heroContent}>
+          <p className={styles.eyebrow}>
+            <span>01</span> {tenant.arabicName || "Your neighbourhood salon"}
+          </p>
+          <h1>{settings.heroTitle || "The art of great hair."}</h1>
+          <p className={styles.heroDescription}>
+            {settings.heroSubtitle ||
+              "A little care. A fresh perspective. Discover services made for you, at your own pace."}
+          </p>
+          <div className={styles.actions}>
+            <a className={styles.button} href={booking}>
+              Book a chair <ArrowRight size={18} />
+            </a>
+            <a className={`${styles.button} ${styles.ghost}`} href="#services">
+              Explore services <ArrowRight size={18} />
+            </a>
           </div>
-        </nav>
+          <a className={styles.queueJump} href="#visit">
+            Check live token queue <ArrowRight size={18} />
+          </a>
+          {firstService && (
+            <a href="#services" className={styles.featured}>
+              <Scissors size={26} />
+              <span>
+                <small>From our service menu</small>
+                <strong>{firstService.name}</strong>
+                <small>
+                  {firstService.durationMinutes} min ·{" "}
+                  {price(firstService.serviceFee)}
+                </small>
+              </span>
+              <ArrowUpRight size={20} />
+            </a>
+          )}
+        </div>
+        {images.length > 1 && (
+          <div className={styles.photoControls} aria-label="Studio photos">
+            {images.map((_, i) => (
+              <button
+                key={i}
+                aria-label={`Show photo ${i + 1}`}
+                aria-pressed={photo === i}
+                onClick={() => setPhoto(i)}
+              >
+                {String(i + 1).padStart(2, "0")}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      {categories.length > 0 && (
+        <div className={styles.ribbon} aria-label="Service categories">
+          {categories.map((c) => (
+            <span key={c}>
+              {c}
+              <Scissors size={17} />
+            </span>
+          ))}
+        </div>
+      )}
+      <main>
+        <section className={`${styles.section} ${styles.visit}`} id="visit">
+          <p className={styles.label}>
+            <span>02</span> Walk-in availability
+          </p>
+          <div className={styles.sectionHeading}>
+            <h2>Live token queue.</h2>
+            <p>
+              Check the live queue before you leave. Wait times are estimates
+              and refresh every 30 seconds.
+            </p>
+          </div>
+          <div className={styles.branches}>
+            {branches.map((branch) => (
+              <BranchCard key={branch.id} branch={branch} slug={tenant.slug} />
+            ))}
+          </div>
+          {!branches.length && (
+            <p>
+              Branch information will be available soon. Contact us to plan your
+              visit.
+            </p>
+          )}
+        </section>
 
-        {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <section style={{
-          minHeight: "88vh",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          padding: "80px 24px 60px",
-          background: `linear-gradient(160deg, #fafaf9 0%, #f5f5f4 100%)`,
-          borderBottom: "1px solid #e7e5e4",
-          position: "relative",
-          overflow: "hidden",
-        }}>
-          {/* Brand accent bar */}
-          <div style={{
-            position: "absolute", top: 0, left: 0, right: 0, height: 3,
-            background: brand,
-          }} />
-
-          <div style={{ maxWidth: 1080, margin: "0 auto", width: "100%" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "center" }}>
-              <div className="sw-fade-up">
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: "#78716c", textTransform: "uppercase", marginBottom: 20 }}>
-                  Walk-in Welcome
-                </p>
-                <h1
-                  className="sw-hero-title"
-                  style={{
-                    fontFamily: "'Bodoni Moda', serif",
-                    fontSize: "clamp(2.8rem, 5vw, 4.5rem)",
-                    fontWeight: 700,
-                    lineHeight: 1.1,
-                    letterSpacing: "-0.02em",
-                    color: "#0c0a09",
-                    marginBottom: 24,
-                  }}
-                >
-                  {tenant.name}
-                </h1>
-                {tenant.arabicName && (
-                  <p style={{ fontSize: 20, color: "#78716c", marginBottom: 16, direction: "rtl", fontFamily: "serif" }}>
-                    {tenant.arabicName}
-                  </p>
-                )}
-                {tenant.address && (
-                  <p style={{ fontSize: 15, color: "#57534e", lineHeight: 1.6, maxWidth: 400, marginBottom: 32 }}>
-                    {tenant.address}
-                  </p>
-                )}
-                <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                  <a href="#queue" className="sw-btn sw-btn-primary">
-                    Check queue
-                  </a>
-                  {hasServices && (
-                    <a href="#services" className="sw-btn sw-btn-ghost">
-                      View services
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              {/* Live queue preview on hero */}
-              <div className="sw-fade-up" style={{ animationDelay: "0.15s" }}>
-                {branches.slice(0, 1).map((b) => (
-                  <QueueCard key={b.id} slug={tenant.slug} branch={b} />
-                ))}
-              </div>
+        <section className={styles.section} id="studio">
+          <p className={styles.label}>
+            <span>03</span> The studio
+          </p>
+          <div className={styles.aboutHeading}>
+            <h2>
+              {settings.aboutTitle || "One studio. A little time for yourself."}
+            </h2>
+            <p>
+              {settings.aboutText ||
+                `Welcome to ${tenant.name}. Explore our treatments, find your nearest branch and get in touch with our team to plan your next visit.`}
+            </p>
+          </div>
+          <div className={styles.studioPhoto}>
+            <img
+              src={settings.aboutImage || STUDIO}
+              alt={
+                settings.aboutImage
+                  ? `Inside ${tenant.name}`
+                  : "Salon consultation inspiration"
+              }
+              loading="lazy"
+            />
+            <div>
+              <span>{tenant.name}</span>
+              <a href="#visit">
+                Find your chair <ArrowUpRight size={22} />
+              </a>
             </div>
           </div>
         </section>
-
-        {/* ── Live Queue Status ─────────────────────────────────────────── */}
-        {branches.length > 1 && (
-          <section id="queue" style={{ padding: "72px 24px", background: "#fff", borderBottom: "1px solid #e7e5e4" }}>
-            <div className="sw-section">
-              <div style={{ marginBottom: 40 }}>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: "#78716c", textTransform: "uppercase", marginBottom: 8 }}>Live status</p>
-                <h2 style={{ fontFamily: "'Bodoni Moda', serif", fontSize: "clamp(1.8rem, 3vw, 2.6rem)", fontWeight: 700, letterSpacing: "-0.01em", color: "#0c0a09" }}>
-                  Current queue
-                </h2>
-              </div>
-              <div className="sw-queue-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
-                {branches.map((b) => (
-                  <QueueCard key={b.id} slug={tenant.slug} branch={b} />
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ── Services ─────────────────────────────────────────────────── */}
-        {hasServices && (
-          <section id="services" style={{ padding: "72px 24px", borderBottom: "1px solid #e7e5e4" }}>
-            <div className="sw-section">
-              <div style={{ marginBottom: 40 }}>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: "#78716c", textTransform: "uppercase", marginBottom: 8 }}>What we offer</p>
-                <h2 style={{ fontFamily: "'Bodoni Moda', serif", fontSize: "clamp(1.8rem, 3vw, 2.6rem)", fontWeight: 700, letterSpacing: "-0.01em", color: "#0c0a09" }}>
-                  Services
-                </h2>
-              </div>
-              {categories.map((cat) => (
-                <div key={cat} style={{ marginBottom: 48 }}>
-                  <h3 style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.1em", color: "#78716c", textTransform: "uppercase", marginBottom: 8, paddingBottom: 8, borderBottom: "2px solid " + brand }}>
-                    {cat}
-                  </h3>
-                  <div>
-                    {servicesByCategory[cat].map((s) => {
-                      const fee = Number(s.serviceFee.toString());
-                      return (
-                        <div key={s.id} className="sw-service-row">
-                          <div style={{ flex: 1 }}>
-                            <span style={{ fontWeight: 600, fontSize: 15, color: "#1c1917" }}>{s.name}</span>
-                            {s.arabicName && (
-                              <span style={{ fontSize: 13, color: "#78716c", marginLeft: 10, direction: "rtl" }}>{s.arabicName}</span>
+        <section
+          className={`${styles.section} ${styles.serviceSection}`}
+          id="services"
+        >
+          <p className={styles.label}>
+            <span>04</span> Service menu
+          </p>
+          <div className={styles.menuHeading}>
+            <h2>
+              One menu for <span>every kind of care.</span>
+            </h2>
+            <p>
+              Explore our treatments, timings and prices. Your stylist can help
+              you choose the right service and confirm the details before you
+              begin.
+            </p>
+          </div>
+          {categories.length ? (
+            categories.map((category, index) => (
+              <div className={styles.serviceCategory} key={category}>
+                <button
+                  className={styles.categoryButton}
+                  aria-expanded={activeCategory === category}
+                  aria-controls={`category-${index}`}
+                  onClick={() =>
+                    setActiveCategory(
+                      activeCategory === category ? "" : category,
+                    )
+                  }
+                >
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <span className={styles.categoryTitle}>
+                    <span className={styles.categoryName}>{category}</span>
+                    <span className={styles.serviceTags}>
+                      {servicesByCategory[category]
+                        .slice(0, 3)
+                        .map((service) => (
+                          <span key={service.id}>{service.name}</span>
+                        ))}
+                    </span>
+                  </span>
+                  <span className={styles.plus}>
+                    {activeCategory === category ? "−" : "+"}
+                  </span>
+                </button>
+                <div
+                  id={`category-${index}`}
+                  hidden={activeCategory !== category}
+                >
+                  <div className={styles.categoryContent}>
+                    <img
+                      className={styles.servicePhoto}
+                      src={
+                        settings.aboutImage ||
+                        "https://framerusercontent.com/images/TEftg5TOIaCQUq5AKNrwxyHfpO0.webp?scale-down-to=1024"
+                      }
+                      alt={
+                        settings.aboutImage
+                          ? `${tenant.name} services`
+                          : "Styling and haircut inspiration"
+                      }
+                      loading="lazy"
+                    />
+                    <p className={styles.categoryIntro}>
+                      Explore {category.toLowerCase()} services at {tenant.name}
+                      . Choose your treatment below and get in touch to plan
+                      your visit.
+                    </p>
+                    <div className={styles.serviceList}>
+                      {servicesByCategory[category].map((service) => (
+                        <article className={styles.service} key={service.id}>
+                          <div>
+                            <h4>{service.name}</h4>
+                            {service.arabicName && (
+                              <p lang="ar" dir="rtl">
+                                {service.arabicName}
+                              </p>
                             )}
+                            <p>{service.durationMinutes} minutes</p>
                           </div>
-                          <div style={{ display: "flex", alignItems: "center", gap: 20, flexShrink: 0 }}>
-                            <span style={{ fontSize: 13, color: "#78716c" }}>{s.durationMinutes} min</span>
-                            {fee > 0 && (
-                              <span style={{ fontWeight: 700, fontSize: 15, color: "#1c1917" }}>
-                                AED {fee.toLocaleString("en-AE")}
-                              </span>
-                            )}
+                          <div>
+                            <strong>{price(service.serviceFee)}</strong>
+                            <a
+                              href={
+                                whatsapp
+                                  ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hello ${tenant.name}, I would like to enquire about ${service.name}.`)}`
+                                  : booking
+                              }
+                            >
+                              Enquire <ArrowUpRight size={15} />
+                            </a>
                           </div>
-                        </div>
-                      );
-                    })}
+                        </article>
+                      ))}
+                    </div>
+                    <p className={styles.priceNote}>
+                      Listed service prices. Ask the studio about applicable
+                      taxes and any additional treatments.
+                    </p>
+                    <a
+                      className={`${styles.button} ${styles.darkButton}`}
+                      href={booking}
+                    >
+                      Enquire about {category.toLowerCase()}{" "}
+                      <ArrowUpRight size={18} />
+                    </a>
                   </div>
                 </div>
+              </div>
+            ))
+          ) : (
+            <p className={styles.empty}>
+              No services have been published yet. Contact the studio for the
+              current menu and prices.
+            </p>
+          )}
+        </section>
+        <SalonTransformations settings={settings} booking={booking} />
+        {settings.gallery.length > 0 && (
+          <section className={styles.section} id="gallery">
+            <p className={styles.label}>
+              <span>05</span> Lookbook
+            </p>
+            <h2>A closer look.</h2>
+            <div className={styles.gallery}>
+              {settings.gallery.map((src, i) => (
+                <img
+                  src={src}
+                  key={`${src}-${i}`}
+                  alt={`${tenant.name} gallery photo ${i + 1}`}
+                  loading="lazy"
+                />
               ))}
             </div>
           </section>
         )}
-
-        {/* ── Business Hours ────────────────────────────────────────────── */}
-        {branches.some((b) => b.hours) && (
-          <section id="hours" style={{ padding: "72px 24px", background: "#fff", borderBottom: "1px solid #e7e5e4" }}>
-            <div className="sw-section">
-              <div style={{ marginBottom: 40 }}>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: "#78716c", textTransform: "uppercase", marginBottom: 8 }}>When to visit</p>
-                <h2 style={{ fontFamily: "'Bodoni Moda', serif", fontSize: "clamp(1.8rem, 3vw, 2.6rem)", fontWeight: 700, letterSpacing: "-0.01em", color: "#0c0a09" }}>
-                  Business hours
-                </h2>
-              </div>
-              <div className="sw-hours-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 24 }}>
-                {branches.filter((b) => b.hours).map((b) => {
-                  const h = b.hours!;
-                  const today = new Date().getDay();
-                  return (
-                    <div key={b.id} style={{
-                      border: "1px solid #e7e5e4", borderRadius: 14, overflow: "hidden",
-                      boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-                    }}>
-                      <div style={{ background: brand, padding: "14px 20px" }}>
-                        <div style={{ fontWeight: 700, fontSize: 14, color: "#fff" }}>{b.name}</div>
-                        {b.address && <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 2 }}>{b.address}</div>}
-                      </div>
-                      <div style={{ padding: "16px 20px" }}>
-                        <div style={{ marginBottom: 12 }}>
-                          <span style={{ fontSize: 13, fontWeight: 600, color: "#1c1917" }}>
-                            {minToTimeStr(h.openMinute)} – {minToTimeStr(h.closeMinute)}
-                          </span>
-                        </div>
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                          {DAYS.map((d, i) => {
-                            const isClosed = h.closedWeekdays.includes(i);
-                            const isToday = i === today;
-                            return (
-                              <span key={d} style={{
-                                fontSize: 11, fontWeight: 600,
-                                padding: "3px 8px", borderRadius: 5,
-                                background: isClosed ? "#fef2f2" : isToday ? brand : "#f5f5f4",
-                                color: isClosed ? "#b91c1c" : isToday ? "#fff" : "#57534e",
-                                border: `1px solid ${isClosed ? "#fecaca" : isToday ? brand : "#e7e5e4"}`,
-                                textDecoration: isClosed ? "line-through" : "none",
-                              }}>{d}</span>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ── Contact ───────────────────────────────────────────────────── */}
-        <section id="contact" style={{ padding: "72px 24px" }}>
-          <div className="sw-section">
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "start" }}>
+        <section className={`${styles.section} ${styles.contact}`} id="contact">
+          <div>
+            <p className={styles.label}>
+              <span>06</span> Let's make time
+            </p>
+            <h2>
+              Ready for your
+              <br />
+              next look?
+            </h2>
+            <p>
+              Get in touch to discuss your service and preferred time. Your
+              appointment is confirmed by the salon team.
+            </p>
+            <a
+              className={`${styles.button} ${styles.darkButton}`}
+              href={
+                whatsapp
+                  ? booking
+                  : tenant.phone
+                    ? phoneHref(tenant.phone)
+                    : tenant.email
+                      ? `mailto:${tenant.email}`
+                      : "#visit"
+              }
+            >
+              {whatsapp
+                ? "Enquire on WhatsApp"
+                : tenant.phone
+                  ? "Call the studio"
+                  : tenant.email
+                    ? "Email the studio"
+                    : "View branches"}
+              <ArrowUpRight size={19} />
+            </a>
+          </div>
+          <div className={styles.contactDetails}>
+            <h3>{tenant.name}</h3>
+            {tenant.address && (
               <div>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: "#78716c", textTransform: "uppercase", marginBottom: 8 }}>Find us</p>
-                <h2 style={{ fontFamily: "'Bodoni Moda', serif", fontSize: "clamp(1.8rem, 3vw, 2.6rem)", fontWeight: 700, letterSpacing: "-0.01em", color: "#0c0a09", marginBottom: 24 }}>
-                  Get in touch
-                </h2>
-                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                  {tenant.address && (
-                    <ContactRow icon="📍" label="Visit us" value={tenant.address} />
-                  )}
-                  {tenant.phone && (
-                    <ContactRow icon="📞" label="Call" value={tenant.phone} href={`tel:${tenant.phone}`} />
-                  )}
-                  {tenant.email && (
-                    <ContactRow icon="✉" label="Email" value={tenant.email} href={`mailto:${tenant.email}`} />
-                  )}
-                  {tenant.whatsapp && (
-                    <ContactRow icon="💬" label="WhatsApp" value={tenant.whatsapp} href={whatsappLink ?? undefined} />
-                  )}
-                </div>
+                <span>Visit us</span>
+                <p>{tenant.address}</p>
               </div>
+            )}
+            {tenant.phone && (
               <div>
-                <div style={{
-                  background: "#f5f5f4", border: "1px solid #e7e5e4", borderRadius: 16,
-                  padding: "32px", textAlign: "center",
-                }}>
-                  <div style={{
-                    width: 64, height: 64, borderRadius: 16,
-                    background: brand, margin: "0 auto 20px",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 28, fontFamily: "'Bodoni Moda', serif", fontWeight: 700, color: "#fff",
-                  }}>
-                    {tenant.name[0]}
-                  </div>
-                  <h3 style={{ fontFamily: "'Bodoni Moda', serif", fontSize: 22, fontWeight: 700, color: "#0c0a09", marginBottom: 8 }}>
-                    {tenant.name}
-                  </h3>
-                  {branches.map((b) => (
-                    <p key={b.id} style={{ fontSize: 13, color: "#78716c", marginBottom: 4 }}>{b.name}</p>
-                  ))}
-                  {whatsappLink && (
-                    <a href={whatsappLink} target="_blank" rel="noopener noreferrer"
-                      className="sw-btn sw-btn-primary"
-                      style={{ marginTop: 20, width: "100%", justifyContent: "center" }}>
-                      Message on WhatsApp
-                    </a>
-                  )}
-                </div>
+                <span>Call</span>
+                <a href={phoneHref(tenant.phone)}>
+                  {tenant.phone} <Phone size={16} />
+                </a>
               </div>
-            </div>
+            )}
+            {tenant.email && (
+              <div>
+                <span>Email</span>
+                <a href={`mailto:${tenant.email}`}>
+                  {tenant.email}
+                  <ArrowUpRight size={16} />
+                </a>
+              </div>
+            )}
           </div>
         </section>
-
-        {/* ── Footer ───────────────────────────────────────────────────── */}
-        <footer style={{
-          borderTop: "1px solid #e7e5e4",
-          padding: "28px 24px",
-          background: "#fafaf9",
-        }}>
-          <div style={{ maxWidth: 1080, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-            <span style={{ fontFamily: "'Bodoni Moda', serif", fontWeight: 700, fontSize: 15, color: "#1c1917" }}>
-              {tenant.name}
-            </span>
-            {tenant.footer && (
-              <span style={{ fontSize: 12, color: "#a8a29e" }}>{tenant.footer}</span>
-            )}
-            <span style={{ fontSize: 12, color: "#a8a29e" }}>
-              Powered by <strong style={{ color: "#78716c" }}>WaitHere</strong>
-            </span>
-          </div>
-        </footer>
-      </div>
-    </>
-  );
-}
-
-function ContactRow({ icon, label, value, href }: { icon: string; label: string; value: string; href?: string }) {
-  return (
-    <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-      <span style={{ fontSize: 18, flexShrink: 0, marginTop: 1 }}>{icon}</span>
-      <div>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: "#78716c", textTransform: "uppercase", marginBottom: 2 }}>{label}</div>
-        {href ? (
-          <a href={href} style={{ fontSize: 14, color: "#1c1917", fontWeight: 500, textDecoration: "none" }}
-            onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
-            onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}>
-            {value}
-          </a>
-        ) : (
-          <span style={{ fontSize: 14, color: "#1c1917", fontWeight: 500 }}>{value}</span>
-        )}
-      </div>
+      </main>
+      <footer className={styles.footer}>
+        <a href="#home" className={styles.brand}>
+          <Scissors />
+          {tenant.name}
+        </a>
+        <p>{tenant.footer || "Care, craft, and a little time for you."}</p>
+        <div>
+          <span>
+            © {new Date().getFullYear()} {tenant.name}
+          </span>
+          <a href="#home">Back to top ↑</a>
+        </div>
+      </footer>
     </div>
   );
 }

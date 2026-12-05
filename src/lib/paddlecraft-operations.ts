@@ -286,31 +286,7 @@ export async function runPaddlecraft(
   // ── Custom domain operation ────────────────────────────────────────────────
 
   if (op === "domain.save") {
-    const rawDomain = val(f, "customDomain").trim().toLowerCase();
-    // Allow empty string to clear the domain
-    const customDomain = rawDomain
-      ? z
-          .string()
-          .max(253)
-          .regex(/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z]{2,})+$/, "Invalid domain format")
-          .parse(rawDomain)
-      : null;
-    // Ensure no other tenant owns this domain
-    if (customDomain) {
-      const existing = await tx.tenant.findUnique({
-        where: { customDomain },
-        select: { id: true },
-      });
-      if (existing && existing.id !== tenantId) {
-        return { error: "This domain is already in use by another workspace." };
-      }
-    }
-    await tx.tenant.update({
-      where: { id: tenantId },
-      data: { customDomain },
-    });
-    await audit(tx, ctx.userId, tenantId, op, tenantId);
-    return { success: customDomain ? `Custom domain set to ${customDomain}.` : "Custom domain removed." };
+    return { error: "Custom domains are managed by the platform owner under Websites. Domain ownership must be verified before activation." };
   }
 
   // ── Account operation ──────────────────────────────────────────────────────

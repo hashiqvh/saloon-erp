@@ -5,6 +5,7 @@ import { logout } from "@/app/auth-actions";
 
 export default async function WorkspacesPage() {
   const user = await requireUser();
+  if (user.platform) redirect("/platform/websites");
 
   const memberships = await db.membership.findMany({
     where: { userId: user.id, active: true },

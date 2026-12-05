@@ -1,34 +1,43 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { scoped } from "@/lib/db";
+import {
+  isVerifiedDomain,
+  normalizeDomain,
+  websitePublished,
+} from "@/lib/website-domains";
 
-/**
- * GET /api/internal/domain-lookup?domain=mysalon.com
- *
- * Returns { slug } when the domain matches a tenant's customDomain.
- * Protected by a shared secret so it's not publicly enumerable.
- */
+/** Internal, authenticated, public-only routing projection. */
 export async function GET(req: NextRequest) {
-  // Guard with internal secret
-  const secret = req.headers.get("x-internal-secret");
+  const expected = process.env.INTERNAL_SECRET;
+  const provided = req.headers.get("x-internal-secret") ?? "";
   if (
-    process.env.INTERNAL_SECRET &&
-    secret !== process.env.INTERNAL_SECRET
+    !expected ||
+    Buffer.byteLength(provided) !== Buffer.byteLength(expected) ||
+    !timingSafeEqual(Buffer.from(provided), Buffer.from(expected))
   ) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
-
-  const domain = req.nextUrl.searchParams.get("domain");
-  if (!domain) {
-    return NextResponse.json({ error: "Missing domain" }, { status: 400 });
+  let domain: string;
+  try {
+    domain = normalizeDomain(req.nextUrl.searchParams.get("domain") ?? "");
+  } catch {
+    return NextResponse.json({ error: "Invalid domain" }, { status: 400 });
   }
-
-  const tenant = await db.tenant.findUnique({
-    where: { customDomain: domain },
-    select: { slug: true },
-  });
-
-  if (!tenant) {
-    return NextResponse.json({ slug: null });
-  }
-  return NextResponse.json({ slug: tenant.slug });
+  const tenant = await scoped("", "", true, (tx) =>
+    tx.tenant.findUnique({
+      where: { customDomain: domain },
+      select: { slug: true, status: true, workflowSettings: true },
+    }),
+  );
+  const slug =
+    tenant?.status === "active" &&
+    isVerifiedDomain(domain, tenant.workflowSettings) &&
+    websitePublished(tenant.workflowSettings)
+      ? tenant.slug
+      : null;
+  return NextResponse.json(
+    { slug },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }

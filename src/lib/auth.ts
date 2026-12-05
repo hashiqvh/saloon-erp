@@ -32,7 +32,15 @@ export async function requireUser() {
     where: { id: sessionId },
     select: {
       expiresAt: true,
-      user: { select: { id: true, name: true, email: true, appearance: true } },
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          appearance: true,
+          platform: true,
+        },
+      },
     },
   });
 
@@ -91,4 +99,11 @@ export async function tenantAccess<T>(
     };
     return fn(tx, ctx);
   });
+}
+
+/** Platform status is checked from the current session on every invocation. */
+export async function requirePlatform() {
+  const user = await requireUser();
+  if (!user.platform) redirect("/workspaces");
+  return user;
 }
