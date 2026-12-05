@@ -1,9 +1,8 @@
 import { tenantAccess, requireUser } from "@/lib/auth";
-import { paddlecraftLinks } from "@/lib/navigation";
 import { analyticsData } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
-import { PaddlecraftShell } from "./paddlecraft-shell";
 import { AnalyticsChart } from "./analytics-chart";
+import Link from "next/link";
 
 const PERIODS = ["daily", "weekly", "monthly", "yearly", "all"] as const;
 type Period = (typeof PERIODS)[number];
@@ -23,7 +22,7 @@ export async function PaddlecraftAnalytics({
     ? (period as Period)
     : "daily";
 
-  const user = await requireUser();
+  void (await requireUser());
 
   const data = await tenantAccess(
     tenantId,
@@ -46,23 +45,13 @@ export async function PaddlecraftAnalytics({
     },
   );
 
-  const links = paddlecraftLinks(tenantId);
   const { analytics } = data;
 
   return (
-    <PaddlecraftShell
-      tenantId={tenantId}
-      name={data.ctx.tenant.name}
-      user={user.name}
-      appearance={user.appearance}
-      section="paddlecraft-analytics"
-      links={links}
-      color={data.ctx.tenant.color}
-      logo={data.ctx.tenant.logo ? `/t/${tenantId}/logo` : undefined}
-    >
+    <>
       <div className="heading">
         <div>
-          <p className="eyebrow">WAITHERE.PADDLECRAFT</p>
+          <p className="eyebrow">ANALYTICS</p>
           <h1>Analytics</h1>
         </div>
       </div>
@@ -70,13 +59,13 @@ export async function PaddlecraftAnalytics({
       {/* Period filter */}
       <div className="filter-row" style={{ marginBottom: 16 }}>
         {PERIODS.map((p) => (
-          <a
+          <Link
             key={p}
             href={`/t/${tenantId}/paddlecraft-analytics?period=${p}`}
             className={p === activePeriod ? "filter-chip active" : "filter-chip"}
           >
             {p.charAt(0).toUpperCase() + p.slice(1)}
-          </a>
+          </Link>
         ))}
       </div>
 
@@ -127,6 +116,6 @@ export async function PaddlecraftAnalytics({
           <p>No branch available.</p>
         </section>
       )}
-    </PaddlecraftShell>
+    </>
   );
 }

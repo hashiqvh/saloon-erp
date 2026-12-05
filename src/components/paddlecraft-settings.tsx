@@ -1,6 +1,4 @@
 import { tenantAccess, requireUser } from "@/lib/auth";
-import { paddlecraftLinks } from "@/lib/navigation";
-import { PaddlecraftShell } from "./paddlecraft-shell";
 import { Panel, Field, Hidden, Badge } from "./ui";
 import { Form } from "./form";
 import { Heading } from "./ui";
@@ -54,20 +52,10 @@ export async function PaddlecraftSettings({
     },
   );
 
-  const links = paddlecraftLinks(tenantId);
   const t = data.ctx.tenant;
 
   return (
-    <PaddlecraftShell
-      tenantId={tenantId}
-      name={t.name}
-      user={user.name}
-      appearance={user.appearance}
-      section="paddlecraft-settings"
-      links={links}
-      color={t.color}
-      logo={t.logo ? `/t/${tenantId}/logo` : undefined}
-    >
+    <>
       <Heading
         eyebrow={`${t.name.toUpperCase()} / SETTINGS`}
         title="Settings"
@@ -225,8 +213,7 @@ export async function PaddlecraftSettings({
                   <tr key={e.id}>
                     <td>{e.name}</td>
                     <td>
-                      {data.branches.find((b) => b.id === e.branchId)?.name ??
-                        "—"}
+                      {data.branches.find((b) => b.id === e.branchId)?.name ?? "—"}
                     </td>
                     <td>{e.jobTitle}</td>
                   </tr>
@@ -266,7 +253,7 @@ export async function PaddlecraftSettings({
             <code>{data.tenant.slug}</code>
           </dd>
         </dl>
-        <p className="notice info" style={{ marginTop: 12 }}>
+        <p className="notice" style={{ marginTop: 12 }}>
           The Customer App updates automatically when you open/close the shop,
           record Customer In, or complete a service.
         </p>
@@ -278,6 +265,6 @@ export async function PaddlecraftSettings({
           Signed in as <strong style={{ color: "var(--text)" }}>{user.email}</strong>
         </p>
       </Panel>
-    </PaddlecraftShell>
+    </>
   );
 }

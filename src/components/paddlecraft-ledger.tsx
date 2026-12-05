@@ -1,9 +1,8 @@
 import { tenantAccess, requireUser } from "@/lib/auth";
-import { paddlecraftLinks } from "@/lib/navigation";
 import { ledgerRows } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
-import { PaddlecraftShell } from "./paddlecraft-shell";
 import Decimal from "decimal.js";
+import Link from "next/link";
 
 const PERIODS = ["daily", "weekly", "monthly", "yearly", "all"] as const;
 const CATEGORIES = ["financial", "activity", "all"] as const;
@@ -46,7 +45,7 @@ export async function PaddlecraftLedger({
     ? (category as Category)
     : "financial";
 
-  const user = await requireUser();
+  void (await requireUser());
 
   const data = await tenantAccess(
     tenantId,
@@ -74,7 +73,6 @@ export async function PaddlecraftLedger({
     },
   );
 
-  const links = paddlecraftLinks(tenantId);
   const { rows } = data;
 
   const totalFinancial = rows
@@ -84,19 +82,10 @@ export async function PaddlecraftLedger({
   const pdfHref = `/t/${tenantId}/paddlecraft-ledger-pdf?period=${activePeriod}&category=${activeCategory}`;
 
   return (
-    <PaddlecraftShell
-      tenantId={tenantId}
-      name={data.ctx.tenant.name}
-      user={user.name}
-      appearance={user.appearance}
-      section="paddlecraft-ledger"
-      links={links}
-      color={data.ctx.tenant.color}
-      logo={data.ctx.tenant.logo ? `/t/${tenantId}/logo` : undefined}
-    >
+    <>
       <div className="heading">
         <div>
-          <p className="eyebrow">WAITHERE.PADDLECRAFT</p>
+          <p className="eyebrow">LEDGER</p>
           <h1>Ledger</h1>
         </div>
         <a
@@ -113,47 +102,34 @@ export async function PaddlecraftLedger({
       {/* Period filter */}
       <div className="filter-row">
         {PERIODS.map((p) => (
-          <a
+          <Link
             key={p}
             href={`/t/${tenantId}/paddlecraft-ledger?period=${p}&category=${activeCategory}`}
             className={p === activePeriod ? "filter-chip active" : "filter-chip"}
           >
             {p.charAt(0).toUpperCase() + p.slice(1)}
-          </a>
+          </Link>
         ))}
       </div>
 
       {/* Category filter */}
       <div className="filter-row" style={{ marginTop: 8 }}>
         {CATEGORIES.map((c) => (
-          <a
+          <Link
             key={c}
             href={`/t/${tenantId}/paddlecraft-ledger?period=${activePeriod}&category=${c}`}
             className={c === activeCategory ? "filter-chip active" : "filter-chip"}
           >
             {c.charAt(0).toUpperCase() + c.slice(1)}
-          </a>
+          </Link>
         ))}
       </div>
 
       {/* Total */}
       {activeCategory !== "activity" && rows.some((r) => r.kind === "financial") && (
-        <div
-          style={{
-            background: "var(--surface)",
-            border: "1px solid var(--line)",
-            borderRadius: 12,
-            padding: "14px 16px",
-            marginTop: 16,
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <span style={{ fontSize: 13, color: "var(--muted)" }}>Total sales</span>
-          <strong style={{ fontSize: 18 }}>
-            ₹{Number(totalFinancial).toLocaleString("en-IN")}
-          </strong>
+        <div className="ledger-total-bar">
+          <span>Total sales</span>
+          <strong>₹{Number(totalFinancial).toLocaleString("en-IN")}</strong>
         </div>
       )}
 
@@ -168,10 +144,7 @@ export async function PaddlecraftLedger({
           </p>
         </section>
       ) : (
-        <ul
-          className="activity-list"
-          style={{ marginTop: 16, listStyle: "none", padding: 0 }}
-        >
+        <ul className="activity-list" style={{ marginTop: 16, listStyle: "none", padding: 0 }}>
           {rows.map((row) => (
             <li key={row.id} className="activity-pill">
               <span
@@ -179,7 +152,7 @@ export async function PaddlecraftLedger({
                 style={{
                   background:
                     row.kind === "financial"
-                      ? "var(--brand, #35634e)"
+                      ? "var(--brand)"
                       : "var(--muted)",
                 }}
                 aria-hidden="true"
@@ -206,6 +179,6 @@ export async function PaddlecraftLedger({
           ))}
         </ul>
       )}
-    </PaddlecraftShell>
+    </>
   );
 }

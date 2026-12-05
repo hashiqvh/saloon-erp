@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root {
   --bg: #f6f7f9;
   --surface: #fff;
@@ -2867,7 +2867,93 @@ input[type="file"]::file-selector-button:hover {
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 .slot-picker { margin:22px 0; }.slot-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px; }.slot-option { display:flex;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:8px;cursor:pointer; }.slot-option:has(:checked) { border-color:var(--brand);background:var(--soft); }.slot-option input { width:16px;min-height:16px; }.slot-option small { display:block; }.combo-options { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0; }.combo-options label { display:flex;align-items:center;gap:10px;min-height:44px; }.business-forms { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px; }.business-forms>.panel { min-width:0; }.business-forms .form fieldset { min-width:0; }.business-forms select { max-width:100%; }.business-detail { margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:8px; }.business-detail summary { cursor:pointer; }.business-detail .form { margin-top:14px; }@media(max-width:800px){.business-forms{grid-template-columns:1fr;}}
 .grid.two { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }.grid.two>.field { min-width:0; }.slot-option input[type="radio"] { flex-shrink:0; }@media(max-width:650px){.grid.two{grid-template-columns:1fr;}}
-.sr-only { left:0;top:0; }
+/* Quick actions grid — works at all sizes */
+.pc-quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pc-quick-grid > form { margin: 0; }
+.pc-quick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  text-align: left;
+  cursor: pointer;
+  min-height: 80px;
+  font-family: inherit;
+  transition: opacity 0.1s;
+  width: 100%;
+  box-sizing: border-box;
+}
+.pc-quick-btn:active { opacity: 0.75; }
+.pc-quick-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pc-quick-btn-icon {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--brand);
+  line-height: 1;
+}
+.pc-quick-btn-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+.pc-quick-btn-sub {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+}
+/* Sidebar sign-out truncation fix */
+.sidebar-bottom {
+  overflow: hidden;
+}
+.sidebar-bottom .logout {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Multiple :root blocks above may partially override tokens.       */
+/* This block wins by being the final cascade entry.                */
+[data-theme="dark"] {
+  --bg: #18191c;
+  --surface: #222428;
+  --sidebar: #1e2023;
+  --text: #ededf0;
+  --muted: #b4b5bc;
+  --line: #393b42;
+  --soft: #303238;
+  --control-bg: #2c2e33;
+  --control-hover: #34363d;
+  --control-line: #3b3d45;
+  --control-focus: #92949e;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --bg: #18191c;
+    --surface: #222428;
+    --sidebar: #1e2023;
+    --text: #ededf0;
+    --muted: #b4b5bc;
+    --line: #393b42;
+    --soft: #303238;
+    --control-bg: #2c2e33;
+    --control-hover: #34363d;
+    --control-line: #3b3d45;
+    --control-focus: #92949e;
+    color-scheme: dark;
+  }
+}
+
 
 .workspace-loading {
   min-height: 100svh;
@@ -4042,3 +4128,570 @@ input[type="file"]::file-selector-button:hover {
     color: var(--text);
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   FRAPPE-INSPIRED THEME
+   Inter font · indigo accent · clean surfaces · compact sidebar
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Base tokens (light) ──────────────────────────────────────── */
+:root {
+  --bg:       #f0f4f7;
+  --surface:  #ffffff;
+  --sidebar:  #ffffff;
+  --text:     #1f272e;
+  --muted:    #8d99a6;
+  --line:     #e2e6e9;
+  --soft:     #f4f5f7;
+  --brand:    #4c5ef7;
+  --radius:   8px;
+
+  /* Control-layer tokens */
+  --control-bg:    #f4f5f7;
+  --control-hover: #eaecf0;
+  --control-line:  #dde1e5;
+  --control-focus: #4c5ef7;
+
+  /* Typography */
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ── 2. Dark tokens ──────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --bg:       #171b1f;
+  --surface:  #1e2229;
+  --sidebar:  #1a1e24;
+  --text:     #d1d8e3;
+  --muted:    #7a8290;
+  --line:     #2d3340;
+  --soft:     #252b35;
+  --brand:    #7986fc;
+  --control-bg:    #252b35;
+  --control-hover: #2e3542;
+  --control-line:  #3a4150;
+  --control-focus: #7986fc;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --bg:       #171b1f;
+    --surface:  #1e2229;
+    --sidebar:  #1a1e24;
+    --text:     #d1d8e3;
+    --muted:    #7a8290;
+    --line:     #2d3340;
+    --soft:     #252b35;
+    --brand:    #7986fc;
+    --control-bg:    #252b35;
+    --control-hover: #2e3542;
+    --control-line:  #3a4150;
+    --control-focus: #7986fc;
+    color-scheme: dark;
+  }
+}
+
+/* ── 3. Body / shell background ──────────────────────────────────── */
+body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; }
+body:has(.pc-shell) { background: var(--bg); }
+
+/* ── 4. Sidebar — Frappe desktop nav ─────────────────────────────── */
+.pc-shell .sidebar {
+  width: 220px;
+  position: relative !important; /* override legacy fixed positioning */
+  inset: unset !important;
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+  padding: 16px 12px 20px;
+  display: flex !important;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  flex-shrink: 0;
+  height: 100dvh;
+  top: 0;
+  align-self: flex-start;
+  position: sticky !important;
+}
+
+/* Brand block */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.sidebar-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.sidebar-brand-text { min-width: 0; }
+.sidebar-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-logo-img { height: 24px; max-width: 140px; object-fit: contain; }
+.sidebar-sub {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+/* Nav links */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* Do NOT use flex:1 — that stretches gaps between items */
+  margin-bottom: auto;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  text-decoration: none;
+  transition: background 0.1s, color 0.1s;
+}
+.sidebar-link:hover {
+  background: var(--soft);
+  color: var(--text);
+}
+.sidebar-link.active {
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+  color: var(--brand);
+  font-weight: 600;
+}
+.sidebar-link-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+.sidebar-link.active .sidebar-link-icon { opacity: 1; }
+.sidebar-link-label { flex: 1; min-width: 0; }
+
+/* Footer / user */
+.sidebar-footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brand) 15%, var(--soft));
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.sidebar-user-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.sidebar-footer button, .sidebar-footer form button {
+  width: 100%;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 4px 8px;
+  text-align: left;
+  transition: background 0.1s, color 0.1s;
+}
+.sidebar-footer button:hover, .sidebar-footer form button:hover {
+  background: var(--soft);
+  color: var(--text);
+}
+
+/* ── 5. Main layout ──────────────────────────────────────────────── */
+.pc-shell {
+  display: flex;
+  min-height: 100dvh;
+  align-items: flex-start;
+}
+.pc-shell .main {
+  flex: 1 !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+}
+.pc-shell .content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+/* ── 6. Topbar ───────────────────────────────────────────────────── */
+.pc-shell .topbar {
+  display: none; /* Frappe uses no topbar — sidebar nav only */
+}
+
+/* ── 7. Headings ─────────────────────────────────────────────────── */
+.pc-shell h1 {
+  font-family: 'Inter', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  margin: 0 0 4px;
+}
+.pc-shell .eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--brand);
+  text-transform: uppercase;
+  margin-bottom: 4px !important;
+}
+.pc-shell .heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+/* ── 8. Stat cards ───────────────────────────────────────────────── */
+.pc-shell .stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.pc-shell .stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.pc-shell .stat > span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.pc-shell .stat strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--text);
+  margin: 10px 0 0;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── 9. Panels ───────────────────────────────────────────────────── */
+.pc-shell .panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.pc-shell .panel-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--text);
+}
+.pc-shell .panel-head p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+
+/* ── 10. Buttons ─────────────────────────────────────────────────── */
+.pc-shell .primary,
+.pc-shell button.primary {
+  background: var(--brand);
+  border: 1px solid var(--brand);
+  color: #fff;
+  border-radius: 7px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 34px;
+}
+.pc-shell .primary:hover,
+.pc-shell button.primary:hover {
+  background: color-mix(in srgb, var(--brand) 85%, #000);
+  border-color: color-mix(in srgb, var(--brand) 85%, #000);
+}
+.pc-shell .secondary,
+.pc-shell button.secondary {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 34px;
+}
+.pc-shell .secondary:hover,
+.pc-shell button.secondary:hover {
+  background: var(--control-hover);
+}
+
+/* ── 11. Filter chips ────────────────────────────────────────────── */
+.pc-shell .filter-chip {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--surface);
+  text-decoration: none;
+  transition: all 0.1s;
+}
+.pc-shell .filter-chip:hover {
+  background: var(--soft);
+  color: var(--text);
+  border-color: var(--control-line);
+}
+.pc-shell .filter-chip.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+/* ── 12. Quick-action cards ──────────────────────────────────────── */
+.pc-quick-btn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.pc-quick-btn:hover:not(:disabled) {
+  border-color: var(--brand);
+  box-shadow: 0 2px 8px rgba(76,94,247,0.12);
+}
+.pc-quick-btn-icon { color: var(--brand); }
+
+/* ── 13. Shop toggle ─────────────────────────────────────────────── */
+.pc-shell .shop-toggle-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.pc-shell .shop-toggle-panel.shop-is-open {
+  border-color: color-mix(in srgb, #16a34a 40%, transparent);
+  background: color-mix(in srgb, #16a34a 5%, var(--surface));
+}
+.pc-shell .shop-open-btn {
+  background: #16a34a;
+  border: none;
+  border-radius: 8px;
+}
+.pc-shell .shop-close-btn {
+  background: #dc2626;
+  border: none;
+  border-radius: 8px;
+}
+
+/* ── 14. Tables ──────────────────────────────────────────────────── */
+.pc-shell th {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 10px 14px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+}
+.pc-shell td {
+  font-size: 13px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+.pc-shell tbody tr:hover { background: var(--soft); }
+
+/* ── 15. Activity list (ledger) ──────────────────────────────────── */
+.pc-shell .activity-pill { padding: 12px 0; }
+.pc-shell .activity-pill-label { font-size: 13px; font-weight: 500; }
+.pc-shell .activity-pill-detail { font-size: 12px; color: var(--muted); }
+.pc-shell .activity-pill-time { font-size: 11px; color: var(--muted); }
+
+/* Ledger total bar */
+.ledger-total-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ledger-total-bar strong { font-size: 20px; font-weight: 700; color: var(--text); }
+
+/* ── 16. Notices ─────────────────────────────────────────────────── */
+.pc-shell .notice {
+  border-radius: 7px;
+  font-size: 13px;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--brand) 20%, transparent);
+  color: var(--text);
+}
+.pc-shell .notice.warning {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+[data-theme="dark"] .pc-shell .notice.warning {
+  background: #2d2008;
+  border-color: #78520a;
+  color: #fbbf24;
+}
+
+/* ── 17. Frappe-style input fields ───────────────────────────────── */
+.pc-shell input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="hidden"]),
+.pc-shell select,
+.pc-shell textarea {
+  background: var(--control-bg);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text);
+  min-height: 34px;
+  padding: 6px 10px;
+  font-family: 'Inter', sans-serif;
+}
+.pc-shell input:focus,
+.pc-shell select:focus,
+.pc-shell textarea:focus {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 15%, transparent);
+}
+
+/* ── 18. Badge ───────────────────────────────────────────────────── */
+.pc-shell .badge {
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--brand) 12%, var(--soft));
+  color: var(--brand);
+}
+
+/* ── 19. Mobile bottom nav ───────────────────────────────────────── */
+@media (max-width: 760px) {
+  .pc-shell .sidebar { display: none !important; }
+
+  .pc-shell .content {
+    padding: 20px 16px calc(80px + env(safe-area-inset-bottom)) 16px;
+  }
+
+  .pc-bottom-nav {
+    display: flex !important;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: calc(60px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    z-index: 100;
+  }
+  .pc-bottom-nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 2px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pc-bottom-nav a.active {
+    color: var(--brand);
+  }
+  .pc-nav-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pc-nav-label {
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .pc-bottom-nav a.active .pc-nav-label {
+    font-weight: 700;
+  }
+
+  .pc-shell .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (min-width: 761px) {
+  .pc-bottom-nav { display: none !important; }
+
+  .pc-shell .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ── 20. Responsive content padding ─────────────────────────────── */
+@media (max-width: 1100px) {
+  .pc-shell .content { padding: 24px 24px 40px; }
+  .pc-shell .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+

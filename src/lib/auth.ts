@@ -13,6 +13,7 @@ export interface TenantContext {
     logo: boolean; // has logo bytes
     status: string;
     subscription: string;
+    renewsAt: Date;
   };
   role: RoleCtx;
   member: {
@@ -87,6 +88,7 @@ export async function tenantAccess<T>(
         logo: !!tenant.logo,
         status: tenant.status,
         subscription: tenant.subscription,
+        renewsAt: tenant.renewsAt,
       },
       role,
       member: { branchIds: membership.branchIds ?? [] },

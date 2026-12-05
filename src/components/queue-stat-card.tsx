@@ -19,7 +19,7 @@ export function QueueStatCard({
     <>
       <div className="stat">
         <span>Active queue</span>
-        <strong>{String(queueWaiting).padStart(2, "0")}</strong>
+        <strong>{queueWaiting}</strong>
         {editable && (
           <button
             type="button"

@@ -208,10 +208,13 @@ export function can(role: RoleCtx, permission: Permission): boolean {
 }
 
 export function writable(
-  tenant: { status: string; renewsAt: Date },
+  tenant: { status: string; subscription: string; renewsAt: Date },
   now = new Date(),
 ) {
-  return tenant.status === "active" && tenant.renewsAt > now;
+  return (
+    tenant.status === "active" &&
+    (tenant.subscription === "trial" || tenant.renewsAt > now)
+  );
 }
 
 export function validColor(value: string) {

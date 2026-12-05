@@ -3,7 +3,6 @@ import { can, writable } from "@/lib/permissions";
 import { paddlecraftLinks } from "@/lib/navigation";
 import { dashboardStats } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
-import { PaddlecraftShell } from "./paddlecraft-shell";
 import { ShopToggle } from "./shop-toggle";
 import { ServiceCompleteDialog } from "./service-complete-dialog";
 import { CustomerInForm } from "./customer-in-form";
@@ -80,6 +79,7 @@ export async function PaddlecraftHome({
   );
 
   const links = paddlecraftLinks(tenantId);
+  void links; // links now provided by layout
   const { selectedBranch, stats, branches } = data;
 
   const waitMin = (stats?.queueWaiting ?? 0) * 3;
@@ -91,16 +91,7 @@ export async function PaddlecraftHome({
         : null;
 
   return (
-    <PaddlecraftShell
-      tenantId={tenantId}
-      name={data.ctx.tenant.name}
-      user={user.name}
-      appearance={user.appearance}
-      section="paddlecraft-home"
-      links={links}
-      color={data.ctx.tenant.color}
-      logo={data.ctx.tenant.logo ? `/t/${tenantId}/logo` : undefined}
-    >
+    <>
       {/* Page heading */}
       <div className="heading">
         <div>
@@ -270,6 +261,6 @@ export async function PaddlecraftHome({
           <p>No active branch found. Contact an owner to set one up.</p>
         </section>
       )}
-    </PaddlecraftShell>
+    </>
   );
 }
