@@ -3,6 +3,7 @@ import { ledgerRows } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
 import Decimal from "decimal.js";
 import Link from "next/link";
+import { LedgerPdfButton } from "./ledger-pdf-button";
 
 const PERIODS = ["daily", "weekly", "monthly", "yearly", "all"] as const;
 const CATEGORIES = ["financial", "activity", "all"] as const;
@@ -79,7 +80,15 @@ export async function PaddlecraftLedger({
     .filter((r) => r.kind === "financial" && r.amount)
     .reduce((s, r) => s.plus(r.amount!.toString()), new Decimal(0));
 
-  const pdfHref = `/t/${tenantId}/paddlecraft-ledger-pdf?period=${activePeriod}&category=${activeCategory}`;
+  // Serialize rows for the client PDF component (Dates → ISO strings)
+  const serializedRows = rows.map((r) => ({
+    id: r.id,
+    createdAt: r.createdAt.toISOString(),
+    eventKind: r.eventKind,
+    detail: r.detail ?? "",
+    kind: r.kind as "financial" | "activity",
+    amount: r.amount ? r.amount.toString() : null,
+  }));
 
   return (
     <>
@@ -88,15 +97,12 @@ export async function PaddlecraftLedger({
           <p className="eyebrow">LEDGER</p>
           <h1>Ledger</h1>
         </div>
-        <a
-          href={pdfHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="secondary"
-          style={{ fontSize: 13, padding: "8px 14px" }}
-        >
-          ↓ PDF
-        </a>
+        <LedgerPdfButton
+          rows={serializedRows}
+          tenantName={data.ctx.tenant.name}
+          period={activePeriod}
+          category={activeCategory}
+        />
       </div>
 
       {/* Period filter */}

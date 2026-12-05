@@ -12,6 +12,16 @@ export const paddlecraftPermissions: Record<string, Permission> = {
   "queue.customerIn": "dashboard.view",
   "queue.serviceComplete": "dashboard.view",
   "queue.adjust": "dashboard.view",
+  "service.create": "settings.manage",
+  "service.update": "settings.manage",
+  "service.deactivate": "settings.manage",
+  "service.togglePublic": "settings.manage",
+  "employee.create": "settings.manage",
+  "employee.update": "settings.manage",
+  "employee.deactivate": "settings.manage",
+  "hours.save": "settings.manage",
+  "whatsapp.save": "settings.manage",
+  "account.changePassword": "dashboard.view",
 };
 
 const val = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -24,6 +34,212 @@ export async function runPaddlecraft(
 ): Promise<Result> {
   permitted(ctx, paddlecraftPermissions[op]);
   const tenantId = ctx.tenant.id;
+
+  // ── Service operations ─────────────────────────────────────────────────────
+
+  if (op === "service.create") {
+    const name = z.string().min(1).max(120).parse(val(f, "name"));
+    const category = z.string().min(1).max(60).parse(val(f, "category"));
+    const serviceFee = z
+      .string()
+      .regex(/^\d{1,9}(\.\d{1,2})?$/)
+      .parse(val(f, "serviceFee") || "0");
+    const durationMinutes = z.coerce
+      .number()
+      .int()
+      .min(5)
+      .max(480)
+      .parse(val(f, "durationMinutes") || "60");
+    const arabicName = val(f, "arabicName");
+    await tx.service.create({
+      data: {
+        tenantId,
+        name,
+        arabicName,
+        category,
+        serviceFee,
+        governmentFee: "0",
+        otherFee: "0",
+        estimatedCost: "0",
+        durationMinutes,
+        active: true,
+        kind: "single",
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, name);
+    return { success: "Service created." };
+  }
+
+  if (op === "service.update") {
+    const serviceId = z.string().cuid().parse(val(f, "serviceId"));
+    const name = z.string().min(1).max(120).parse(val(f, "name"));
+    const category = z.string().min(1).max(60).parse(val(f, "category"));
+    const serviceFee = z
+      .string()
+      .regex(/^\d{1,9}(\.\d{1,2})?$/)
+      .parse(val(f, "serviceFee") || "0");
+    const durationMinutes = z.coerce
+      .number()
+      .int()
+      .min(5)
+      .max(480)
+      .parse(val(f, "durationMinutes") || "60");
+    const arabicName = val(f, "arabicName");
+    await tx.service.update({
+      where: { tenantId_id: { tenantId, id: serviceId } },
+      data: { name, arabicName, category, serviceFee, durationMinutes },
+    });
+    await audit(tx, ctx.userId, tenantId, op, serviceId);
+    return { success: "Service updated." };
+  }
+
+  if (op === "service.deactivate") {
+    const serviceId = z.string().cuid().parse(val(f, "serviceId"));
+    await tx.service.update({
+      where: { tenantId_id: { tenantId, id: serviceId } },
+      data: { active: false },
+    });
+    await audit(tx, ctx.userId, tenantId, op, serviceId);
+    return { success: "Service deactivated." };
+  }
+
+  if (op === "service.togglePublic") {
+    const serviceId = z.string().cuid().parse(val(f, "serviceId"));
+    const current = await tx.service.findUniqueOrThrow({
+      where: { tenantId_id: { tenantId, id: serviceId } },
+      select: { publicVisible: true },
+    });
+    await tx.service.update({
+      where: { tenantId_id: { tenantId, id: serviceId } },
+      data: { publicVisible: !current.publicVisible },
+    });
+    await audit(tx, ctx.userId, tenantId, op, serviceId);
+    return { success: "Service visibility updated." };
+  }
+
+  // ── Employee operations ────────────────────────────────────────────────────
+
+  if (op === "employee.create") {
+    const name = z.string().min(1).max(120).parse(val(f, "name"));
+    const jobTitle = z.string().min(1).max(80).parse(val(f, "jobTitle"));
+    const branchIdEmp = z.string().cuid().parse(val(f, "branchId"));
+    const phone = val(f, "phone");
+    const email = val(f, "email");
+    // Auto-generate staff number
+    const count = await tx.employee.count({ where: { tenantId } });
+    const staffNumber = `EMP${String(count + 1).padStart(3, "0")}`;
+    await tx.employee.create({
+      data: {
+        tenantId,
+        branchId: branchIdEmp,
+        name,
+        jobTitle,
+        phone,
+        email,
+        staffNumber,
+        active: true,
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, name);
+    return { success: "Staff member added." };
+  }
+
+  if (op === "employee.update") {
+    const employeeId = z.string().cuid().parse(val(f, "employeeId"));
+    const name = z.string().min(1).max(120).parse(val(f, "name"));
+    const jobTitle = z.string().min(1).max(80).parse(val(f, "jobTitle"));
+    const phone = val(f, "phone");
+    const email = val(f, "email");
+    await tx.employee.update({
+      where: { tenantId_id: { tenantId, id: employeeId } },
+      data: { name, jobTitle, phone, email },
+    });
+    await audit(tx, ctx.userId, tenantId, op, employeeId);
+    return { success: "Staff member updated." };
+  }
+
+  if (op === "employee.deactivate") {
+    const employeeId = z.string().cuid().parse(val(f, "employeeId"));
+    await tx.employee.update({
+      where: { tenantId_id: { tenantId, id: employeeId } },
+      data: { active: false },
+    });
+    await audit(tx, ctx.userId, tenantId, op, employeeId);
+    return { success: "Staff member deactivated." };
+  }
+
+  // ── Hours operation ────────────────────────────────────────────────────────
+
+  if (op === "hours.save") {
+    const branchIdH = z.string().cuid().parse(val(f, "branchId"));
+    const openMinute = z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(1439)
+      .parse(val(f, "openMinute") || "540");
+    const closeMinute = z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(1439)
+      .parse(val(f, "closeMinute") || "1260");
+    const closedWeekdaysRaw = val(f, "closedWeekdays");
+    const closedWeekdays = closedWeekdaysRaw
+      ? closedWeekdaysRaw
+          .split(",")
+          .map(Number)
+          .filter((n) => n >= 0 && n <= 6)
+      : [];
+    await tx.salonHours.upsert({
+      where: { tenantId_branchId: { tenantId, branchId: branchIdH } },
+      create: {
+        tenantId,
+        branchId: branchIdH,
+        openMinute,
+        closeMinute,
+        closedWeekdays,
+      },
+      update: { openMinute, closeMinute, closedWeekdays },
+    });
+    await audit(tx, ctx.userId, tenantId, op, branchIdH);
+    return { success: "Business hours updated." };
+  }
+
+  // ── WhatsApp operation ─────────────────────────────────────────────────────
+
+  if (op === "whatsapp.save") {
+    const whatsapp = z.string().max(30).parse(val(f, "whatsapp"));
+    await tx.tenant.update({
+      where: { id: tenantId },
+      data: { whatsapp: whatsapp || null },
+    });
+    await audit(tx, ctx.userId, tenantId, op, tenantId);
+    return { success: "WhatsApp number saved." };
+  }
+
+  // ── Account operation ──────────────────────────────────────────────────────
+
+  if (op === "account.changePassword") {
+    const { hashPassword, verifyPassword } = await import("./crypto");
+    const current = z.string().min(1).parse(val(f, "current"));
+    const next = z.string().min(8).max(100).parse(val(f, "next"));
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: ctx.userId },
+      select: { password: true },
+    });
+    if (!verifyPassword(current, user.password))
+      throw new Error("Current password is incorrect.");
+    await tx.user.update({
+      where: { id: ctx.userId },
+      data: { password: hashPassword(next) },
+    });
+    await audit(tx, ctx.userId, tenantId, op, ctx.userId);
+    return { success: "Password changed successfully." };
+  }
+
+  // ── Queue / shop ops (require a valid branchId in this tenant) ─────────────
+
   const branchId = z.string().cuid().parse(val(f, "branchId"));
 
   // Verify branch belongs to tenant

@@ -3,7 +3,13 @@ import { Panel, Field, Hidden, Badge } from "./ui";
 import { Form } from "./form";
 import { Heading } from "./ui";
 import { mutate } from "@/app/actions";
+import { operate } from "@/app/operations-actions";
 import { AppearancePicker } from "./appearance-picker";
+import { ServicesPanel } from "./settings-services-panel";
+import { StaffPanel } from "./settings-staff-panel";
+import { HoursPanel } from "./settings-hours-panel";
+import { WhatsAppPanel } from "./settings-whatsapp-panel";
+import { PasswordPanel } from "./settings-password-panel";
 
 export async function PaddlecraftSettings({
   tenantId,
@@ -25,14 +31,24 @@ export async function PaddlecraftSettings({
         where: { tenantId, branchId: { in: branches.map((b) => b.id) } },
       });
       const services = await tx.service.findMany({
-        where: { tenantId, active: true, kind: "single" },
+        where: { tenantId, kind: "single" },
         orderBy: { name: "asc" },
-        take: 50,
+        take: 100,
+        select: {
+          id: true,
+          name: true,
+          arabicName: true,
+          category: true,
+          serviceFee: true,
+          durationMinutes: true,
+          active: true,
+          publicVisible: true,
+        },
       });
       const employees = await tx.employee.findMany({
-        where: { tenantId, active: true },
+        where: { tenantId },
         orderBy: { name: "asc" },
-        take: 50,
+        take: 100,
       });
       const tenant = await tx.tenant.findUniqueOrThrow({
         where: { id: tenantId },
@@ -46,6 +62,7 @@ export async function PaddlecraftSettings({
           footer: true,
           color: true,
           logo: true,
+          whatsapp: true,
         },
       });
       return { ctx, branches, hours, services, employees, tenant };
@@ -53,6 +70,7 @@ export async function PaddlecraftSettings({
   );
 
   const t = data.ctx.tenant;
+  const defaultBranchId = data.branches[0]?.id ?? "";
 
   return (
     <>
@@ -119,114 +137,36 @@ export async function PaddlecraftSettings({
       </Panel>
 
       {/* Business hours */}
-      <Panel
-        title="Business hours"
-        description="Configure opening and closing times per branch."
-      >
-        {data.hours.length > 0 ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Branch</th>
-                  <th>Opens</th>
-                  <th>Closes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.hours.map((h) => {
-                  const branch = data.branches.find((b) => b.id === h.branchId);
-                  const toTime = (min: number) => {
-                    const hh = Math.floor(min / 60);
-                    const mm = min % 60;
-                    const ampm = hh < 12 ? "AM" : "PM";
-                    const h12 = hh % 12 || 12;
-                    return `${h12}:${String(mm).padStart(2, "0")} ${ampm}`;
-                  };
-                  return (
-                    <tr key={h.id}>
-                      <td>{branch?.name ?? h.branchId}</td>
-                      <td>{toTime(h.openMinute)}</td>
-                      <td>{toTime(h.closeMinute)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p style={{ color: "var(--muted)", fontSize: 13 }}>
-            No hours configured yet.
-          </p>
-        )}
-      </Panel>
+      <HoursPanel
+        tenantId={tenantId}
+        branches={data.branches}
+        hours={data.hours}
+        operate={operate}
+        defaultBranchId={defaultBranchId}
+      />
 
       {/* Services */}
-      <Panel
-        title="Services"
-        description="Manage your treatment catalogue."
-      >
-        {data.services.length > 0 ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Service</th>
-                  <th className="num">Price (₹)</th>
-                  <th>Duration</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.services.map((s) => (
-                  <tr key={s.id}>
-                    <td>{s.name}</td>
-                    <td className="num">
-                      ₹{Number(s.serviceFee).toLocaleString("en-IN")}
-                    </td>
-                    <td>{s.durationMinutes} min</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p style={{ color: "var(--muted)", fontSize: 13 }}>
-            No services added yet.
-          </p>
-        )}
-      </Panel>
+      <ServicesPanel
+        tenantId={tenantId}
+        services={data.services}
+        operate={operate}
+      />
 
       {/* Staff */}
-      <Panel title="Staff management">
-        {data.employees.length > 0 ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Branch</th>
-                  <th>Role</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.employees.map((e) => (
-                  <tr key={e.id}>
-                    <td>{e.name}</td>
-                    <td>
-                      {data.branches.find((b) => b.id === e.branchId)?.name ?? "—"}
-                    </td>
-                    <td>{e.jobTitle}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p style={{ color: "var(--muted)", fontSize: 13 }}>
-            No staff added yet.
-          </p>
-        )}
-      </Panel>
+      <StaffPanel
+        tenantId={tenantId}
+        employees={data.employees}
+        branches={data.branches}
+        operate={operate}
+        defaultBranchId={defaultBranchId}
+      />
+
+      {/* WhatsApp */}
+      <WhatsAppPanel
+        tenantId={tenantId}
+        whatsapp={data.tenant.whatsapp ?? ""}
+        operate={operate}
+      />
 
       {/* WaitHere Customer App */}
       <Panel
@@ -260,11 +200,11 @@ export async function PaddlecraftSettings({
       </Panel>
 
       {/* Account */}
-      <Panel title="Account &amp; security">
-        <p style={{ fontSize: 14, color: "var(--muted)" }}>
-          Signed in as <strong style={{ color: "var(--text)" }}>{user.email}</strong>
-        </p>
-      </Panel>
+      <PasswordPanel
+        tenantId={tenantId}
+        email={user.email}
+        operate={operate}
+      />
     </>
   );
 }

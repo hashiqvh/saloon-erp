@@ -9,6 +9,7 @@ import { CustomerInForm } from "./customer-in-form";
 import { QueueStatCard } from "./queue-stat-card";
 import { SalesPrivacyCard } from "./sales-privacy-card";
 import { ExternalLink } from "lucide-react";
+import Link from "next/link";
 
 const activityLabels: Record<string, string> = {
   shop_opened: "Shop opened",
@@ -117,7 +118,7 @@ export async function PaddlecraftHome({
       {branches.length > 1 && (
         <div className="filter-row">
           {branches.map((b) => (
-            <a
+            <Link
               key={b.id}
               href={`/t/${tenantId}/paddlecraft-home?branch=${b.id}`}
               className={
@@ -127,7 +128,7 @@ export async function PaddlecraftHome({
               }
             >
               {b.name}
-            </a>
+            </Link>
           ))}
         </div>
       )}

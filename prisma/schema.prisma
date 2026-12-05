@@ -39,6 +39,7 @@ model Tenant {
   workflowSettings Json         @default("{}")
   vatEnabled       Boolean      @default(false)
   vatRevision      Int          @default(0)
+  whatsapp         String?
   plan             Plan         @relation(fields: [planId], references: [id])
   members          Membership[]
   roles            Role[]
@@ -176,6 +177,7 @@ model Service {
   estimatedCost   Decimal  @db.Decimal(14, 2)
   checklist       String[]
   active          Boolean  @default(true)
+  publicVisible   Boolean  @default(true)
   createdAt       DateTime @default(now())
   kind            String   @default("single")
   packageItems    Json     @default("[]")
