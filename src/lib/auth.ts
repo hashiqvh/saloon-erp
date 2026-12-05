@@ -21,25 +21,23 @@ export interface TenantContext {
   };
 }
 
+/** Verify session cookie and return the authenticated user.
+ *  Uses Prisma ORM (not $queryRaw) so the query shares the pool cleanly. */
 export async function requireUser() {
   const jar = await cookies();
   const sessionId = jar.get("session")?.value;
   if (!sessionId) redirect("/login");
 
-  // Read session without tenant context (platform-level)
-  const session = await db.$queryRaw<
-    { userId: string; expiresAt: Date; mfa: boolean }[]
-  >`
-    SELECT "userId", "expiresAt", mfa FROM "Session" WHERE id = ${sessionId}
-  `;
-  const s = session[0];
-  if (!s || s.expiresAt < new Date()) redirect("/login");
-
-  const user = await db.user.findUniqueOrThrow({
-    where: { id: s.userId },
-    select: { id: true, name: true, email: true, appearance: true },
+  const session = await db.session.findUnique({
+    where: { id: sessionId },
+    select: {
+      expiresAt: true,
+      user: { select: { id: true, name: true, email: true, appearance: true } },
+    },
   });
-  return user;
+
+  if (!session || session.expiresAt < new Date()) redirect("/login");
+  return session.user;
 }
 
 export async function tenantAccess<T>(
@@ -52,15 +50,13 @@ export async function tenantAccess<T>(
   const sessionId = jar.get("session")?.value;
   if (!sessionId) redirect("/login");
 
-  // Verify session
-  const sessions = await db.$queryRaw<
-    { userId: string; expiresAt: Date }[]
-  >`
-    SELECT "userId", "expiresAt" FROM "Session" WHERE id = ${sessionId}
-  `;
-  const s = sessions[0];
-  if (!s || s.expiresAt < new Date()) redirect("/login");
-  const userId = s.userId;
+  // Single ORM query to get session + userId — no raw SQL, no extra connection
+  const session = await db.session.findUnique({
+    where: { id: sessionId },
+    select: { userId: true, expiresAt: true },
+  });
+  if (!session || session.expiresAt < new Date()) redirect("/login");
+  const userId = session.userId;
 
   return withTenant(tenantId, userId, async (tx) => {
     const tenant = await tx.tenant.findUniqueOrThrow({

@@ -13,15 +13,17 @@ export async function mutate(_: Result, f: FormData): Promise<Result> {
       const jar = await cookies();
       const sessionId = jar.get("session")?.value;
       if (!sessionId) return { error: "Not authenticated" };
-      const sessions = await db.$queryRaw<{ userId: string }[]>`
-        SELECT "userId" FROM "Session" WHERE id = ${sessionId} AND "expiresAt" > NOW()
-      `;
-      if (!sessions[0]) return { error: "Session expired" };
+      // ORM query — no raw SQL
+      const session = await db.session.findUnique({
+        where: { id: sessionId },
+        select: { userId: true, expiresAt: true },
+      });
+      if (!session || session.expiresAt < new Date()) return { error: "Session expired" };
       const appearance = z
         .enum(["system", "light", "dark"])
         .parse(String(f.get("appearance") ?? "system"));
       await db.user.update({
-        where: { id: sessions[0].userId },
+        where: { id: session.userId },
         data: { appearance },
       });
       jar.set("appearance", appearance, {

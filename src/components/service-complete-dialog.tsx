@@ -3,7 +3,13 @@ import { useState, useActionState, startTransition, useEffect } from "react";
 import { operate } from "@/app/operations-actions";
 import type { Result } from "@/app/auth-actions";
 import { useRouter } from "next/navigation";
-import { randomUUID } from "crypto";
+
+function newRequestKey() {
+  if (typeof self !== "undefined" && self.crypto?.randomUUID) {
+    return self.crypto.randomUUID();
+  }
+  return `svc-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 
 export function ServiceCompleteDialog({
   tenantId,
@@ -36,7 +42,7 @@ export function ServiceCompleteDialog({
     data.set("op", "queue.serviceComplete");
     data.set("branchId", branchId);
     data.set("amount", amount);
-    data.set("requestKey", randomUUID());
+    data.set("requestKey", newRequestKey());
     startTransition(() => action(data));
   }
 

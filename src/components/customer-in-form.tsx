@@ -3,7 +3,15 @@ import { useActionState, startTransition, useEffect } from "react";
 import { operate } from "@/app/operations-actions";
 import type { Result } from "@/app/auth-actions";
 import { useRouter } from "next/navigation";
-import { randomUUID } from "crypto";
+
+/** Browser-safe UUID — uses Web Crypto API (supported in all modern browsers) */
+function newRequestKey() {
+  if (typeof self !== "undefined" && self.crypto?.randomUUID) {
+    return self.crypto.randomUUID();
+  }
+  // Fallback: timestamp + random hex
+  return `ci-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 
 export function CustomerInForm({
   tenantId,
@@ -32,7 +40,7 @@ export function CustomerInForm({
         data.set("tenantId", tenantId);
         data.set("op", "queue.customerIn");
         data.set("branchId", branchId);
-        data.set("requestKey", randomUUID());
+        data.set("requestKey", newRequestKey());
         startTransition(() => action(data));
       }}
     >

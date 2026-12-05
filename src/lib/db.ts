@@ -4,7 +4,20 @@ import { Pool } from "pg";
 
 const globalForPrisma = global as unknown as { prisma?: PrismaClient };
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+/**
+ * Cap connections well below Supabase session-mode pool_size (15).
+ * Layout + page run concurrently via React streaming, so each request
+ * can consume 2 slots simultaneously.  With max=4 we keep headroom
+ * for 7 concurrent users before approaching the 15-connection ceiling.
+ * idleTimeoutMillis releases slots back to Supabase quickly between
+ * navigations rather than holding them open for the default 10 s.
+ */
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 4,
+  idleTimeoutMillis: 5_000,
+  connectionTimeoutMillis: 8_000,
+});
 const adapter = new PrismaPg(pool);
 
 export const db = globalForPrisma.prisma ?? new PrismaClient({ adapter });
