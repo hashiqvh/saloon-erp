@@ -2,26 +2,35 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
-const globalForPrisma = global as unknown as { prisma?: PrismaClient };
-
 /**
- * Cap connections well below Supabase session-mode pool_size (15).
- * Layout + page run concurrently via React streaming, so each request
- * can consume 2 slots simultaneously.  With max=4 we keep headroom
- * for 7 concurrent users before approaching the 15-connection ceiling.
- * idleTimeoutMillis releases slots back to Supabase quickly between
- * navigations rather than holding them open for the default 10 s.
+ * Cache BOTH the Pool and PrismaClient on `global` so Turbopack /
+ * Next.js hot-reload does NOT create a new Pool on every module
+ * re-evaluation.  Without this, each save spawns a new Pool (up to
+ * max connections each) while the old pool's connections stay open in
+ * Supabase — quickly exhausting the 15-connection session-mode limit.
  */
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  max: 4,
-  idleTimeoutMillis: 5_000,
-  connectionTimeoutMillis: 8_000,
-});
+const g = global as unknown as {
+  _pgPool?: Pool;
+  _prisma?: PrismaClient;
+};
+
+const pool =
+  g._pgPool ??
+  new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 3,                   // hard cap: layout (1) + page tx (1) + spare (1)
+    idleTimeoutMillis: 5_000, // return idle slots to Supabase quickly
+    connectionTimeoutMillis: 8_000,
+  });
+
+if (process.env.NODE_ENV !== "production") g._pgPool = pool;
+
 const adapter = new PrismaPg(pool);
 
-export const db = globalForPrisma.prisma ?? new PrismaClient({ adapter });
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
+export const db =
+  g._prisma ?? new PrismaClient({ adapter });
+
+if (process.env.NODE_ENV !== "production") g._prisma = db;
 
 export type Tx = Omit<
   PrismaClient,
