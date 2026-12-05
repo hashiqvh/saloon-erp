@@ -439,3 +439,31 @@ ALTER INDEX "employee_document_lookup" RENAME TO "EmployeeDocument_tenantId_empl
 
 -- RenameIndex
 ALTER INDEX "notification_dispatch" RENAME TO "Notification_tenantId_status_scheduledAt_idx";
+
+-- ── Paddlecraft: runtime role grants + RLS ─────────────────────────────────────
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "ShopState"    TO saloon_erp_app;
+GRANT SELECT, INSERT               ON TABLE "QueueEvent"    TO saloon_erp_app;
+GRANT SELECT, INSERT               ON TABLE "ActivityEvent" TO saloon_erp_app;
+GRANT SELECT, INSERT, UPDATE       ON TABLE "PageView"      TO saloon_erp_app;
+
+ALTER TABLE "ShopState"    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ShopState"    FORCE  ROW LEVEL SECURITY;
+ALTER TABLE "QueueEvent"   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "QueueEvent"   FORCE  ROW LEVEL SECURITY;
+ALTER TABLE "ActivityEvent" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ActivityEvent" FORCE  ROW LEVEL SECURITY;
+ALTER TABLE "PageView"     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "PageView"     FORCE  ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation ON "ShopState"
+  USING (current_setting('app.platform',true)='true' OR "tenantId"=current_setting('app.tenant_id',true))
+  WITH CHECK (current_setting('app.platform',true)='true' OR "tenantId"=current_setting('app.tenant_id',true));
+CREATE POLICY tenant_isolation ON "QueueEvent"
+  USING (current_setting('app.platform',true)='true' OR "tenantId"=current_setting('app.tenant_id',true))
+  WITH CHECK (current_setting('app.platform',true)='true' OR "tenantId"=current_setting('app.tenant_id',true));
+CREATE POLICY tenant_isolation ON "ActivityEvent"
+  USING (current_setting('app.platform',true)='true' OR "tenantId"=current_setting('app.tenant_id',true))
+  WITH CHECK (current_setting('app.platform',true)='true' OR "tenantId"=current_setting('app.tenant_id',true));
+CREATE POLICY tenant_isolation ON "PageView"
+  USING (current_setting('app.platform',true)='true' OR "tenantId"=current_setting('app.tenant_id',true))
+  WITH CHECK (current_setting('app.platform',true)='true' OR "tenantId"=current_setting('app.tenant_id',true));
