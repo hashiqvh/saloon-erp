@@ -3,12 +3,51 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
 /**
- * Cache BOTH the Pool and PrismaClient on `global` so Turbopack /
- * Next.js hot-reload does NOT create a new Pool on every module
- * re-evaluation.  Without this, each save spawns a new Pool (up to
- * max connections each) while the old pool's connections stay open in
- * Supabase — quickly exhausting the 15-connection session-mode limit.
+ * WHY THIS EXISTS
+ * ───────────────
+ * Supabase offers two connection pooler modes:
+ *
+ *   Session mode   (port 5432) — holds 1 physical Postgres connection per
+ *     client for its entire lifetime, even when idle.  Free tier caps this
+ *     at 15 connections.  Exhausted by just a few hot-reloads in dev.
+ *
+ *   Transaction mode (port 6543) — returns the physical connection to the
+ *     pool after EVERY transaction.  Supports 200+ concurrent app clients
+ *     with far fewer physical connections.  RLS using SET LOCAL inside
+ *     $transaction() blocks still works because all statements in a
+ *     transaction are routed to the same server connection by pgBouncer.
+ *
+ * This module auto-switches any Supabase pooler URL from session-mode
+ * (port 5432) → transaction-mode (port 6543) and adds pgbouncer=true so
+ * Prisma disables prepared statements (required for transaction mode).
+ *
+ * CACHING
+ * ───────
+ * Both Pool and PrismaClient are stored on `global` so Turbopack /
+ * Next.js hot-reload re-uses them instead of creating new pools on
+ * every module re-evaluation (which leaked connections in session mode).
  */
+
+function transactionModeUrl(url: string | undefined): string {
+  if (!url) return url ?? "";
+  try {
+    const u = new URL(url);
+    // Supabase pooler hostnames contain "pooler.supabase.com"
+    if (u.hostname.includes("pooler.supabase.com") && u.port === "5432") {
+      u.port = "6543"; // switch to transaction mode
+      u.searchParams.set("pgbouncer", "true");
+      // Prisma must disable prepared statements in transaction mode
+      u.searchParams.set("statement_cache_size", "0");
+      return u.toString();
+    }
+  } catch {
+    // not a valid URL — leave unchanged
+  }
+  return url;
+}
+
+const connectionString = transactionModeUrl(process.env.DATABASE_URL);
+
 const g = global as unknown as {
   _pgPool?: Pool;
   _prisma?: PrismaClient;
@@ -17,10 +56,10 @@ const g = global as unknown as {
 const pool =
   g._pgPool ??
   new Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: 3,                   // hard cap: layout (1) + page tx (1) + spare (1)
-    idleTimeoutMillis: 5_000, // return idle slots to Supabase quickly
-    connectionTimeoutMillis: 8_000,
+    connectionString,
+    max: 10,                    // transaction mode supports many more clients
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 10_000,
   });
 
 if (process.env.NODE_ENV !== "production") g._pgPool = pool;
