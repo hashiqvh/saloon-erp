@@ -2,53 +2,25 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import {
+  House,
+  ChartNoAxesCombined,
+  BookOpen,
+  Settings2,
+  Scissors,
+  ChevronRight,
+} from "lucide-react";
 import type { NavLink } from "@/lib/navigation";
 import { SignOutButton } from "./sign-out-button";
 
-/* ── SVG icons ───────────────────────────────────────────────────── */
-function IconHome() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-      <polyline points="9 22 9 12 15 12 15 22"/>
-    </svg>
-  );
-}
-function IconChart() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <line x1="18" y1="20" x2="18" y2="10"/>
-      <line x1="12" y1="20" x2="12" y2="4"/>
-      <line x1="6" y1="20" x2="6" y2="14"/>
-    </svg>
-  );
-}
-function IconBook() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-    </svg>
-  );
-}
-function IconSettings() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-    </svg>
-  );
-}
-
-const NAV_ICONS: Record<string, ReactNode> = {
-  home: <IconHome />,
-  chart: <IconChart />,
-  book: <IconBook />,
-  settings: <IconSettings />,
+const icons = {
+  home: House,
+  chart: ChartNoAxesCombined,
+  book: BookOpen,
+  settings: Settings2,
 };
-
 export function PaddlecraftShell({
-  tenantId: _tenantId,
+  tenantId,
   name,
   user,
   links,
@@ -65,76 +37,91 @@ export function PaddlecraftShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-
+  const current = links.find(
+    (l) => pathname === l.href || pathname.startsWith(`${l.href}/`),
+  );
+  const settingsHref = `/t/${tenantId}/paddlecraft-settings`;
+  const renderLink = (l: NavLink, mobile = false) => {
+    const Icon = icons[l.icon as keyof typeof icons] ?? House;
+    const active = current?.href === l.href;
+    return (
+      <Link
+        key={l.href}
+        href={l.href}
+        className={`${mobile ? "pc-mobile-link" : "sidebar-link"}${active ? " active" : ""}`}
+        aria-current={active ? "page" : undefined}
+      >
+        <Icon size={17} strokeWidth={1.6} aria-hidden="true" />
+        <span>{l.label}</span>
+      </Link>
+    );
+  };
   return (
     <div className="shell pc-shell">
-      {/* ── Desktop sidebar ───────────────────────────── */}
+      <a className="pc-skip" href="#main-content">
+        Skip to content
+      </a>
       <aside className="sidebar pc-sidebar">
-        {/* Logo / wordmark */}
-        <div className="sidebar-brand">
-          <div className="sidebar-brand-mark" aria-hidden="true">W</div>
-          <div className="sidebar-brand-text">
+        <Link
+          href={`/t/${tenantId}/paddlecraft-home`}
+          className="sidebar-brand"
+        >
+          <span className="sidebar-brand-mark">
+            <Scissors size={18} aria-hidden="true" />
+          </span>
+          <span className="sidebar-brand-text">
             {logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={logo} alt={name} className="sidebar-logo-img" />
             ) : (
               <span className="sidebar-name">{name}</span>
             )}
-            <span className="sidebar-sub">Paddlecraft</span>
-          </div>
-        </div>
-
-        {/* Navigation */}
+            <span className="sidebar-sub">WaitHere · Paddlecraft</span>
+          </span>
+        </Link>
+        <p className="sidebar-section-label">Workspace</p>
         <nav className="sidebar-nav" aria-label="Primary">
-          {links.map((l) => {
-            const active = pathname.includes(l.section);
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={active ? "sidebar-link active" : "sidebar-link"}
-                aria-current={active ? "page" : undefined}
-              >
-                <span className="sidebar-link-icon">{NAV_ICONS[l.icon]}</span>
-                <span className="sidebar-link-label">{l.label}</span>
-              </Link>
-            );
-          })}
+          {links.map((l) => renderLink(l))}
         </nav>
-
-        {/* Footer */}
         <div className="sidebar-footer">
-          <div className="sidebar-user">
-            <div className="sidebar-avatar" aria-hidden="true">
+          <Link href={settingsHref} className="sidebar-user">
+            <span className="sidebar-avatar" aria-hidden="true">
               {user.charAt(0).toUpperCase()}
-            </div>
-            <span className="sidebar-user-name">{user}</span>
-          </div>
+            </span>
+            <span className="sidebar-user-name">
+              {user}
+              <small>My account</small>
+            </span>
+            <Settings2 size={15} aria-hidden="true" />
+          </Link>
           <SignOutButton />
         </div>
       </aside>
-
-      {/* ── Main content ──────────────────────────────── */}
       <div className="main pc-main">
-        <div className="content pc-content">{children}</div>
-      </div>
-
-      {/* ── Mobile bottom nav ─────────────────────────── */}
-      <nav className="pc-bottom-nav" aria-label="Primary navigation">
-        {links.map((l) => {
-          const active = pathname.includes(l.section);
-          return (
+        <header className="pc-workspace-header">
+          <nav className="pc-breadcrumbs" aria-label="Breadcrumb">
+            <Link href={`/t/${tenantId}/paddlecraft-home`}>{name}</Link>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span aria-current="page">{current?.label ?? "Workspace"}</span>
+          </nav>
+          <div className="pc-header-account">
             <Link
-              key={l.href}
-              href={l.href}
-              className={active ? "active" : undefined}
-              aria-current={active ? "page" : undefined}
+              href={settingsHref}
+              aria-label={`Account settings for ${user}`}
+              className="sidebar-avatar"
             >
-              <span className="pc-nav-icon-wrap">{NAV_ICONS[l.icon]}</span>
-              <span className="pc-nav-label">{l.label}</span>
+              {user.charAt(0).toUpperCase()}
             </Link>
-          );
-        })}
+            <span className="pc-mobile-signout">
+              <SignOutButton />
+            </span>
+          </div>
+        </header>
+        <main id="main-content" tabIndex={-1} className="content pc-content">
+          {children}
+        </main>
+      </div>
+      <nav className="pc-bottom-nav" aria-label="Mobile navigation">
+        {links.map((l) => renderLink(l, true))}
       </nav>
     </div>
   );

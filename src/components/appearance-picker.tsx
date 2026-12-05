@@ -1,14 +1,19 @@
 "use client";
 import { useActionState, startTransition } from "react";
+import { Monitor, Sun, Moon } from "lucide-react";
 import { mutate } from "@/app/actions";
 import type { Result } from "@/app/auth-actions";
 
 type AppearanceValue = "system" | "light" | "dark";
 
-const OPTIONS: { value: AppearanceValue; label: string; emoji: string }[] = [
-  { value: "system", label: "System", emoji: "🖥" },
-  { value: "light", label: "Light", emoji: "☀️" },
-  { value: "dark", label: "Dark", emoji: "🌙" },
+const OPTIONS: {
+  value: AppearanceValue;
+  label: string;
+  icon: typeof Monitor;
+}[] = [
+  { value: "system", label: "System", icon: Monitor },
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
 ];
 
 export function AppearancePicker({
@@ -34,7 +39,11 @@ export function AppearancePicker({
   }
 
   return (
-    <div className="pc-appearance-row" role="radiogroup" aria-label="Appearance">
+    <div
+      className="pc-appearance-row"
+      role="radiogroup"
+      aria-label="Appearance"
+    >
       {OPTIONS.map((opt) => (
         <button
           key={opt.value}
@@ -46,7 +55,7 @@ export function AppearancePicker({
           onClick={() => pick(opt.value)}
           disabled={pending}
         >
-          {opt.emoji} {opt.label}
+          <opt.icon size={16} aria-hidden="true" /> {opt.label}
         </button>
       ))}
     </div>

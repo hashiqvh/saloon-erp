@@ -246,7 +246,7 @@ export async function PaddlecraftHome({
               href={`/api/waithere/${data.tenantSlug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="secondary external pc-shell"
+              className="secondary external"
             >
               View public salon page{" "}
               <ExternalLink size={13} aria-hidden="true" />

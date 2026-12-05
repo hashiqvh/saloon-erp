@@ -9,18 +9,7 @@ export default function LoginForm({ action }: { action: LoginAction }) {
   return (
     <form action={formAction}>
       {state.error && (
-        <p
-          role="alert"
-          style={{
-            color: "#d92d4a",
-            fontSize: 13,
-            marginBottom: 12,
-            padding: "10px 14px",
-            background: "#fff1f3",
-            borderRadius: 8,
-            border: "1px solid #fca5a5",
-          }}
-        >
+        <p role="alert" className="frappe-login-error">
           {state.error}
         </p>
       )}
@@ -31,7 +20,7 @@ export default function LoginForm({ action }: { action: LoginAction }) {
           type="email"
           autoComplete="email"
           required
-          placeholder="owner@example.test"
+          placeholder="you@salon.com"
         />
       </label>
       <label className="field" style={{ marginTop: 12 }}>

@@ -1,55 +1,28 @@
+import { Scissors } from "lucide-react";
 import { login } from "@/app/auth-actions";
 import LoginForm from "./login-form";
 
 export default function LoginPage() {
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 24,
-        background: "var(--bg)",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 400,
-          background: "var(--surface)",
-          border: "1px solid var(--line)",
-          borderRadius: 20,
-          padding: "36px 32px 40px",
-          boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
-        }}
-      >
-        <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <p
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              color: "var(--muted)",
-              textTransform: "uppercase",
-              marginBottom: 8,
-            }}
-          >
-            WAITHERE.PADDLECRAFT
-          </p>
-          <h1
-            style={{
-              fontSize: 26,
-              fontWeight: 800,
-              color: "var(--text)",
-              margin: 0,
-            }}
-          >
-            Sign in
-          </h1>
+    <main className="frappe-login">
+      <div className="frappe-login-brand">
+        <span className="sidebar-brand-mark">
+          <Scissors size={20} aria-hidden="true" />
+        </span>
+        <span>
+          WaitHere<span className="frappe-brand-byline">by Paddlecraft</span>
+        </span>
+      </div>
+      <section className="frappe-login-card" aria-labelledby="login-title">
+        <div className="frappe-login-heading">
+          <h1 id="login-title">Welcome back</h1>
+          <p>Sign in to your salon workspace.</p>
         </div>
         <LoginForm action={login} />
-      </div>
-    </div>
+      </section>
+      <p className="frappe-login-footer">
+        A little less admin. More time for your clients.
+      </p>
+    </main>
   );
 }
