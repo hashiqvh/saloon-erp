@@ -98,7 +98,7 @@ export async function PaddlecraftHome({
           <p className="eyebrow">WAITHERE.PADDLECRAFT</p>
           <h1>Salon dashboard</h1>
         </div>
-        <span className="pc-date-badge" aria-hidden="true">
+        <span className="pc-date-badge" aria-hidden="true" suppressHydrationWarning>
           {todayLabel()}
         </span>
       </div>
