@@ -1,2 +1,0 @@
-ALTER TABLE "Service" ADD COLUMN "comboItems" JSONB NOT NULL DEFAULT '[]';
-ALTER TABLE "Appointment" ADD COLUMN "serviceItems" JSONB NOT NULL DEFAULT '[]';
