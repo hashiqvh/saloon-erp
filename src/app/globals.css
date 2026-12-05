@@ -4295,3 +4295,280 @@ body:has(.pc-shell) { background: var(--bg); }
 .pc-shell .grid-form > button,.pc-shell .grid-form > .notice { grid-column: 1 / -1; justify-self: start; }
 .pc-shell .pc-appearance-pill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 500; min-height: 44px; border-width: 1px; border-radius: 6px; }
 @media(max-width:760px) { .pc-shell .grid-form { grid-template-columns: minmax(0,1fr); } }
+
+/* ════════════════════════════════════════════════════════════════════
+   SPLIT LOGIN  — matching salon.craftpaddle.com/login
+   Left: dark hero · Right: white form
+   ════════════════════════════════════════════════════════════════════ */
+
+.split-login {
+  display: flex;
+  min-height: 100svh;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* ── Left hero panel ─────────────────────────────────────────────── */
+.split-login-hero {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #18191c;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 48px 36px 48px;
+  overflow: hidden;
+}
+
+/* Logo row */
+.split-login-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #fff;
+  position: relative;
+  z-index: 1;
+}
+
+/* Hero body — centred vertically */
+.split-login-hero-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.split-login-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.45);
+  margin: 0 0 20px;
+  text-transform: uppercase;
+}
+
+.split-login-headline {
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  color: #fff;
+  margin: 0 0 20px;
+}
+.split-login-headline em {
+  font-style: normal;
+  color: rgba(255,255,255,0.55);
+}
+
+.split-login-sub {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.45);
+  max-width: 320px;
+  margin: 0;
+}
+
+/* Bottom tagline */
+.split-login-tagline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+/* Decorative background circle */
+.split-login-deco {
+  position: absolute;
+  right: -120px;
+  bottom: -120px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.08);
+  pointer-events: none;
+  z-index: 0;
+}
+.split-login-deco::before {
+  content: "";
+  position: absolute;
+  inset: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* ── Right form panel ────────────────────────────────────────────── */
+.split-login-form-panel {
+  width: 50%;
+  max-width: 560px;
+  flex-shrink: 0;
+  background: #f8f9fb !important;
+  color-scheme: light;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+}
+
+.split-login-form-inner {
+  width: 100%;
+  max-width: 360px;
+}
+
+/* "SALON ERP →" eyebrow */
+.split-login-form-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #8d99a6;
+  text-transform: uppercase;
+  margin: 0 0 28px;
+}
+
+/* Heading */
+.split-login-form-heading {
+  margin-bottom: 28px;
+}
+.split-login-form-heading h2 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: #1f272e;
+  margin: 0 0 6px;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.split-login-form-heading p {
+  font-size: 13px;
+  color: #8d99a6;
+  margin: 0;
+}
+
+/* Fields */
+.split-login-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.split-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4a5568;
+}
+
+.split-field input {
+  background: #eef0f3 !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: #1f272e !important;
+  font-family: 'Inter', system-ui, sans-serif;
+  outline: none;
+  min-height: 44px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.split-field input:focus {
+  background: #fff !important;
+  border-color: #4c5ef7 !important;
+  box-shadow: 0 0 0 3px rgba(76,94,247,0.1) !important;
+  outline: none !important;
+}
+
+/* Forgot password */
+.split-login-forgot {
+  font-size: 12px;
+  color: #8d99a6;
+  text-decoration: none;
+  margin-top: -4px;
+  align-self: flex-start;
+}
+.split-login-forgot:hover { color: #1f272e; }
+
+/* Sign in button */
+.split-login-btn {
+  width: 100%;
+  padding: 14px;
+  background: #1f272e;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: 'Inter', system-ui, sans-serif;
+  cursor: pointer;
+  letter-spacing: -0.2px;
+  transition: background 0.15s;
+  margin-top: 4px;
+}
+.split-login-btn:hover:not(:disabled) {
+  background: #111518;
+}
+.split-login-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Error */
+.split-login-error {
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  color: #b42318;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+/* Alt links (workspace / platform) */
+.split-login-alt-links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e6e9;
+}
+.split-login-alt-links a {
+  font-size: 12px;
+  color: #8d99a6;
+  text-decoration: none;
+}
+.split-login-alt-links a:hover { color: #1f272e; }
+
+/* ── Responsive: stack on mobile ─────────────────────────────────── */
+@media (max-width: 700px) {
+  .split-login {
+    flex-direction: column;
+  }
+
+  .split-login-hero {
+    padding: 28px 24px 36px;
+    min-height: 44svh;
+  }
+
+  .split-login-headline {
+    font-size: 36px;
+    letter-spacing: -1px;
+  }
+
+  .split-login-form-panel {
+    width: 100%;
+    max-width: none;
+    padding: 32px 24px 40px;
+  }
+}
+

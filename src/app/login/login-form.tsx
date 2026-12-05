@@ -7,24 +7,26 @@ type LoginAction = (_: Result, f: FormData) => Promise<Result>;
 export default function LoginForm({ action }: { action: LoginAction }) {
   const [state, formAction, pending] = useActionState(action, {});
   return (
-    <form action={formAction}>
+    <form action={formAction} className="split-login-fields">
       {state.error && (
-        <p role="alert" className="frappe-login-error">
+        <p role="alert" className="split-login-error">
           {state.error}
         </p>
       )}
-      <label className="field">
-        Email
+
+      <label className="split-field">
+        <span>Email address</span>
         <input
           name="email"
           type="email"
           autoComplete="email"
           required
-          placeholder="you@salon.com"
+          placeholder=""
         />
       </label>
-      <label className="field" style={{ marginTop: 12 }}>
-        Password
+
+      <label className="split-field">
+        <span>Password</span>
         <input
           name="password"
           type="password"
@@ -32,12 +34,12 @@ export default function LoginForm({ action }: { action: LoginAction }) {
           required
         />
       </label>
-      <button
-        type="submit"
-        className="primary"
-        style={{ width: "100%", marginTop: 20, padding: "14px" }}
-        disabled={pending}
-      >
+
+      <a href="/forgot-password" className="split-login-forgot">
+        Forgot your password?
+      </a>
+
+      <button type="submit" className="split-login-btn" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>
