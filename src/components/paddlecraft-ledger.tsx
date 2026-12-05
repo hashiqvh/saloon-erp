@@ -1,4 +1,4 @@
-import { tenantAccess, requireUser } from "@/lib/auth";
+import { tenantAccess } from "@/lib/auth";
 import { ledgerRows } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
 import Decimal from "decimal.js";
@@ -46,7 +46,6 @@ export async function PaddlecraftLedger({
     ? (category as Category)
     : "financial";
 
-  void (await requireUser());
 
   const data = await tenantAccess(
     tenantId,

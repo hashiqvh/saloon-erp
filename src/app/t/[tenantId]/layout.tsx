@@ -12,13 +12,15 @@ export default async function TenantLayout({
   params: Promise<{ tenantId: string }>;
 }) {
   const { tenantId } = await params;
-  const user = await requireUser();
 
-  // Lightweight fetch — permission check happens inside each page
-  const tenant = await db.tenant.findUnique({
-    where: { id: tenantId },
-    select: { name: true, logo: true },
-  });
+  // Run both in parallel to minimise connection hold time
+  const [user, tenant] = await Promise.all([
+    requireUser(),
+    db.tenant.findUnique({
+      where: { id: tenantId },
+      select: { name: true, logo: true },
+    }),
+  ]);
 
   const links = paddlecraftLinks(tenantId);
 

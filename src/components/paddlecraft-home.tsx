@@ -1,4 +1,4 @@
-import { tenantAccess, requireUser } from "@/lib/auth";
+import { tenantAccess } from "@/lib/auth";
 import { can, writable } from "@/lib/permissions";
 import { paddlecraftLinks } from "@/lib/navigation";
 import { dashboardStats } from "@/lib/paddlecraft-data";
@@ -45,7 +45,6 @@ export async function PaddlecraftHome({
   tenantId: string;
   branchId?: string;
 }) {
-  const user = await requireUser();
 
   const data = await tenantAccess(
     tenantId,

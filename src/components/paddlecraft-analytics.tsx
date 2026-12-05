@@ -1,4 +1,4 @@
-import { tenantAccess, requireUser } from "@/lib/auth";
+import { tenantAccess } from "@/lib/auth";
 import { analyticsData } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
 import { AnalyticsChart } from "./analytics-chart";
@@ -21,8 +21,6 @@ export async function PaddlecraftAnalytics({
   const activePeriod: Period = PERIODS.includes(period as Period)
     ? (period as Period)
     : "daily";
-
-  void (await requireUser());
 
   const data = await tenantAccess(
     tenantId,

@@ -1,4 +1,4 @@
-import { tenantAccess, requireUser } from "@/lib/auth";
+import { tenantAccess } from "@/lib/auth";
 import { Panel, Field, Hidden, Badge } from "./ui";
 import { Form } from "./form";
 import { Heading } from "./ui";
@@ -16,13 +16,16 @@ export async function PaddlecraftSettings({
 }: {
   tenantId: string;
 }) {
-  const user = await requireUser();
-
   const data = await tenantAccess(
     tenantId,
     "settings.manage",
     false,
     async (tx, ctx) => {
+      // Fetch user info inside the same transaction — no extra connection
+      const user = await tx.user.findUniqueOrThrow({
+        where: { id: ctx.userId },
+        select: { email: true, appearance: true },
+      });
       const branches = await tx.branch.findMany({
         where: { tenantId, active: true },
         orderBy: { name: "asc" },
@@ -65,7 +68,7 @@ export async function PaddlecraftSettings({
           whatsapp: true,
         },
       });
-      return { ctx, branches, hours, services, employees, tenant };
+      return { ctx, user, branches, hours, services, employees, tenant };
     },
   );
 
@@ -86,7 +89,7 @@ export async function PaddlecraftSettings({
         title="Appearance"
         description="Choose your preferred colour scheme for this device."
       >
-        <AppearancePicker tenantId={tenantId} current={user.appearance} />
+        <AppearancePicker tenantId={tenantId} current={data.user.appearance} />
       </Panel>
 
       {/* Salon profile */}
@@ -202,7 +205,7 @@ export async function PaddlecraftSettings({
       {/* Account */}
       <PasswordPanel
         tenantId={tenantId}
-        email={user.email}
+        email={data.user.email}
         operate={operate}
       />
     </>
