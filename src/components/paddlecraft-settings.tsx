@@ -22,7 +22,7 @@ export async function PaddlecraftSettings({
         select: { email: true, appearance: true },
       });
       const branches = await tx.branch.findMany({
-        where: { tenantId, active: true },
+        where: { tenantId },
         orderBy: { name: "asc" },
       });
       const hours = await tx.salonHours.findMany({
@@ -113,7 +113,14 @@ export async function PaddlecraftSettings({
           slug: data.tenant.slug,
           whatsapp: data.tenant.whatsapp,
         }}
-        branches={data.branches}
+        branches={data.branches.map((b) => ({
+          id: b.id,
+          name: b.name,
+          address: b.address,
+          phone: b.phone,
+          active: b.active,
+          minWaitMinutes: (b as { minWaitMinutes?: number }).minWaitMinutes ?? 3,
+        }))}
         hours={data.hours.map((h) => ({
           id: h.id,
           branchId: h.branchId,

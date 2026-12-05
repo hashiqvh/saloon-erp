@@ -107,7 +107,7 @@ export async function dashboardStats(
       txOrDb.activityEvent.findMany({
         where: { tenantId, branchId },
         orderBy: { createdAt: "desc" },
-        take: 20,
+        take: 10,
       }),
     ]);
 

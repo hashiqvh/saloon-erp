@@ -78,16 +78,17 @@ model Session {
 }
 
 model Branch {
-  id        String   @id @default(cuid())
-  tenantId  String
-  name      String
-  code      String
-  address   String   @default("")
-  phone     String   @default("")
-  footer    String   @default("")
-  active    Boolean  @default(true)
-  createdAt DateTime @default(now())
-  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  id              String   @id @default(cuid())
+  tenantId        String
+  name            String
+  code            String
+  address         String   @default("")
+  phone           String   @default("")
+  footer          String   @default("")
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  minWaitMinutes  Int      @default(3)
+  tenant          Tenant   @relation(fields: [tenantId], references: [id])
 
   @@unique([tenantId, code])
   @@unique([tenantId, id])

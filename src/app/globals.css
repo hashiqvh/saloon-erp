@@ -4269,11 +4269,13 @@ body:has(.pc-shell) { background: var(--bg); }
 .pc-shell .pc-shop-card { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; margin: 20px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); text-align: left; }
 .pc-shell .pc-shop-status-row { display: flex; align-items: center; gap: 8px; }
 .pc-shell .pc-shop-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
-.pc-shell .shop-is-open .pc-shop-dot { background: #16834a; }
 .pc-shell .pc-shop-label { font-size: 13px; font-weight: 500; color: var(--text); }
 .pc-shell .pc-shop-reason,.pc-shell .pc-shop-reopen { font-size: 12px; color: var(--muted); }
 .pc-shell .pc-shop-btn { min-height: 36px; width: auto; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--control-line); background: var(--soft); color: var(--text); font-size: 12px; font-weight: 500; }
-.pc-shell .pc-shop-btn.open { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.pc-shell .pc-shop-btn.open { background: #16834a; color: #fff; border-color: #16834a; }
+.pc-shell .pc-shop-btn.close { background: #dc2626; color: #fff; border-color: #dc2626; }
+.pc-shell .shop-is-open .pc-shop-dot { background: #16834a; }
+.pc-shell .shop-is-closed .pc-shop-dot { background: #dc2626; }
 .pc-shell .pc-queue-adjust-btn { background: var(--soft); border: 1px solid var(--line); color: var(--muted); font-weight: 500; border-radius: 5px; }
 .pc-shell .pc-dialog-sheet { background: var(--surface); border: 1px solid var(--line); color: var(--text); padding: 24px; border-radius: 12px 12px 0 0; max-height: calc(100dvh - 32px); overflow-y: auto; }
 .pc-shell .pc-dialog-title,.pc-shell .pc-dialog-label,.pc-shell .pc-dialog-preview,.pc-shell .pc-stepper-value { color: var(--text); }

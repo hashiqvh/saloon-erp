@@ -21,8 +21,8 @@ const activityLabels: Record<string, string> = {
 };
 
 function fmtTime(d: Date) {
-  return new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
+  return new Intl.DateTimeFormat("en-AE", {
+    timeZone: "Asia/Dubai",
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
@@ -58,6 +58,11 @@ export async function PaddlecraftHome({
           ...(!ctx.role.owner ? { id: { in: ctx.member.branchIds } } : {}),
         },
         orderBy: { name: "asc" },
+        select: {
+          id: true,
+          name: true,
+          minWaitMinutes: true,
+        },
       });
 
       const selectedBranch =
@@ -72,17 +77,19 @@ export async function PaddlecraftHome({
         selectedBranch,
         stats,
         tenantSlug: ctx.tenant.slug,
+        tenantName: ctx.tenant.name,
         editable: writable(ctx.tenant),
         canManageShop: can(ctx.role, "settings.manage"),
+        minWaitMinutes: selectedBranch?.minWaitMinutes ?? 3,
       };
     },
   );
 
   const links = paddlecraftLinks(tenantId);
-  void links; // links now provided by layout
+  void links;
   const { selectedBranch, stats, branches } = data;
 
-  const waitMin = (stats?.queueWaiting ?? 0) * 3;
+  const waitMin = (stats?.queueWaiting ?? 0) * data.minWaitMinutes;
   const waitLabel =
     waitMin >= 60
       ? `~${Math.round(waitMin / 60)} hr wait`
@@ -96,16 +103,18 @@ export async function PaddlecraftHome({
       <div className="heading">
         <div>
           <p className="eyebrow">WAITHERE.PADDLECRAFT</p>
-          <h1>Salon dashboard</h1>
+          <h1 style={{ fontWeight: 700 }}>{data.tenantName}</h1>
+          {/* Single branch: show name as plain text; multi-branch: chips below */}
+          {branches.length === 1 && selectedBranch && (
+            <p className="pc-branch-label" style={{ marginTop: 2 }}>
+              {selectedBranch.name}
+            </p>
+          )}
         </div>
         <span className="pc-date-badge" aria-hidden="true" suppressHydrationWarning>
           {todayLabel()}
         </span>
       </div>
-
-      {selectedBranch && (
-        <p className="pc-branch-label">{selectedBranch.name}</p>
-      )}
 
       {!data.editable && (
         <p className="notice warning">
@@ -113,7 +122,7 @@ export async function PaddlecraftHome({
         </p>
       )}
 
-      {/* Branch chips */}
+      {/* Branch chips — only shown when multiple branches */}
       {branches.length > 1 && (
         <div className="filter-row">
           {branches.map((b) => (
@@ -134,7 +143,7 @@ export async function PaddlecraftHome({
 
       {selectedBranch && stats ? (
         <>
-          {/* Shop status */}
+          {/* 1. Shop status */}
           <ShopToggle
             tenantId={tenantId}
             branchId={selectedBranch.id}
@@ -145,28 +154,7 @@ export async function PaddlecraftHome({
             editable={data.editable}
           />
 
-          {/* Stats */}
-          <div className="stats">
-            <QueueStatCard
-              tenantId={tenantId}
-              branchId={selectedBranch.id}
-              queueWaiting={stats.queueWaiting}
-              editable={data.editable}
-            />
-            <div className="stat">
-              <span>Served today</span>
-              <strong>{stats.customersServedToday}</strong>
-            </div>
-            <SalesPrivacyCard
-              amount={Number(stats.todaySales).toLocaleString("en-IN")}
-            />
-            <div className="stat">
-              <span>Page views</span>
-              <strong>{stats.pageViewsToday}</strong>
-            </div>
-          </div>
-
-          {/* Quick actions */}
+          {/* 2. Quick actions */}
           <div className="pc-quick-actions">
             <p className="pc-quick-actions-title">Quick actions</p>
             <div className="pc-quick-grid">
@@ -183,7 +171,27 @@ export async function PaddlecraftHome({
             </div>
           </div>
 
-          {/* Live queue */}
+          {/* 3. Current waiting queue + business statistics */}
+          <div className="stats">
+            <QueueStatCard
+              tenantId={tenantId}
+              branchId={selectedBranch.id}
+              queueWaiting={stats.queueWaiting}
+              editable={data.editable}
+            />
+            <div className="stat">
+              <span>Served today</span>
+              <strong>{stats.customersServedToday}</strong>
+            </div>
+            <SalesPrivacyCard
+              amount={Number(stats.todaySales).toLocaleString("en-AE")}
+            />
+            <div className="stat">
+              <span>Page views</span>
+              <strong>{stats.pageViewsToday}</strong>
+            </div>
+          </div>
+
           {(stats.queueWaiting > 0 || stats.customersServedToday > 0) && (
             <div className="pc-queue-section">
               <div className="pc-queue-header">
@@ -199,7 +207,7 @@ export async function PaddlecraftHome({
             </div>
           )}
 
-          {/* Recent activity */}
+          {/* 4. Recent activity — latest 10 */}
           {stats.recentActivity.length > 0 && (
             <div>
               <p

@@ -2,7 +2,7 @@
 import { SettingsShell } from "./settings-shell";
 import { ServicesPanel } from "./settings-services-panel";
 import { StaffPanel } from "./settings-staff-panel";
-import { HoursPanel } from "./settings-hours-panel";
+import { BusinessSettingsPanel } from "./settings-business-panel";
 import { WhatsAppPanel } from "./settings-whatsapp-panel";
 import { PasswordPanel } from "./settings-password-panel";
 import type { operate } from "@/app/operations-actions";
@@ -20,7 +20,10 @@ interface Employee {
   id: string; name: string; jobTitle: string; branchId: string;
   phone: string; email: string; active: boolean;
 }
-interface Branch { id: string; name: string; }
+interface Branch {
+  id: string; name: string; address: string; phone: string; active: boolean;
+  minWaitMinutes: number;
+}
 interface SalonHours { id: string; branchId: string; openMinute: number; closeMinute: number; closedWeekdays: number[]; }
 interface Tenant { name: string; arabicName: string; phone: string; email: string; address: string; footer: string; color: string; slug: string; whatsapp: string | null; }
 
@@ -33,14 +36,14 @@ function NavIcon({ d }: { d: string }) {
 }
 
 const SECTIONS = [
-  { id: "profile",   label: "Salon profile",    icon: <NavIcon d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> },
-  { id: "hours",     label: "Business hours",   icon: <NavIcon d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5v7l4 2" /> },
-  { id: "services",  label: "Services",         icon: <NavIcon d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /> },
-  { id: "staff",     label: "Staff",            icon: <NavIcon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm10 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /> },
-  { id: "appearance",label: "Appearance",       icon: <NavIcon d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10" /> },
-  { id: "whatsapp",  label: "WhatsApp",         icon: <NavIcon d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /> },
-  { id: "public",    label: "Public app",       icon: <NavIcon d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 0-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1m6 0h-6" /> },
-  { id: "account",   label: "Account",          icon: <NavIcon d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM6 20v-1a6 6 0 0 1 12 0v1" /> },
+  { id: "profile",   label: "Salon profile",      icon: <NavIcon d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> },
+  { id: "business",  label: "Business Settings",  icon: <NavIcon d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5v7l4 2" /> },
+  { id: "services",  label: "Services",           icon: <NavIcon d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /> },
+  { id: "staff",     label: "Staff",              icon: <NavIcon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm10 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /> },
+  { id: "appearance",label: "Appearance",         icon: <NavIcon d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10" /> },
+  { id: "whatsapp",  label: "WhatsApp",           icon: <NavIcon d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /> },
+  { id: "public",    label: "Public app",         icon: <NavIcon d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 0-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1m6 0h-6" /> },
+  { id: "account",   label: "Account",            icon: <NavIcon d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM6 20v-1a6 6 0 0 1 12 0v1" /> },
 ];
 
 export function SettingsBody({
@@ -86,8 +89,8 @@ export function SettingsBody({
             </div>
           )}
 
-          {active === "hours" && (
-            <HoursPanel
+          {active === "business" && (
+            <BusinessSettingsPanel
               tenantId={tenantId}
               branches={branches}
               hours={hours}

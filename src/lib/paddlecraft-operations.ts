@@ -22,6 +22,9 @@ export const paddlecraftPermissions: Record<string, Permission> = {
   "hours.save": "settings.manage",
   "whatsapp.save": "settings.manage",
   "account.changePassword": "dashboard.view",
+  "branch.create": "settings.manage",
+  "branch.update": "settings.manage",
+  "branch.deactivate": "settings.manage",
 };
 
 const val = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -191,6 +194,12 @@ export async function runPaddlecraft(
           .map(Number)
           .filter((n) => n >= 0 && n <= 6)
       : [];
+    const minWaitMinutes = z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(120)
+      .parse(val(f, "minWaitMinutes") || "3");
     await tx.salonHours.upsert({
       where: { tenantId_branchId: { tenantId, branchId: branchIdH } },
       create: {
@@ -202,8 +211,63 @@ export async function runPaddlecraft(
       },
       update: { openMinute, closeMinute, closedWeekdays },
     });
+    // Also persist minWaitMinutes on the branch itself
+    await tx.branch.updateMany({
+      where: { tenantId, id: branchIdH },
+      data: { minWaitMinutes },
+    });
     await audit(tx, ctx.userId, tenantId, op, branchIdH);
     return { success: "Business hours updated." };
+  }
+
+  // ── Branch operations ──────────────────────────────────────────────────────
+
+  if (op === "branch.create") {
+    const name = z.string().min(1).max(120).parse(val(f, "name"));
+    const address = val(f, "address").slice(0, 200);
+    const phone = val(f, "phone").slice(0, 30);
+    // Auto-generate a unique code from the name
+    const baseCode = name
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "")
+      .slice(0, 6) || "BR";
+    const count = await tx.branch.count({ where: { tenantId } });
+    const code = `${baseCode}${count + 1}`;
+    await tx.branch.create({
+      data: { tenantId, name, address, phone, code, active: true },
+    });
+    await audit(tx, ctx.userId, tenantId, op, name);
+    return { success: "Branch created." };
+  }
+
+  if (op === "branch.update") {
+    const branchIdB = z.string().cuid().parse(val(f, "branchId"));
+    const name = z.string().min(1).max(120).parse(val(f, "name"));
+    const address = val(f, "address").slice(0, 200);
+    const phone = val(f, "phone").slice(0, 30);
+    await tx.branch.updateMany({
+      where: { tenantId, id: branchIdB },
+      data: { name, address, phone },
+    });
+    await audit(tx, ctx.userId, tenantId, op, branchIdB);
+    return { success: "Branch updated." };
+  }
+
+  if (op === "branch.deactivate") {
+    const branchIdB = z.string().cuid().parse(val(f, "branchId"));
+    // Prevent deactivating the last active branch
+    const activeBranches = await tx.branch.count({
+      where: { tenantId, active: true },
+    });
+    if (activeBranches <= 1) {
+      return { error: "Cannot deactivate the last active branch." };
+    }
+    await tx.branch.updateMany({
+      where: { tenantId, id: branchIdB },
+      data: { active: false },
+    });
+    await audit(tx, ctx.userId, tenantId, op, branchIdB);
+    return { success: "Branch deactivated." };
   }
 
   // ── WhatsApp operation ─────────────────────────────────────────────────────
