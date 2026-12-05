@@ -10,6 +10,9 @@ import {
   Phone,
   MapPin,
   Clock,
+  Users,
+  MessageCircle,
+  ChevronRight,
 } from "lucide-react";
 import type { WebsiteSettings } from "@/lib/website-settings";
 import { SalonTransformations } from "./salon-transformations";
@@ -64,21 +67,39 @@ function phoneHref(value: string) {
   return `tel:${value.replace(/[^\d+]/g, "")}`;
 }
 
-function BranchCard({ branch, slug }: { branch: Branch; slug: string }) {
+export function SalonWebsite({
+  tenant,
+  branches,
+  servicesByCategory,
+  settings,
+}: {
+  tenant: Tenant;
+  branches: Branch[];
+  servicesByCategory: Record<string, Service[]>;
+  settings: WebsiteSettings;
+}) {
+  const [branchId, setBranchId] = useState(branches[0]?.id ?? "");
+  const branch = branches.find((b) => b.id === branchId);
   const [queue, setQueue] = useState<Queue | null>(null);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [menu, setMenu] = useState(false);
+  const [all, setAll] = useState(false);
+  const [photo, setPhoto] = useState(0);
   useEffect(() => {
+    if (!branchId) return;
     const controller = new AbortController();
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
+    setQueue(null);
+    setError(false);
     async function refresh() {
       try {
         const res = await fetch(
-          `/api/waithere/${encodeURIComponent(slug)}?branch=${encodeURIComponent(branch.id)}`,
+          `/api/waithere/${encodeURIComponent(tenant.slug)}?branch=${encodeURIComponent(branchId)}`,
           { cache: "no-store", signal: controller.signal },
         );
-        if (!res.ok) throw new Error("Queue unavailable");
+        if (!res.ok) throw Error();
         const data = await res.json();
         if (active) {
           setQueue(data);
@@ -96,502 +117,318 @@ function BranchCard({ branch, slug }: { branch: Branch; slug: string }) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [slug, branch.id, retry]);
-  return (
-    <article className={styles.branch}>
-      <div className={styles.branchTop}>
-        <MapPin size={20} />
-        <span>
-          {error
-            ? "Status unavailable"
-            : !queue
-              ? "Checking availability…"
-              : queue.status === "open"
-                ? "Open now"
-                : "Currently closed"}
-        </span>
-      </div>
-      <h3>{branch.name}</h3>
-      <p>{branch.address || "Contact the studio for directions."}</p>
-      <div className={styles.queue} aria-live="polite">
-        {error ? (
-          <button onClick={() => setRetry((v) => v + 1)}>
-            Refresh live queue <ArrowRight size={16} />
-          </button>
-        ) : queue ? (
-          <>
-            <div className={styles.queueNumbers}>
-              <div>
-                <strong>{queue.queueWaiting}</strong>
-                <span>People waiting</span>
-              </div>
-              <div>
-                <strong>
-                  {queue.status === "open" ? queue.estimatedWaitMinutes : "—"}
-                  <small>{queue.status === "open" ? " min" : ""}</small>
-                </strong>
-                <span>Estimated wait</span>
-              </div>
-            </div>
-            <span>
-              {queue.status === "open"
-                ? "Live walk-in queue · updates every 30 seconds"
-                : queue.closedReason ||
-                  "Currently closed. Queue count shown for reference."}
-            </span>
-          </>
-        ) : (
-          <span>Loading live queue…</span>
-        )}
-      </div>
-      {branch.hours && (
-        <p className={styles.hours}>
-          <Clock size={16} />
-          {time(branch.hours.openMinute)}–{time(branch.hours.closeMinute)}
-          <br />
-          {branch.hours.closedWeekdays.length
-            ? `Closed ${branch.hours.closedWeekdays.map((d) => DAYS[d]).join(", ")}`
-            : "Open every day"}
-        </p>
-      )}
-      <div className={styles.links}>
-        {branch.phone && (
-          <a href={phoneHref(branch.phone)}>
-            Call studio <ArrowUpRight size={16} />
-          </a>
-        )}
-        {branch.address && (
-          <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(branch.address)}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Directions <ArrowUpRight size={16} />
-          </a>
-        )}
-      </div>
-    </article>
-  );
-}
-
-export function SalonWebsite({
-  tenant,
-  branches,
-  servicesByCategory,
-  settings,
-}: {
-  tenant: Tenant;
-  branches: Branch[];
-  servicesByCategory: Record<string, Service[]>;
-  settings: WebsiteSettings;
-}) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState(
-    Object.keys(servicesByCategory).find((category) =>
-      /hair|cut/i.test(category),
-    ) ??
-      Object.keys(servicesByCategory)[0] ??
-      "",
-  );
-  const [photo, setPhoto] = useState(0);
-  const images = [settings.heroImage || HERO, ...settings.gallery];
+  }, [tenant.slug, branchId, retry]);
+  const services = Object.values(servicesByCategory).flat();
+  const photos = [settings.heroImage || HERO, ...settings.gallery];
+  const phone = branch?.phone || tenant.phone;
+  const address = branch?.address || tenant.address;
   const whatsapp = tenant.whatsapp?.replace(/\D/g, "");
   const booking = whatsapp
-    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hello ${tenant.name}, I would like to enquire about an appointment.`)}`
-    : tenant.phone
-      ? phoneHref(tenant.phone)
+    ? `https://wa.me/${whatsapp}`
+    : phone
+      ? phoneHref(phone)
       : "#contact";
-  const categories = Object.keys(servicesByCategory);
-  const price = (value: string) =>
+  const price = (v: string) =>
     new Intl.NumberFormat(settings.currency === "INR" ? "en-IN" : "en-AE", {
       style: "currency",
       currency: settings.currency,
-    }).format(Number(value));
-  const firstService = Object.values(servicesByCategory).flat()[0];
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(Number(v));
   return (
-    <div
-      className={`${styles.site} ${styles[settings.theme]}`}
-      style={{ "--site-accent": settings.accent } as CSSProperties}
-    >
-      <a className={styles.skip} href="#services">
-        Skip to services
-      </a>
-      <section id="home" className={styles.hero} aria-label="Introduction">
-        <img
-          className={styles.heroImage}
-          src={images[photo]}
-          alt={
-            settings.heroImage
-              ? `${tenant.name} studio`
-              : "Salon interior inspiration"
-          }
-          fetchPriority="high"
-        />
-        <div className={styles.shade} />
+    <div className={styles.site}>
+      <div className={styles.container}>
         <header className={styles.header}>
-          <a href="#home" className={styles.brand}>
-            <Scissors aria-hidden="true" />
-            <span>{tenant.name}</span>
+          <a href="#home" className={styles.identity}>
+            <span className={styles.logo}>
+              <Scissors size={29} />
+            </span>
+            <span>
+              <h1>{tenant.name}</h1>
+              <p>{tenant.arabicName || "Grooming & personal care"}</p>
+            </span>
           </a>
+          <button
+            className={styles.menuButton}
+            aria-label={menu ? "Close menu" : "Open menu"}
+            aria-expanded={menu}
+            aria-controls="salon-navigation"
+            onClick={() => setMenu(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </header>
+        {menu && (
           <nav
-            aria-label="Main navigation"
-            className={`${styles.navigation} ${menuOpen ? styles.menuOpen : ""}`}
+            id="salon-navigation"
+            className={styles.navigation}
+            aria-label="Salon navigation"
           >
             {[
-              ["Studio", "studio"],
+              ["Live queue", "home"],
               ["Services", "services"],
-              ["Live queue", "visit"],
+              ["Opening hours", "hours"],
               ["Contact", "contact"],
             ].map(([label, id]) => (
-              <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>
+              <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>
                 {label}
+                <ChevronRight size={16} />
               </a>
             ))}
           </nav>
-          <a
-            className={`${styles.button} ${styles.headerBooking}`}
-            href={booking}
-          >
-            Book a chair <ArrowUpRight size={18} />
-          </a>
-          <button
-            className={styles.menuToggle}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? <X /> : <Menu />}
-          </button>
-        </header>
-        <div className={styles.heroContent}>
-          <p className={styles.eyebrow}>
-            <span>01</span> {tenant.arabicName || "Your neighbourhood salon"}
-          </p>
-          <h1>{settings.heroTitle || "The art of great hair."}</h1>
-          <p className={styles.heroDescription}>
-            {settings.heroSubtitle ||
-              "A little care. A fresh perspective. Discover services made for you, at your own pace."}
-          </p>
-          <div className={styles.actions}>
-            <a className={styles.button} href={booking}>
-              Book a chair <ArrowRight size={18} />
-            </a>
-            <a className={`${styles.button} ${styles.ghost}`} href="#services">
-              Explore services <ArrowRight size={18} />
-            </a>
-          </div>
-          <a className={styles.queueJump} href="#visit">
-            Check live token queue <ArrowRight size={18} />
-          </a>
-          {firstService && (
-            <a href="#services" className={styles.featured}>
-              <Scissors size={26} />
-              <span>
-                <small>From our service menu</small>
-                <strong>{firstService.name}</strong>
-                <small>
-                  {firstService.durationMinutes} min ·{" "}
-                  {price(firstService.serviceFee)}
-                </small>
-              </span>
-              <ArrowUpRight size={20} />
-            </a>
-          )}
-        </div>
-        {images.length > 1 && (
-          <div className={styles.photoControls} aria-label="Studio photos">
-            {images.map((_, i) => (
-              <button
-                key={i}
-                aria-label={`Show photo ${i + 1}`}
-                aria-pressed={photo === i}
-                onClick={() => setPhoto(i)}
-              >
-                {String(i + 1).padStart(2, "0")}
-              </button>
-            ))}
-          </div>
         )}
-      </section>
-      {categories.length > 0 && (
-        <div className={styles.ribbon} aria-label="Service categories">
-          {categories.map((c) => (
-            <span key={c}>
-              {c}
-              <Scissors size={17} />
-            </span>
-          ))}
-        </div>
-      )}
-      <main>
-        <section className={`${styles.section} ${styles.visit}`} id="visit">
-          <p className={styles.label}>
-            <span>02</span> Walk-in availability
-          </p>
-          <div className={styles.sectionHeading}>
-            <h2>Live token queue.</h2>
-            <p>
-              Check the live queue before you leave. Wait times are estimates
-              and refresh every 30 seconds.
-            </p>
-          </div>
-          <div className={styles.branches}>
-            {branches.map((branch) => (
-              <BranchCard key={branch.id} branch={branch} slug={tenant.slug} />
-            ))}
-          </div>
-          {!branches.length && (
-            <p>
-              Branch information will be available soon. Contact us to plan your
-              visit.
-            </p>
+        <main id="home">
+          {branches.length > 1 && (
+            <label className={styles.branchSelect}>
+              Choose a branch
+              <select
+                value={branchId}
+                onChange={(e) => setBranchId(e.target.value)}
+              >
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-        </section>
-
-        <section className={styles.section} id="studio">
-          <p className={styles.label}>
-            <span>03</span> The studio
-          </p>
-          <div className={styles.aboutHeading}>
-            <h2>
-              {settings.aboutTitle || "One studio. A little time for yourself."}
-            </h2>
-            <p>
-              {settings.aboutText ||
-                `Welcome to ${tenant.name}. Explore our treatments, find your nearest branch and get in touch with our team to plan your next visit.`}
-            </p>
-          </div>
-          <div className={styles.studioPhoto}>
-            <img
-              src={settings.aboutImage || STUDIO}
-              alt={
-                settings.aboutImage
-                  ? `Inside ${tenant.name}`
-                  : "Salon consultation inspiration"
-              }
-              loading="lazy"
-            />
-            <div>
-              <span>{tenant.name}</span>
-              <a href="#visit">
-                Find your chair <ArrowUpRight size={22} />
-              </a>
+          <section aria-label="Live queue">
+            <div className={styles.statusRow}>
+              <span
+                className={`${styles.status} ${queue?.status === "open" && !error ? styles.open : ""}`}
+              >
+                <span aria-hidden="true">●</span>
+                {error
+                  ? "Status unavailable"
+                  : !branch
+                    ? "No active branch"
+                    : !queue
+                      ? "Checking status…"
+                      : queue.status === "open"
+                        ? "Open now"
+                        : "Currently closed"}
+              </span>
+              {branch?.hours && (
+                <span className={styles.today}>
+                  {time(branch.hours.openMinute)} –{" "}
+                  {time(branch.hours.closeMinute)}
+                </span>
+              )}
             </div>
-          </div>
-        </section>
-        <section
-          className={`${styles.section} ${styles.serviceSection}`}
-          id="services"
-        >
-          <p className={styles.label}>
-            <span>04</span> Service menu
-          </p>
-          <div className={styles.menuHeading}>
-            <h2>
-              One menu for <span>every kind of care.</span>
-            </h2>
-            <p>
-              Explore our treatments, timings and prices. Your stylist can help
-              you choose the right service and confirm the details before you
-              begin.
-            </p>
-          </div>
-          {categories.length ? (
-            categories.map((category, index) => (
-              <div className={styles.serviceCategory} key={category}>
-                <button
-                  className={styles.categoryButton}
-                  aria-expanded={activeCategory === category}
-                  aria-controls={`category-${index}`}
-                  onClick={() =>
-                    setActiveCategory(
-                      activeCategory === category ? "" : category,
-                    )
-                  }
-                >
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <span className={styles.categoryTitle}>
-                    <span className={styles.categoryName}>{category}</span>
-                    <span className={styles.serviceTags}>
-                      {servicesByCategory[category]
-                        .slice(0, 3)
-                        .map((service) => (
-                          <span key={service.id}>{service.name}</span>
-                        ))}
-                    </span>
+            <div className={styles.queuePanel} aria-live="polite">
+              <div className={styles.numbers}>
+                <div>
+                  <Users size={23} />
+                  <span>
+                    <strong>
+                      {error || !queue ? "—" : queue.queueWaiting}
+                    </strong>
+                    <small>People waiting</small>
                   </span>
-                  <span className={styles.plus}>
-                    {activeCategory === category ? "−" : "+"}
+                </div>
+                <div>
+                  <Clock size={23} />
+                  <span>
+                    <strong>
+                      {!error && queue?.status === "open" ? (
+                        <>
+                          {queue.estimatedWaitMinutes}
+                          <em> min</em>
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </strong>
+                    <small>Estimated wait</small>
                   </span>
-                </button>
-                <div
-                  id={`category-${index}`}
-                  hidden={activeCategory !== category}
-                >
-                  <div className={styles.categoryContent}>
-                    <img
-                      className={styles.servicePhoto}
-                      src={
-                        settings.aboutImage ||
-                        "https://framerusercontent.com/images/TEftg5TOIaCQUq5AKNrwxyHfpO0.webp?scale-down-to=1024"
-                      }
-                      alt={
-                        settings.aboutImage
-                          ? `${tenant.name} services`
-                          : "Styling and haircut inspiration"
-                      }
-                      loading="lazy"
-                    />
-                    <p className={styles.categoryIntro}>
-                      Explore {category.toLowerCase()} services at {tenant.name}
-                      . Choose your treatment below and get in touch to plan
-                      your visit.
-                    </p>
-                    <div className={styles.serviceList}>
-                      {servicesByCategory[category].map((service) => (
-                        <article className={styles.service} key={service.id}>
-                          <div>
-                            <h4>{service.name}</h4>
-                            {service.arabicName && (
-                              <p lang="ar" dir="rtl">
-                                {service.arabicName}
-                              </p>
-                            )}
-                            <p>{service.durationMinutes} minutes</p>
-                          </div>
-                          <div>
-                            <strong>{price(service.serviceFee)}</strong>
-                            <a
-                              href={
-                                whatsapp
-                                  ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hello ${tenant.name}, I would like to enquire about ${service.name}.`)}`
-                                  : booking
-                              }
-                            >
-                              Enquire <ArrowUpRight size={15} />
-                            </a>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                    <p className={styles.priceNote}>
-                      Listed service prices. Ask the studio about applicable
-                      taxes and any additional treatments.
-                    </p>
-                    <a
-                      className={`${styles.button} ${styles.darkButton}`}
-                      href={booking}
-                    >
-                      Enquire about {category.toLowerCase()}{" "}
-                      <ArrowUpRight size={18} />
-                    </a>
-                  </div>
                 </div>
               </div>
-            ))
-          ) : (
-            <p className={styles.empty}>
-              No services have been published yet. Contact the studio for the
-              current menu and prices.
-            </p>
-          )}
-        </section>
-        <SalonTransformations settings={settings} booking={booking} />
-        {settings.gallery.length > 0 && (
-          <section className={styles.section} id="gallery">
-            <p className={styles.label}>
-              <span>05</span> Lookbook
-            </p>
-            <h2>A closer look.</h2>
-            <div className={styles.gallery}>
-              {settings.gallery.map((src, i) => (
-                <img
-                  src={src}
-                  key={`${src}-${i}`}
-                  alt={`${tenant.name} gallery photo ${i + 1}`}
-                  loading="lazy"
-                />
-              ))}
+              <div className={styles.queueNote}>
+                {error ? (
+                  <button onClick={() => setRetry((v) => v + 1)}>
+                    Retry live status <ArrowRight size={15} />
+                  </button>
+                ) : (
+                  <>
+                    <Clock size={15} />
+                    <span>
+                      {!branch
+                        ? "Contact the salon for availability."
+                        : !queue
+                          ? "Loading the latest queue…"
+                          : queue.status === "open"
+                            ? "Live estimate · refreshes every 30 seconds"
+                            : queue.closedReason ||
+                              "Check opening hours before your visit."}
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
           </section>
-        )}
-        <section className={`${styles.section} ${styles.contact}`} id="contact">
-          <div>
-            <p className={styles.label}>
-              <span>06</span> Let's make time
-            </p>
-            <h2>
-              Ready for your
-              <br />
-              next look?
-            </h2>
-            <p>
-              Get in touch to discuss your service and preferred time. Your
-              appointment is confirmed by the salon team.
-            </p>
-            <a
-              className={`${styles.button} ${styles.darkButton}`}
-              href={
-                whatsapp
-                  ? booking
-                  : tenant.phone
-                    ? phoneHref(tenant.phone)
-                    : tenant.email
-                      ? `mailto:${tenant.email}`
-                      : "#visit"
+          <section
+            className={styles.photoSection}
+            aria-label="Salon photographs"
+          >
+            <img
+              src={photos[photo] ?? photos[0]}
+              alt={
+                settings.heroImage || photo > 0
+                  ? `${tenant.name} photograph ${photo + 1}`
+                  : "Salon interior inspiration"
               }
-            >
-              {whatsapp
-                ? "Enquire on WhatsApp"
-                : tenant.phone
-                  ? "Call the studio"
-                  : tenant.email
-                    ? "Email the studio"
-                    : "View branches"}
-              <ArrowUpRight size={19} />
-            </a>
-          </div>
-          <div className={styles.contactDetails}>
-            <h3>{tenant.name}</h3>
-            {tenant.address && (
-              <div>
-                <span>Visit us</span>
-                <p>{tenant.address}</p>
+              fetchPriority="high"
+            />
+            {photos.length > 1 && (
+              <div className={styles.dots}>
+                {photos.map((_, i) => (
+                  <button
+                    key={i}
+                    aria-label={`Show photo ${i + 1}`}
+                    aria-pressed={photo === i}
+                    onClick={() => setPhoto(i)}
+                  />
+                ))}
               </div>
             )}
-            {tenant.phone && (
-              <div>
-                <span>Call</span>
-                <a href={phoneHref(tenant.phone)}>
-                  {tenant.phone} <Phone size={16} />
+          </section>
+          <nav className={styles.quickLinks} aria-label="Contact shortcuts">
+            {whatsapp && (
+              <a href={booking}>
+                <MessageCircle />
+                <span>
+                  WhatsApp
+                  <br />
+                  enquiry
+                </span>
+              </a>
+            )}
+            {phone && (
+              <a href={phoneHref(phone)}>
+                <Phone />
+                <span>Call us</span>
+              </a>
+            )}
+            {address && (
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MapPin />
+                <span>Location</span>
+              </a>
+            )}
+            <a href="#hours">
+              <Clock />
+              <span>
+                Opening
+                <br />
+                hours
+              </span>
+            </a>
+          </nav>
+          <section id="services" className={styles.services}>
+            <div className={styles.sectionTitle}>
+              <h2>Our services</h2>
+              {services.length > 3 && (
+                <button
+                  aria-expanded={all}
+                  aria-controls="service-list"
+                  onClick={() => setAll(!all)}
+                >
+                  {all ? "Show less" : "View all"}
+                  <ChevronRight size={17} />
+                </button>
+              )}
+            </div>
+            <div id="service-list" className={styles.serviceList}>
+              {(all ? services : services.slice(0, 3)).map((service) => (
+                <a
+                  className={styles.service}
+                  href={
+                    whatsapp
+                      ? `${booking}?text=${encodeURIComponent(`Hello, I would like to enquire about ${service.name}.`)}`
+                      : booking
+                  }
+                  key={service.id}
+                >
+                  <span className={styles.serviceIcon}>
+                    <Scissors size={23} />
+                  </span>
+                  <span className={styles.serviceName}>
+                    <h3>{service.name}</h3>
+                    <small>{service.arabicName || service.category}</small>
+                  </span>
+                  <span className={styles.servicePrice}>
+                    <strong>{price(service.serviceFee)}</strong>
+                    <small>~ {service.durationMinutes} min</small>
+                  </span>
                 </a>
-              </div>
+              ))}
+            </div>
+            {!services.length && (
+              <p className={styles.empty}>
+                Contact the salon for the latest services and prices.
+              </p>
+            )}
+          </section>
+          {settings.transformationsEnabled &&
+            settings.transformations.length > 0 && (
+              <details className={styles.details}>
+                <summary>
+                  Before & after
+                  <ChevronRight size={18} />
+                </summary>
+                <SalonTransformations settings={settings} booking={booking} />
+              </details>
+            )}
+          <section id="hours" className={styles.info}>
+            <h2>Opening hours</h2>
+            {branch?.hours ? (
+              <>
+                <p>
+                  <Clock size={17} />
+                  {time(branch.hours.openMinute)} –{" "}
+                  {time(branch.hours.closeMinute)}
+                </p>
+                <p>
+                  {branch.hours.closedWeekdays.length
+                    ? `Closed on ${branch.hours.closedWeekdays.map((d) => DAYS[d]).join(", ")}`
+                    : "Open every day"}
+                </p>
+              </>
+            ) : (
+              <p>Contact the salon to confirm opening hours.</p>
+            )}
+          </section>
+          <section id="contact" className={styles.info}>
+            <h2>Visit {branch?.name || tenant.name}</h2>
+            {address && (
+              <p>
+                <MapPin size={17} />
+                {address}
+              </p>
+            )}
+            {phone && (
+              <a href={phoneHref(phone)}>
+                <Phone size={17} />
+                {phone}
+              </a>
             )}
             {tenant.email && (
-              <div>
-                <span>Email</span>
-                <a href={`mailto:${tenant.email}`}>
-                  {tenant.email}
-                  <ArrowUpRight size={16} />
-                </a>
-              </div>
+              <a href={`mailto:${tenant.email}`}>{tenant.email}</a>
             )}
-          </div>
-        </section>
-      </main>
-      <footer className={styles.footer}>
-        <a href="#home" className={styles.brand}>
-          <Scissors />
-          {tenant.name}
-        </a>
-        <p>{tenant.footer || "Care, craft, and a little time for you."}</p>
-        <div>
+          </section>
+        </main>
+        <footer className={styles.footer}>
+          {tenant.footer && <p>{tenant.footer}</p>}
           <span>
-            © {new Date().getFullYear()} {tenant.name}
+            Powered by <strong>WaitHere</strong>
           </span>
-          <a href="#home">Back to top ↑</a>
-        </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }
