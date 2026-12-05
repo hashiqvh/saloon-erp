@@ -4598,3 +4598,232 @@ body:has(.pc-shell) { background: var(--bg); }
   }
 }
 
+
+/* ════════════════════════════════════════════════════════════════════
+   FRAPPE UI OFFICIAL TOKENS  (ui.frappe.io)
+   Source: live CSS variables from https://ui.frappe.io/docs/foundations/colors
+   Three families: surface · ink · outline
+   Plus: elevation shadows, radius scale, focus rings
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Official Frappe UI CSS custom properties ─────────────────── */
+:root {
+  /* ─ Surface (backgrounds) ─ */
+  --surface-base: oklch(1 0 0);
+  --surface-gray-1: oklch(.979 0 0);
+  --surface-gray-2: oklch(.964 0 0);
+  --surface-gray-3: oklch(.946 0 0);
+  --surface-gray-4: oklch(.913 0 0);
+  --surface-gray-5: oklch(.83 0 0);
+  --surface-gray-6: oklch(.683 0 0);
+  --surface-gray-7: oklch(.586 0 0);
+  --surface-gray-8: oklch(.439 0 0);
+  --surface-gray-9: oklch(.341 0 0);
+  --surface-gray-10: oklch(.205 0 0);
+  --surface-sidebar: oklch(.979 0 0);
+  --surface-elevation-1: oklch(1 0 0);
+  --surface-elevation-2: oklch(1 0 0);
+  --surface-elevation-3: oklch(1 0 0);
+  --surface-blue-5: oklch(.73 .121 245.297);
+  --surface-blue-6: oklch(.641 .186 251.565);
+  --surface-green-5: oklch(.816 .12 155.416);
+  --surface-green-6: oklch(.67 .124 159.024);
+  --surface-red-5: oklch(.772 .118 19.495);
+  --surface-red-6: oklch(.595 .208 26.283);
+  --surface-amber-4: oklch(.917 .063 91.484);
+  --surface-amber-5: oklch(.865 .105 83.468);
+  --surface-violet-5: oklch(.761 .129 293.171);
+  --surface-violet-6: oklch(.574 .216 287.282);
+
+  /* ─ Ink (text / icons) ─ */
+  --ink-gray-1: oklch(.946 0 0);
+  --ink-gray-2: oklch(.913 0 0);
+  --ink-gray-3: oklch(.83 0 0);
+  --ink-gray-4: oklch(.683 0 0);
+  --ink-gray-5: oklch(.586 0 0);
+  --ink-gray-6: oklch(.439 0 0);
+  --ink-gray-7: oklch(.341 0 0);
+  --ink-gray-8: oklch(.205 0 0);
+  --ink-gray-9: oklch(.168 0 0);
+  --ink-blue-5: oklch(.641 .186 251.565);
+  --ink-blue-6: oklch(.587 .174 252.167);
+  --ink-green-5: oklch(.67 .124 159.024);
+  --ink-green-6: oklch(.57 .119 158.092);
+  --ink-red-5: oklch(.595 .208 26.283);
+  --ink-red-6: oklch(.556 .198 26.552);
+  --ink-amber-5: oklch(.723 .152 71.82);
+  --ink-violet-5: oklch(.574 .216 287.282);
+
+  /* ─ Outline (borders) ─ */
+  --outline-gray-1: oklch(.946 0 0);
+  --outline-gray-2: oklch(.913 0 0);
+  --outline-gray-3: oklch(.83 0 0);
+  --outline-elevation-1: oklch(.946 0 0);
+  --outline-elevation-2: oklch(.946 0 0);
+
+  /* ─ Elevation shadows ─ */
+  --elevation-sm:   inset 0 .25px 1.5px 0 #ffffff29, 0 0 1px 0 #00000033, 0 1px 3px 0 #00000024;
+  --elevation-base: inset 0 .25px 1.5px 0 #ffffff29, 0 0 1.5px 0 #00000029, 0 2px 5px 0 #00000024;
+  --elevation-md:   inset 0 .25px 1.5px 0 #ffffff29, 0 0 1.5px 0 #00000026, 0 0 6px 2px #0000000a, 0 6px 12px -2px #00000014;
+  --elevation-lg:   inset 0 .25px 1.5px 0 #ffffff29, 0 0 1.5px 0 #0000002e, 0 0 6px 3px #00000008, 0 18px 22px -6px #0000001a;
+  --elevation-xl:   inset 0 .25px 1.5px 0 #ffffff29, 0 0 1px 0 #00000033, 0 0 10px 2px #0000000a, 0 24px 30px -8px #0000001a;
+
+  /* ─ Radius scale ─ */
+  --radius-0: 0px;
+  --radius-1: 4px;
+  --radius-2: 5px;
+  --radius-3: 6px;
+  --radius-4: 8px;
+  --radius-5: 10px;
+  --radius-6: 12px;
+  --radius-7: 16px;
+  --radius-8: 20px;
+  --radius-9: 100px;
+  --radius-full: 9999px;
+
+  /* ─ Focus rings ─ */
+  --focus-outline-default: 2px solid #c9c9c9e5;
+  --focus-outline-blue:    2px solid #65b9fce5;
+  --focus-outline-violet:  2px solid #bea2fce5;
+  --focus-outline-red:     2px solid #fa9c9de5;
+  --focus-outline-green:   2px solid #5ed29ce5;
+
+  /* ─ Alpha grays ─ */
+  --surface-alpha-gray-1: oklch(0 0 0 / .031);
+  --surface-alpha-gray-2: oklch(0 0 0 / .043);
+  --surface-alpha-gray-3: oklch(0 0 0 / .071);
+  --surface-alpha-gray-4: oklch(0 0 0 / .114);
+  --surface-alpha-gray-5: oklch(0 0 0 / .22);
+}
+
+/* ── 2. Dark theme overrides ─────────────────────────────────────── */
+[data-theme="dark"],
+[data-theme="system"] {
+  --surface-base:         oklch(.12 0 0);
+  --surface-gray-1:       oklch(.165 0 0);
+  --surface-gray-2:       oklch(.205 0 0);
+  --surface-gray-3:       oklch(.265 0 0);
+  --surface-gray-4:       oklch(.331 0 0);
+  --surface-gray-5:       oklch(.434 0 0);
+  --surface-gray-6:       oklch(.556 0 0);
+  --surface-gray-7:       oklch(.625 0 0);
+  --surface-gray-8:       oklch(.749 0 0);
+  --surface-gray-9:       oklch(.853 0 0);
+  --surface-gray-10:      oklch(.952 0 0);
+  --surface-sidebar:      oklch(.165 0 0);
+  --surface-elevation-1:  oklch(.165 0 0);
+  --surface-elevation-2:  oklch(.205 0 0);
+  --surface-elevation-3:  oklch(.265 0 0);
+  --ink-gray-1:           oklch(.265 0 0);
+  --ink-gray-2:           oklch(.331 0 0);
+  --ink-gray-3:           oklch(.434 0 0);
+  --ink-gray-4:           oklch(.556 0 0);
+  --ink-gray-5:           oklch(.625 0 0);
+  --ink-gray-6:           oklch(.749 0 0);
+  --ink-gray-7:           oklch(.853 0 0);
+  --ink-gray-8:           oklch(.925 0 0);
+  --ink-gray-9:           oklch(.975 0 0);
+  --outline-gray-1:       oklch(.205 0 0);
+  --outline-gray-2:       oklch(.265 0 0);
+  --outline-gray-3:       oklch(.331 0 0);
+  --outline-elevation-1:  oklch(.205 0 0);
+  --outline-elevation-2:  oklch(.265 0 0);
+  --surface-alpha-gray-1: oklch(1 0 0 / .05);
+  --surface-alpha-gray-2: oklch(1 0 0 / .08);
+  --surface-alpha-gray-3: oklch(1 0 0 / .12);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --surface-base:         oklch(.12 0 0);
+    --surface-gray-1:       oklch(.165 0 0);
+    --surface-gray-2:       oklch(.205 0 0);
+    --surface-sidebar:      oklch(.165 0 0);
+    --surface-elevation-1:  oklch(.165 0 0);
+    --surface-elevation-2:  oklch(.205 0 0);
+    --ink-gray-8:           oklch(.925 0 0);
+    --ink-gray-9:           oklch(.975 0 0);
+    --outline-gray-1:       oklch(.205 0 0);
+    color-scheme: dark;
+  }
+}
+
+/* ── 3. Remap shell semantic vars → Frappe tokens ────────────────── */
+:root {
+  --bg:             var(--surface-gray-1);
+  --surface:        var(--surface-elevation-1);
+  --sidebar:        var(--surface-sidebar);
+  --text:           var(--ink-gray-9);
+  --muted:          var(--ink-gray-5);
+  --line:           var(--outline-elevation-1);
+  --soft:           var(--surface-gray-2);
+  --brand:          var(--ink-blue-5);
+  --control-bg:     var(--surface-gray-2);
+  --control-hover:  var(--surface-gray-3);
+  --control-line:   var(--outline-gray-2);
+  --control-focus:  var(--ink-blue-5);
+  --radius:         var(--radius-4);
+}
+
+[data-theme="dark"],
+[data-theme="system"] {
+  --bg:             var(--surface-base);
+  --surface:        var(--surface-elevation-1);
+  --sidebar:        var(--surface-sidebar);
+  --text:           var(--ink-gray-9);
+  --muted:          var(--ink-gray-5);
+  --line:           var(--outline-elevation-1);
+  --soft:           var(--surface-gray-1);
+  --control-bg:     var(--surface-gray-1);
+  --control-hover:  var(--surface-gray-2);
+  --control-line:   var(--outline-gray-1);
+}
+
+/* ── 4. Apply Frappe elevation shadows to panels/cards ───────────── */
+.pc-shell .panel,
+.pc-shell .stat {
+  box-shadow: var(--elevation-sm) !important;
+}
+.pc-shell .stat:hover {
+  box-shadow: var(--elevation-base) !important;
+}
+
+/* ── 5. Frappe radius on key elements ────────────────────────────── */
+.pc-shell .panel     { border-radius: var(--radius-5) !important; }
+.pc-shell .stat      { border-radius: var(--radius-4) !important; }
+.pc-shell button,
+.pc-shell .primary,
+.pc-shell .secondary { border-radius: var(--radius-3) !important; }
+.pc-shell .filter-chip { border-radius: var(--radius-9) !important; }
+.sidebar-link        { border-radius: var(--radius-3) !important; }
+.sidebar-brand-mark  { border-radius: var(--radius-3) !important; }
+
+/* ── 6. Frappe focus rings ───────────────────────────────────────── */
+.pc-shell input:focus-visible,
+.pc-shell select:focus-visible,
+.pc-shell textarea:focus-visible,
+.split-field input:focus {
+  outline: var(--focus-outline-blue) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+.pc-shell button:focus-visible,
+.split-login-btn:focus-visible {
+  outline: var(--focus-outline-default) !important;
+  outline-offset: 2px !important;
+}
+
+/* ── 7. Frappe elevation on sidebar ─────────────────────────────── */
+.pc-shell .sidebar {
+  box-shadow: var(--elevation-sm);
+}
+
+/* ── 8. Frappe table header background ───────────────────────────── */
+.pc-shell th {
+  background: var(--surface-gray-1) !important;
+  border-bottom: 1px solid var(--outline-gray-2) !important;
+}
+.pc-shell td {
+  border-bottom: 1px solid var(--outline-gray-1) !important;
+}
+
