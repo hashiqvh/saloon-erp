@@ -5306,3 +5306,188 @@ select.fr-control {
     padding: 20px 0 40px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   DARK THEME OVERRIDES — Frappe settings forms
+   --ink-gray-9 becomes near-white in dark mode, so hard-code
+   anything that needs to stay readable in both themes.
+═══════════════════════════════════════════════════════════════════ */
+
+[data-theme="dark"] .fr-btn--primary,
+[data-theme="dark"] .fr-btn--primary:not(:disabled) {
+  background: #fff;
+  color: #111318;
+  border-color: #fff;
+}
+[data-theme="dark"] .fr-btn--primary:hover:not(:disabled) {
+  background: #e4e6ea;
+}
+
+[data-theme="dark"] .fr-btn--secondary {
+  background: var(--surface-gray-3, #2a2b30);
+  color: var(--ink-gray-8, #d0d1d6);
+  border-color: var(--outline-gray-3, #3a3b42);
+}
+[data-theme="dark"] .fr-btn--secondary:hover:not(:disabled) {
+  background: var(--surface-gray-4, #333540);
+}
+
+[data-theme="dark"] .fr-btn--danger {
+  color: oklch(.77 .12 19.5);
+}
+[data-theme="dark"] .fr-btn--danger:hover:not(:disabled) {
+  background: oklch(.18 .04 26);
+}
+
+[data-theme="dark"] .fr-control {
+  background: var(--surface-gray-3, #25262c);
+  border-color: var(--outline-gray-3, #3a3c44);
+  color: var(--ink-gray-9, #ecedf0);
+}
+[data-theme="dark"] .fr-control:focus {
+  background: var(--surface-gray-2, #1e1f24);
+  border-color: oklch(.73 .12 245);
+  box-shadow: 0 0 0 2px oklch(.73 .12 245 / .22);
+}
+[data-theme="dark"] .fr-control::placeholder {
+  color: var(--ink-gray-5, #666);
+}
+
+[data-theme="dark"] .fr-inline-form {
+  background: var(--surface-gray-2, #1e1f24);
+  border-color: var(--outline-gray-3, #3a3c44);
+}
+
+[data-theme="dark"] .fr-inline-form-title {
+  color: var(--ink-gray-9, #ecedf0);
+}
+
+[data-theme="dark"] .fr-list-row:hover {
+  background: var(--surface-gray-2, #1e1f24);
+}
+
+[data-theme="dark"] .fr-list-name {
+  color: var(--ink-gray-9, #ecedf0);
+}
+
+[data-theme="dark"] .fr-list-badge {
+  background: var(--surface-gray-3, #2a2b30);
+  color: var(--ink-gray-7, #9a9ba4);
+}
+
+[data-theme="dark"] .fr-vis-pill--on {
+  background: oklch(.22 .05 155);
+  color: oklch(.75 .12 155);
+  border-color: oklch(.32 .07 155);
+}
+[data-theme="dark"] .fr-vis-pill--on:hover { background: oklch(.27 .06 155); }
+[data-theme="dark"] .fr-vis-pill--off {
+  background: var(--surface-gray-3, #2a2b30);
+  color: var(--ink-gray-5, #666);
+  border-color: var(--outline-gray-3, #3a3c44);
+}
+[data-theme="dark"] .fr-vis-pill--off:hover { background: var(--surface-gray-4, #333540); }
+
+[data-theme="dark"] .fr-day-pill {
+  background: var(--surface-gray-3, #2a2b30);
+  border-color: var(--outline-gray-3, #3a3c44);
+  color: var(--ink-gray-7, #9a9ba4);
+}
+[data-theme="dark"] .fr-day-pill:hover { background: var(--surface-gray-4, #333540); }
+[data-theme="dark"] .fr-day-pill--closed {
+  background: #fff;
+  border-color: #fff;
+  color: #111318;
+}
+
+[data-theme="dark"] .fr-alert--error {
+  background: oklch(.18 .04 26);
+  color: oklch(.77 .12 19.5);
+  border-color: oklch(.28 .06 26);
+}
+[data-theme="dark"] .fr-alert--success {
+  background: oklch(.18 .04 155);
+  color: oklch(.75 .12 155);
+  border-color: oklch(.28 .06 155);
+}
+[data-theme="dark"] .fr-alert--info {
+  background: var(--surface-gray-2, #1e1f24);
+  color: var(--ink-gray-7, #9a9ba4);
+  border-color: var(--outline-gray-3, #3a3c44);
+}
+
+[data-theme="dark"] .fr-page-head {
+  border-bottom-color: var(--outline-gray-3, #3a3c44);
+}
+
+[data-theme="dark"] .fr-section-title {
+  border-bottom-color: var(--outline-gray-3, #3a3c44);
+}
+
+[data-theme="dark"] .fr-actions {
+  border-top-color: var(--outline-gray-3, #3a3c44);
+}
+
+[data-theme="dark"] .fr-empty {
+  color: var(--ink-gray-5, #666);
+}
+
+/* system theme — same as dark when OS is dark */
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .fr-btn--primary,
+  [data-theme="system"] .fr-btn--primary:not(:disabled) {
+    background: #fff;
+    color: #111318;
+    border-color: #fff;
+  }
+  [data-theme="system"] .fr-btn--primary:hover:not(:disabled) { background: #e4e6ea; }
+  [data-theme="system"] .fr-btn--secondary {
+    background: var(--surface-gray-3, #2a2b30);
+    color: var(--ink-gray-8, #d0d1d6);
+    border-color: var(--outline-gray-3, #3a3b42);
+  }
+  [data-theme="system"] .fr-btn--secondary:hover:not(:disabled) { background: var(--surface-gray-4); }
+  [data-theme="system"] .fr-btn--danger { color: oklch(.77 .12 19.5); }
+  [data-theme="system"] .fr-btn--danger:hover:not(:disabled) { background: oklch(.18 .04 26); }
+  [data-theme="system"] .fr-control {
+    background: var(--surface-gray-3, #25262c);
+    border-color: var(--outline-gray-3, #3a3c44);
+    color: var(--ink-gray-9, #ecedf0);
+  }
+  [data-theme="system"] .fr-control:focus {
+    background: var(--surface-gray-2);
+    border-color: oklch(.73 .12 245);
+    box-shadow: 0 0 0 2px oklch(.73 .12 245 / .22);
+  }
+  [data-theme="system"] .fr-inline-form {
+    background: var(--surface-gray-2, #1e1f24);
+    border-color: var(--outline-gray-3, #3a3c44);
+  }
+  [data-theme="system"] .fr-inline-form-title { color: var(--ink-gray-9, #ecedf0); }
+  [data-theme="system"] .fr-list-row:hover { background: var(--surface-gray-2, #1e1f24); }
+  [data-theme="system"] .fr-list-name { color: var(--ink-gray-9, #ecedf0); }
+  [data-theme="system"] .fr-vis-pill--on {
+    background: oklch(.22 .05 155); color: oklch(.75 .12 155); border-color: oklch(.32 .07 155);
+  }
+  [data-theme="system"] .fr-vis-pill--off {
+    background: var(--surface-gray-3); color: var(--ink-gray-5); border-color: var(--outline-gray-3);
+  }
+  [data-theme="system"] .fr-day-pill {
+    background: var(--surface-gray-3); border-color: var(--outline-gray-3); color: var(--ink-gray-7);
+  }
+  [data-theme="system"] .fr-day-pill--closed { background: #fff; border-color: #fff; color: #111318; }
+  [data-theme="system"] .fr-alert--error {
+    background: oklch(.18 .04 26); color: oklch(.77 .12 19.5); border-color: oklch(.28 .06 26);
+  }
+  [data-theme="system"] .fr-alert--success {
+    background: oklch(.18 .04 155); color: oklch(.75 .12 155); border-color: oklch(.28 .06 155);
+  }
+  [data-theme="system"] .fr-alert--info {
+    background: var(--surface-gray-2); color: var(--ink-gray-7); border-color: var(--outline-gray-3);
+  }
+  [data-theme="system"] .fr-page-head,
+  [data-theme="system"] .fr-section-title,
+  [data-theme="system"] .fr-actions {
+    border-color: var(--outline-gray-3, #3a3c44);
+  }
+}
