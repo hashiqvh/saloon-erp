@@ -4310,8 +4310,8 @@ body:has(.pc-shell) { background: var(--bg); }
 /* ── Left hero panel ─────────────────────────────────────────────── */
 .split-login-hero {
   position: relative;
-  flex: 1;
-  min-width: 0;
+  flex: 0 0 50%;
+  width: 50%;
   background:
     radial-gradient(ellipse 70% 60% at 80% 100%, rgba(76,94,247,0.18) 0%, transparent 70%),
     radial-gradient(ellipse 50% 40% at 10% 20%,  rgba(255,255,255,0.03) 0%, transparent 60%),
@@ -4433,9 +4433,9 @@ body:has(.pc-shell) { background: var(--bg); }
 
 /* ── Right form panel ────────────────────────────────────────────── */
 .split-login-form-panel {
+  flex: 0 0 50%;
   width: 50%;
-  max-width: 560px;
-  flex-shrink: 0;
+  max-width: none;
   background: #f8f9fb !important;
   color-scheme: light;
   display: flex;
