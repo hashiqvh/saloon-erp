@@ -61,6 +61,7 @@ export async function PaddlecraftSettings({
           color: true,
           logo: true,
           whatsapp: true,
+          customDomain: true,
         },
       });
       return { ctx, user, branches, hours, services, employees, tenant };
@@ -112,6 +113,7 @@ export async function PaddlecraftSettings({
           color: data.tenant.color,
           slug: data.tenant.slug,
           whatsapp: data.tenant.whatsapp,
+          customDomain: data.tenant.customDomain,
         }}
         branches={data.branches.map((b) => ({
           id: b.id,

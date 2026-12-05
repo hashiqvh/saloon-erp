@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { SettingsShell } from "./settings-shell";
 import { ServicesPanel } from "./settings-services-panel";
 import { StaffPanel } from "./settings-staff-panel";
@@ -25,7 +26,7 @@ interface Branch {
   minWaitMinutes: number;
 }
 interface SalonHours { id: string; branchId: string; openMinute: number; closeMinute: number; closedWeekdays: number[]; }
-interface Tenant { name: string; arabicName: string; phone: string; email: string; address: string; footer: string; color: string; slug: string; whatsapp: string | null; }
+interface Tenant { name: string; arabicName: string; phone: string; email: string; address: string; footer: string; color: string; slug: string; whatsapp: string | null; customDomain: string | null; }
 
 function NavIcon({ d }: { d: string }) {
   return (
@@ -138,38 +139,12 @@ export function SettingsBody({
           )}
 
           {active === "public" && (
-            <div>
-              <div className="fr-page-head">
-                <div>
-                  <h2 className="fr-page-head-title">WaitHere Customer App</h2>
-                  <p className="fr-page-head-sub">Your salon&apos;s public page on the WaitHere platform</p>
-                </div>
-              </div>
-              <div className="fr-section">
-                <div className="fr-row fr-row--single" style={{ maxWidth: 440 }}>
-                  <div className="fr-field">
-                    <span className="fr-label">Public page URL</span>
-                    <a
-                      href={`/api/waithere/${tenant.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ fontSize: 13, color: "var(--ink-blue-5, var(--brand))", wordBreak: "break-all" }}
-                    >
-                      /api/waithere/{tenant.slug}
-                    </a>
-                  </div>
-                  <div className="fr-field">
-                    <span className="fr-label">Salon slug</span>
-                    <code style={{ fontSize: 13, background: "var(--surface-gray-2)", padding: "4px 8px", borderRadius: 5 }}>{tenant.slug}</code>
-                  </div>
-                </div>
-              </div>
-              <div className="fr-alert fr-alert--info">
-                The Customer App updates automatically when you open/close the shop, record Customer In, or complete a service.
-                <br /><br />
-                <strong>Service visibility:</strong> go to the <strong>Services</strong> section to toggle which services appear publicly.
-              </div>
-            </div>
+            <PublicSitePanel
+              tenantId={tenantId}
+              slug={tenant.slug}
+              customDomain={tenant.customDomain}
+              operate={operate}
+            />
           )}
 
           {active === "account" && (
@@ -182,5 +157,133 @@ export function SettingsBody({
         </>
       )}
     </SettingsShell>
+  );
+}
+
+// ── Public Site panel ──────────────────────────────────────────────────────
+
+function PublicSitePanel({
+  tenantId,
+  slug,
+  customDomain,
+  operate,
+}: {
+  tenantId: string;
+  slug: string;
+  customDomain: string | null;
+  operate: Op;
+}) {
+  const [domain, setDomain] = useState(customDomain ?? "");
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const websiteUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/${slug}`;
+  const customUrl = customDomain ? `https://${customDomain}` : null;
+
+  async function saveDomain() {
+    setSaving(true);
+    setMsg(null);
+    const f = new FormData();
+    f.append("tenantId", tenantId);
+    f.append("op", "domain.save");
+    f.append("customDomain", domain.trim().toLowerCase());
+    const result = await operate({}, f);
+    setSaving(false);
+    if ("success" in result) setMsg({ kind: "ok", text: (result as { success: string }).success });
+    else setMsg({ kind: "err", text: "error" in result ? (result as { error: string }).error : "Save failed" });
+  }
+
+  return (
+    <div>
+      <div className="fr-page-head">
+        <div>
+          <h2 className="fr-page-head-title">Public Website & App</h2>
+          <p className="fr-page-head-sub">Your salon&apos;s public website and WaitHere live queue page</p>
+        </div>
+      </div>
+
+      {/* Website link */}
+      <div className="fr-section">
+        <h3 className="fr-section-title">Your salon website</h3>
+        <div className="fr-row fr-row--single" style={{ maxWidth: 500 }}>
+          <div className="fr-field">
+            <span className="fr-label">Website URL (slug)</span>
+            <a href={websiteUrl} target="_blank" rel="noopener noreferrer"
+              style={{ fontSize: 13, color: "var(--ink-blue-5, var(--brand))", wordBreak: "break-all", fontWeight: 500 }}>
+              {websiteUrl}
+            </a>
+            <span className="fr-hint">Share this link with your customers</span>
+          </div>
+          {customUrl && (
+            <div className="fr-field">
+              <span className="fr-label">Custom domain</span>
+              <a href={customUrl} target="_blank" rel="noopener noreferrer"
+                style={{ fontSize: 13, color: "var(--ink-blue-5, var(--brand))", wordBreak: "break-all", fontWeight: 500 }}>
+                {customUrl}
+              </a>
+            </div>
+          )}
+          <div className="fr-field">
+            <span className="fr-label">WaitHere API (JSON)</span>
+            <a href={`/api/waithere/${slug}`} target="_blank" rel="noopener noreferrer"
+              style={{ fontSize: 13, color: "var(--ink-blue-5, var(--brand))", wordBreak: "break-all" }}>
+              /api/waithere/{slug}
+            </a>
+          </div>
+          <div className="fr-field">
+            <span className="fr-label">Slug</span>
+            <code style={{ fontSize: 13, background: "var(--surface-gray-2)", padding: "4px 8px", borderRadius: 5 }}>{slug}</code>
+          </div>
+        </div>
+      </div>
+
+      {/* Custom domain */}
+      <div className="fr-section">
+        <h3 className="fr-section-title">Custom domain</h3>
+        <div className="fr-row fr-row--single" style={{ maxWidth: 440 }}>
+          <div className="fr-field">
+            <label className="fr-label" htmlFor="customDomainInput">Your domain</label>
+            <input
+              id="customDomainInput"
+              className="fr-input"
+              type="text"
+              placeholder="e.g. salon.mysalon.com or mysalon.com"
+              value={domain}
+              onChange={(e) => setDomain(e.target.value)}
+            />
+            <span className="fr-hint">Leave blank to remove the custom domain</span>
+          </div>
+        </div>
+        {msg && (
+          <div className={`fr-alert fr-alert--${msg.kind === "ok" ? "success" : "error"}`} style={{ maxWidth: 440 }}>
+            {msg.text}
+          </div>
+        )}
+        <button className="fr-btn" onClick={saveDomain} disabled={saving}>
+          {saving ? "Saving…" : "Save domain"}
+        </button>
+      </div>
+
+      {/* DNS instructions */}
+      <div className="fr-alert fr-alert--info">
+        <strong>How to connect a custom domain</strong>
+        <ol style={{ marginTop: 8, paddingLeft: 18, lineHeight: 1.8, fontSize: 13 }}>
+          <li>Enter your domain above and click <strong>Save domain</strong></li>
+          <li>In your domain registrar (e.g. GoDaddy, Cloudflare, Namecheap), add a <strong>CNAME record</strong>:</li>
+          <li>
+            <div className="tenant-domain-settings">
+              <span style={{ fontWeight: 600 }}>Name / Host:</span>{" "}
+              <code className="domain-record-value">{domain || "your-subdomain"}</code>
+              <br />
+              <span style={{ fontWeight: 600 }}>Value / Target:</span>{" "}
+              <code className="domain-record-value">cname.vercel-dns.com</code>
+            </div>
+          </li>
+          <li>Add this domain to your <strong>Vercel project</strong> → Settings → Domains</li>
+          <li>DNS propagates within a few minutes</li>
+        </ol>
+        <br />
+        <strong>Service visibility:</strong> go to <strong>Services</strong> to toggle which services appear on the website.
+      </div>
+    </div>
   );
 }
