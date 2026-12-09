@@ -26,6 +26,14 @@ export const paddlecraftPermissions: Record<string, Permission> = {
   "branch.update": "settings.manage",
   "branch.deactivate": "settings.manage",
   "domain.save": "settings.manage",
+  "bookingSettings.save": "settings.manage",
+  "appointment.checkIn": "dashboard.view",
+  "appointment.startService": "dashboard.view",
+  "appointment.complete": "dashboard.view",
+  "appointment.recordPayment": "dashboard.view",
+  "appointment.cancel": "dashboard.view",
+  "appointment.noShow": "dashboard.view",
+  "appointment.reschedule": "dashboard.view",
 };
 
 const val = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -510,6 +518,281 @@ export async function runPaddlecraft(
     });
     await audit(tx, ctx.userId, tenantId, op, branchId);
     return { success: `Queue adjusted to ${newCount}.` };
+  }
+
+  // ── Booking Settings operation ─────────────────────────────────────────────
+
+  if (op === "bookingSettings.save") {
+    const branchIdBS = z.string().cuid().parse(val(f, "branchId"));
+    const onlineBookingEnabled = val(f, "onlineBookingEnabled") === "true";
+    const advanceDays = z.coerce.number().int().min(1).max(60).parse(val(f, "advanceDays") || "7");
+    const sameDayEnabled = val(f, "sameDayEnabled") === "true";
+    const slotIntervalMinutes = z.coerce.number().int().min(5).max(120).parse(val(f, "slotIntervalMinutes") || "30");
+    const bufferMinutes = z.coerce.number().int().min(0).max(60).parse(val(f, "bufferMinutes") || "5");
+    const autoConfirm = val(f, "autoConfirm") === "true";
+    await tx.bookingSettings.upsert({
+      where: { tenantId_branchId: { tenantId, branchId: branchIdBS } },
+      create: {
+        tenantId,
+        branchId: branchIdBS,
+        onlineBookingEnabled,
+        advanceDays,
+        sameDayEnabled,
+        slotIntervalMinutes,
+        bufferMinutes,
+        autoConfirm,
+      },
+      update: {
+        onlineBookingEnabled,
+        advanceDays,
+        sameDayEnabled,
+        slotIntervalMinutes,
+        bufferMinutes,
+        autoConfirm,
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, branchIdBS);
+    return { success: "Booking settings saved." };
+  }
+
+  // ── Appointment operations ─────────────────────────────────────────────────
+
+  if (op === "appointment.checkIn") {
+    const appointmentId = z.string().cuid().parse(val(f, "appointmentId"));
+    const branchIdCI = z.string().cuid().parse(val(f, "branchId"));
+    const appt = await tx.appointment.findUniqueOrThrow({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      select: { status: true, bookingRef: true, customerName: true },
+    });
+    if (!["CONFIRMED", "ARRIVED"].includes(appt.status)) {
+      return { error: "Appointment is not in a check-in-able state." };
+    }
+    // Update to WAITING and write a queue event (no duplicate walk-in)
+    await tx.appointment.update({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      data: { status: "WAITING", updatedAt: new Date() },
+    });
+    await tx.queueEvent.create({
+      data: {
+        tenantId,
+        branchId: branchIdCI,
+        kind: "customer_in",
+        quantity: 1,
+        ref: appt.bookingRef,
+        recordedBy: ctx.userId,
+      },
+    });
+    await tx.activityEvent.create({
+      data: {
+        tenantId,
+        branchId: branchIdCI,
+        kind: "appointment_checkin",
+        detail: `${appt.customerName} checked in (${appt.bookingRef})`,
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, appointmentId);
+    return { success: "Customer checked in." };
+  }
+
+  if (op === "appointment.startService") {
+    const appointmentId = z.string().cuid().parse(val(f, "appointmentId"));
+    const appt = await tx.appointment.findUniqueOrThrow({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      select: { status: true, branchId: true, customerName: true, bookingRef: true },
+    });
+    if (!["ARRIVED", "WAITING", "CONFIRMED"].includes(appt.status)) {
+      return { error: "Appointment cannot be started from its current status." };
+    }
+    await tx.appointment.update({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      data: { status: "IN_SERVICE", updatedAt: new Date() },
+    });
+    await tx.activityEvent.create({
+      data: {
+        tenantId,
+        branchId: appt.branchId,
+        kind: "appointment_started",
+        detail: `Service started for ${appt.customerName} (${appt.bookingRef})`,
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, appointmentId);
+    return { success: "Service started." };
+  }
+
+  if (op === "appointment.complete") {
+    const appointmentId = z.string().cuid().parse(val(f, "appointmentId"));
+    const appt = await tx.appointment.findUniqueOrThrow({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      select: { status: true, branchId: true, customerName: true, bookingRef: true, totalAmount: true },
+    });
+    if (appt.status !== "IN_SERVICE") {
+      return { error: "Only IN_SERVICE appointments can be completed." };
+    }
+    await tx.appointment.update({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      data: { status: "PAYMENT_PENDING", updatedAt: new Date() },
+    });
+    await tx.activityEvent.create({
+      data: {
+        tenantId,
+        branchId: appt.branchId,
+        kind: "appointment_completed",
+        detail: `Services completed for ${appt.customerName} (${appt.bookingRef})`,
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, appointmentId);
+    return { success: "Services completed. Awaiting payment." };
+  }
+
+  if (op === "appointment.recordPayment") {
+    const appointmentId = z.string().cuid().parse(val(f, "appointmentId"));
+    const branchIdRP = z.string().cuid().parse(val(f, "branchId"));
+    const amountRaw = val(f, "amount");
+    const amount = z
+      .string()
+      .regex(/^\d{1,9}(\.\d{1,2})?$/, "Invalid amount")
+      .parse(amountRaw || "0");
+    const requestKey = val(f, "requestKey");
+
+    const appt = await tx.appointment.findUniqueOrThrow({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      select: { status: true, bookingRef: true, customerName: true, totalAmount: true },
+    });
+    if (appt.status !== "PAYMENT_PENDING") {
+      return { error: "Payment can only be recorded for PAYMENT_PENDING appointments." };
+    }
+
+    // Idempotency check using requestKey
+    if (requestKey) {
+      const existing = await tx.queueEvent.findFirst({
+        where: { tenantId, ref: requestKey, kind: "service_complete" },
+      });
+      if (existing) return { success: "Payment already recorded." };
+    }
+
+    await Promise.all([
+      tx.appointment.update({
+        where: { tenantId_id: { tenantId, id: appointmentId } },
+        data: { status: "COMPLETED", paymentStatus: "PAID", updatedAt: new Date() },
+      }),
+      tx.queueEvent.create({
+        data: {
+          tenantId,
+          branchId: branchIdRP,
+          kind: "service_complete",
+          quantity: 1,
+          amountPaid: amount,
+          ref: requestKey || appt.bookingRef,
+          recordedBy: ctx.userId,
+        },
+      }),
+      tx.activityEvent.create({
+        data: {
+          tenantId,
+          branchId: branchIdRP,
+          kind: "appointment_paid",
+          detail: `Payment recorded for ${appt.customerName} (${appt.bookingRef}) — ₹${amount}`,
+        },
+      }),
+    ]);
+    await audit(tx, ctx.userId, tenantId, op, appointmentId);
+    return { success: "Payment recorded." };
+  }
+
+  if (op === "appointment.cancel") {
+    const appointmentId = z.string().cuid().parse(val(f, "appointmentId"));
+    const appt = await tx.appointment.findUniqueOrThrow({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      select: { status: true, branchId: true, customerName: true, bookingRef: true },
+    });
+    if (["COMPLETED", "CANCELLED", "NO_SHOW"].includes(appt.status)) {
+      return { error: "Appointment is already in a terminal state." };
+    }
+    await tx.appointment.update({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      data: { status: "CANCELLED", updatedAt: new Date() },
+    });
+    await tx.activityEvent.create({
+      data: {
+        tenantId,
+        branchId: appt.branchId,
+        kind: "appointment_cancelled",
+        detail: `Appointment cancelled for ${appt.customerName} (${appt.bookingRef})`,
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, appointmentId);
+    return { success: "Appointment cancelled." };
+  }
+
+  if (op === "appointment.noShow") {
+    const appointmentId = z.string().cuid().parse(val(f, "appointmentId"));
+    const appt = await tx.appointment.findUniqueOrThrow({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      select: { status: true, branchId: true, customerName: true, bookingRef: true },
+    });
+    if (!["CONFIRMED", "ARRIVED"].includes(appt.status)) {
+      return { error: "No-show can only be marked for CONFIRMED or ARRIVED appointments." };
+    }
+    await tx.appointment.update({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      data: { status: "NO_SHOW", updatedAt: new Date() },
+    });
+    await tx.activityEvent.create({
+      data: {
+        tenantId,
+        branchId: appt.branchId,
+        kind: "appointment_noshow",
+        detail: `No-show: ${appt.customerName} (${appt.bookingRef})`,
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, appointmentId);
+    return { success: "Marked as no-show." };
+  }
+
+  if (op === "appointment.reschedule") {
+    const appointmentId = z.string().cuid().parse(val(f, "appointmentId"));
+    const newDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(val(f, "appointmentDate"));
+    const newStartTime = z.coerce.number().int().min(0).max(1439).parse(val(f, "startTime"));
+    const appt = await tx.appointment.findUniqueOrThrow({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      select: {
+        status: true, branchId: true, customerName: true, bookingRef: true,
+        totalDuration: true, services: { select: { serviceId: true } },
+      },
+    });
+    if (["COMPLETED", "CANCELLED", "NO_SHOW", "IN_SERVICE"].includes(appt.status)) {
+      return { error: "Cannot reschedule an appointment in its current state." };
+    }
+    // Re-validate availability (excluding current appointment)
+    const { getAvailableSlots } = await import("./availability");
+    const serviceIds = appt.services.map((s) => s.serviceId);
+    const slots = await getAvailableSlots(tx, tenantId, appt.branchId, serviceIds, newDate);
+    const matchedSlot = slots.find((s) => s.startTime === newStartTime);
+    if (!matchedSlot) {
+      return { error: "The selected slot is no longer available. Please choose another time." };
+    }
+    const newEndTime = matchedSlot.endTime;
+    await tx.appointment.update({
+      where: { tenantId_id: { tenantId, id: appointmentId } },
+      data: {
+        appointmentDate: newDate,
+        startTime: newStartTime,
+        endTime: newEndTime,
+        assignedStaffId: matchedSlot.staffId,
+        status: "CONFIRMED",
+        updatedAt: new Date(),
+      },
+    });
+    await tx.activityEvent.create({
+      data: {
+        tenantId,
+        branchId: appt.branchId,
+        kind: "appointment_rescheduled",
+        detail: `Appointment rescheduled for ${appt.customerName} (${appt.bookingRef}) to ${newDate}`,
+      },
+    });
+    await audit(tx, ctx.userId, tenantId, op, appointmentId);
+    return { success: "Appointment rescheduled." };
   }
 
   throw new Error("Unknown paddlecraft operation");

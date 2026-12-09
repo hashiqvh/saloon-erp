@@ -18,6 +18,8 @@ export interface DashboardStats {
     detail: string;
     createdAt: Date;
   }[];
+  // Current queue entries with appointment/walk-in distinction
+  queueEntries: { ref: string; isAppointment: boolean }[];
 }
 
 export interface AnalyticsData {
@@ -127,6 +129,18 @@ export async function dashboardStats(
     new Decimal(0),
   );
 
+  // Build queue entries in FIFO order: each unserviced customer_in event
+  // becomes one entry. Served completions remove from the front.
+  const additionEvents = allTodayEvents.filter((e) => e.kind !== "service_complete");
+  const queueEntries: { ref: string; isAppointment: boolean }[] = [];
+  for (const e of additionEvents) {
+    for (let i = 0; i < (e.quantity ?? 1); i++) {
+      queueEntries.push({ ref: e.ref || "", isAppointment: !!(e.ref && e.ref.length === 8) });
+    }
+  }
+  // Remove completed entries from front
+  const activeEntries = queueEntries.slice(served);
+
   return {
     shopStatus: (shopState?.status ?? "closed") as "open" | "closed",
     reopenAt: shopState?.reopenAt ?? null,
@@ -141,6 +155,7 @@ export async function dashboardStats(
       detail: a.detail,
       createdAt: a.createdAt,
     })),
+    queueEntries: activeEntries,
   };
 }
 
@@ -292,6 +307,77 @@ function buildChart(
   return Array.from(yearMap.entries())
     .sort((a, b) => a[0] - b[0])
     .map(([y, v]) => ({ label: String(y), ...v }));
+}
+
+// ─── Today's Appointments ─────────────────────────────────────────────────────
+
+export interface AppointmentSummary {
+  id: string;
+  bookingRef: string;
+  customerName: string;
+  customerPhone: string;
+  startTime: number;
+  endTime: number;
+  totalDuration: number;
+  totalAmount: string;
+  status: string;
+  branchId: string;
+  staffName: string | null;
+  services: { serviceNameSnapshot: string; durationSnapshot: number }[];
+}
+
+export async function todayAppointments(
+  txOrDb: Tx | typeof db,
+  tenantId: string,
+  branchId: string,
+): Promise<AppointmentSummary[]> {
+  const today = todayStr();
+  const ACTIONABLE = ["CONFIRMED", "ARRIVED", "WAITING", "IN_SERVICE", "PAYMENT_PENDING"];
+
+  const appointments = await txOrDb.appointment.findMany({
+    where: {
+      tenantId,
+      branchId,
+      appointmentDate: today,
+      status: { in: ACTIONABLE },
+    },
+    orderBy: { startTime: "asc" },
+    take: 5,
+    include: {
+      services: {
+        orderBy: { displayOrder: "asc" },
+        select: { serviceNameSnapshot: true, durationSnapshot: true },
+      },
+    },
+  });
+
+  // Load staff names
+  const staffIds = [...new Set(appointments.map((a) => a.assignedStaffId).filter(Boolean) as string[])];
+  const employees = staffIds.length
+    ? await txOrDb.employee.findMany({
+        where: { tenantId, id: { in: staffIds } },
+        select: { id: true, name: true },
+      })
+    : [];
+  const empById = new Map(employees.map((e) => [e.id, e.name]));
+
+  return appointments.map((a) => ({
+    id: a.id,
+    bookingRef: a.bookingRef,
+    customerName: a.customerName,
+    customerPhone: a.customerPhone,
+    startTime: a.startTime,
+    endTime: a.endTime,
+    totalDuration: a.totalDuration,
+    totalAmount: a.totalAmount.toFixed(2),
+    status: a.status,
+    branchId: a.branchId,
+    staffName: a.assignedStaffId ? (empById.get(a.assignedStaffId) ?? null) : null,
+    services: a.services.map((s) => ({
+      serviceNameSnapshot: s.serviceNameSnapshot,
+      durationSnapshot: s.durationSnapshot,
+    })),
+  }));
 }
 
 // ─── Ledger Rows ──────────────────────────────────────────────────────────────

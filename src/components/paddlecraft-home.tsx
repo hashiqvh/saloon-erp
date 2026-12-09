@@ -1,7 +1,7 @@
 import { tenantAccess } from "@/lib/auth";
 import { can, writable } from "@/lib/permissions";
 import { paddlecraftLinks } from "@/lib/navigation";
-import { dashboardStats } from "@/lib/paddlecraft-data";
+import { dashboardStats, todayAppointments } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
 import { ShopToggle } from "./shop-toggle";
 import { ServiceCompleteDialog } from "./service-complete-dialog";
@@ -10,6 +10,8 @@ import { QueueStatCard } from "./queue-stat-card";
 import { SalesPrivacyCard } from "./sales-privacy-card";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { AppointmentActionButtons, StatusBadge } from "./appointments-action-buttons";
+import type { AppointmentStatus } from "./appointments-action-buttons";
 
 const activityLabels: Record<string, string> = {
   shop_opened: "Shop opened",
@@ -70,12 +72,16 @@ export async function PaddlecraftHome({
       const stats = selectedBranch
         ? await dashboardStats(db, tenantId, selectedBranch.id)
         : null;
+      const liveAppointments = selectedBranch
+        ? await todayAppointments(db, tenantId, selectedBranch.id)
+        : [];
 
       return {
         ctx,
         branches,
         selectedBranch,
         stats,
+        liveAppointments,
         tenantSlug: ctx.tenant.slug,
         tenantName: ctx.tenant.name,
         editable: writable(ctx.tenant),
@@ -87,7 +93,7 @@ export async function PaddlecraftHome({
 
   const links = paddlecraftLinks(tenantId);
   void links;
-  const { selectedBranch, stats, branches } = data;
+  const { selectedBranch, stats, branches, liveAppointments } = data;
 
   const waitMin = (stats?.queueWaiting ?? 0) * data.minWaitMinutes;
   const waitLabel =
@@ -171,6 +177,65 @@ export async function PaddlecraftHome({
             </div>
           </div>
 
+          {/* 2b. Live Appointments — today's actionable bookings */}
+          {liveAppointments.length > 0 && (
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <p className="pc-quick-actions-title" style={{ margin: 0 }}>Live appointments</p>
+                <Link
+                  href={`/t/${tenantId}/paddlecraft-appointments?tab=today${selectedBranch ? `&branch=${selectedBranch.id}` : ""}`}
+                  style={{ fontSize: 12, color: "var(--brand, #34363a)", fontWeight: 600, textDecoration: "none" }}
+                >
+                  View all →
+                </Link>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {liveAppointments.slice(0, 3).map((appt) => {
+                  const fmtT = (m: number) => {
+                    const h = Math.floor(m / 60);
+                    const mn = m % 60;
+                    return `${h % 12 || 12}:${String(mn).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+                  };
+                  return (
+                    <div
+                      key={appt.id}
+                      style={{
+                        background: "var(--surface, #fff)",
+                        border: "1px solid var(--line, #e5e7eb)",
+                        borderRadius: 12,
+                        padding: "12px 14px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 8,
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                        <div>
+                          <span style={{ fontWeight: 700, fontSize: 14, color: "var(--ink, #1c1917)" }}>{appt.customerName}</span>
+                          <span style={{ fontSize: 12, color: "var(--muted, #78716c)", marginLeft: 8 }}>{fmtT(appt.startTime)}</span>
+                        </div>
+                        <StatusBadge status={appt.status} />
+                      </div>
+                      <div style={{ fontSize: 12, color: "var(--muted, #78716c)" }}>
+                        {appt.services.map((s) => s.serviceNameSnapshot).join(", ")}
+                        {" · "}{appt.totalDuration} min
+                        {appt.staffName ? ` · ${appt.staffName}` : ""}
+                      </div>
+                      <AppointmentActionButtons
+                        appointmentId={appt.id}
+                        tenantId={tenantId}
+                        branchId={appt.branchId}
+                        status={appt.status as AppointmentStatus}
+                        totalAmount={appt.totalAmount}
+                        compact
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* 3. Current waiting queue + business statistics */}
           <div className="stats">
             <QueueStatCard
@@ -204,6 +269,24 @@ export async function PaddlecraftHome({
                 {stats.queueWaiting} waiting · {stats.customersServedToday}{" "}
                 served today
               </p>
+              {/* Queue entries with Appt / Walk-in distinction */}
+              {stats.queueEntries.length > 0 && (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+                  {stats.queueEntries.map((entry, idx) => (
+                    <span
+                      key={idx}
+                      style={{
+                        fontSize: 11, fontWeight: 600, padding: "3px 8px",
+                        borderRadius: 5,
+                        background: entry.isAppointment ? "#dbeafe" : "#f3f4f6",
+                        color: entry.isAppointment ? "#1e40af" : "#57534e",
+                      }}
+                    >
+                      {entry.isAppointment ? `Appt ${entry.ref}` : "Walk-in"}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

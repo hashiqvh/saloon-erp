@@ -261,3 +261,60 @@ model PageView {
 
   @@unique([tenantId, date])
 }
+
+model BookingSettings {
+  id                      String  @id @default(cuid())
+  tenantId                String
+  branchId                String
+  onlineBookingEnabled    Boolean @default(true)
+  advanceDays             Int     @default(7)
+  sameDayEnabled          Boolean @default(true)
+  slotIntervalMinutes     Int     @default(30)
+  bufferMinutes           Int     @default(5)
+  autoConfirm             Boolean @default(true)
+  maxAdvanceBookingsPerSlot Int   @default(1)
+
+  @@unique([tenantId, branchId])
+  @@index([tenantId])
+}
+
+model Appointment {
+  id               String   @id @default(cuid())
+  tenantId         String
+  branchId         String
+  bookingRef       String
+  customerName     String
+  customerPhone    String
+  appointmentDate  String   // "YYYY-MM-DD"
+  startTime        Int      // minutes from midnight
+  endTime          Int      // minutes from midnight
+  totalDuration    Int      // minutes
+  totalAmount      Decimal  @db.Decimal(14, 2)
+  assignedStaffId  String?
+  status           String   @default("CONFIRMED")
+  paymentStatus    String   @default("UNPAID")
+  notes            String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  services         AppointmentService[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, bookingRef])
+  @@index([tenantId, branchId, appointmentDate])
+  @@index([tenantId, status])
+}
+
+model AppointmentService {
+  id                   String  @id @default(cuid())
+  tenantId             String
+  appointmentId        String
+  serviceId            String
+  serviceNameSnapshot  String
+  priceSnapshot        Decimal @db.Decimal(14, 2)
+  durationSnapshot     Int
+  displayOrder         Int     @default(0)
+  appointment          Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+  @@index([tenantId, appointmentId])
+}

@@ -17,6 +17,7 @@ import {
 import type { WebsiteSettings } from "@/lib/website-settings";
 import { SalonTransformations } from "./salon-transformations";
 import styles from "./salon-website.module.css";
+import { SalonBookingFlow, type BookingService, type BookingBranch } from "./salon-booking-flow";
 
 const HERO =
   "https://framerusercontent.com/images/6qFMrA7vReWmLSggr88d46kY9U.webp?scale-down-to=2048";
@@ -422,6 +423,16 @@ export function SalonWebsite({
             )}
           </section>
         </main>
+        {/* ── Booking Flow ────────────────────────────────────────── */}
+        {Object.keys(servicesByCategory).length > 0 && (
+          <SalonBookingFlow
+            slug={tenant.slug}
+            services={Object.values(servicesByCategory).flat() as BookingService[]}
+            branches={branches.map((b): BookingBranch => ({ id: b.id, name: b.name, address: b.address }))}
+            advanceDays={7}
+            brand={tenant.color}
+          />
+        )}
         <footer className={styles.footer}>
           {tenant.footer && <p>{tenant.footer}</p>}
           <span>

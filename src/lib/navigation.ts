@@ -14,6 +14,12 @@ export function paddlecraftLinks(tenantId: string): NavLink[] {
       icon: "home",
     },
     {
+      href: `/t/${tenantId}/paddlecraft-appointments`,
+      label: "Appointments",
+      section: "paddlecraft-appointments",
+      icon: "calendar",
+    },
+    {
       href: `/t/${tenantId}/paddlecraft-analytics`,
       label: "Analytics",
       section: "paddlecraft-analytics",

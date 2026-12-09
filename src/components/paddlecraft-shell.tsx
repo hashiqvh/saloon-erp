@@ -9,6 +9,7 @@ import {
   Settings2,
   Scissors,
   ChevronRight,
+  CalendarDays,
 } from "lucide-react";
 import type { NavLink } from "@/lib/navigation";
 import { SignOutButton } from "./sign-out-button";
@@ -18,6 +19,7 @@ const icons = {
   chart: ChartNoAxesCombined,
   book: BookOpen,
   settings: Settings2,
+  calendar: CalendarDays,
 };
 export function PaddlecraftShell({
   tenantId,

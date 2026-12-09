@@ -28,6 +28,9 @@ export async function PaddlecraftSettings({
       const hours = await tx.salonHours.findMany({
         where: { tenantId, branchId: { in: branches.map((b) => b.id) } },
       });
+      const bookingSettings = await tx.bookingSettings.findMany({
+        where: { tenantId },
+      });
       const services = await tx.service.findMany({
         where: { tenantId, kind: "single" },
         orderBy: { name: "asc" },
@@ -64,7 +67,7 @@ export async function PaddlecraftSettings({
           customDomain: true,
         },
       });
-      return { ctx, user, branches, hours, services, employees, tenant };
+      return { ctx, user, branches, hours, services, employees, tenant, bookingSettings };
     },
   );
 
@@ -148,6 +151,15 @@ export async function PaddlecraftSettings({
           phone: e.phone,
           email: e.email,
           active: e.active,
+        }))}
+        bookingSettings={data.bookingSettings.map((bs) => ({
+          branchId: bs.branchId,
+          onlineBookingEnabled: bs.onlineBookingEnabled,
+          advanceDays: bs.advanceDays,
+          sameDayEnabled: bs.sameDayEnabled,
+          slotIntervalMinutes: bs.slotIntervalMinutes,
+          bufferMinutes: bs.bufferMinutes,
+          autoConfirm: bs.autoConfirm,
         }))}
         userEmail={data.user.email}
         userAppearance={data.user.appearance}
