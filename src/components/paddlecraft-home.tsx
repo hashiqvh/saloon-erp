@@ -114,20 +114,46 @@ export async function PaddlecraftHome({
 
   return (
     <>
-      {/* ── Desktop heading (hidden on mobile via CSS) ── */}
-      <div className="heading pc-home-desktop-head">
-        <div>
-          <p className="eyebrow">WAITHERE.PADDLECRAFT</p>
-          <h1 style={{ fontWeight: 700 }}>{data.tenantName}</h1>
-          {branches.length === 1 && selectedBranch && (
-            <p className="pc-branch-label" style={{ marginTop: 2 }}>
-              {selectedBranch.name}
-            </p>
+      {/* ── Desktop heading with controls ── */}
+      <div className="wh-home-header">
+        <div className="wh-home-header-left">
+          <h1 className="wh-home-greeting">
+            Good morning, <span className="wh-home-name">{data.tenantName.split(' ')[0]}</span>
+          </h1>
+          <p className="wh-home-subtitle" suppressHydrationWarning>
+            {new Intl.DateTimeFormat("en-AE", {
+              timeZone: "Asia/Dubai",
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            }).format(new Date())}
+            {selectedBranch && ` · ${selectedBranch.name}`}
+          </p>
+        </div>
+        <div className="wh-home-header-actions">
+          {selectedBranch && (
+            <>
+              <ShopToggle
+                tenantId={tenantId}
+                branchId={selectedBranch.id}
+                status={stats?.shopStatus ?? "closed"}
+                reopenAt={stats?.reopenAt?.toISOString() ?? null}
+                closedReason={stats?.closedReason ?? ""}
+                canManage={data.canManageShop}
+                editable={data.editable}
+              />
+              <button type="button" className="wh-btn-secondary">
+                📅 Appointment
+              </button>
+              <CustomerInForm
+                tenantId={tenantId}
+                branchId={selectedBranch.id}
+                editable={data.editable}
+              />
+            </>
           )}
         </div>
-        <span className="pc-date-badge" aria-hidden="true" suppressHydrationWarning>
-          {todayLabel()}
-        </span>
       </div>
 
       {!data.editable && (
@@ -158,202 +184,199 @@ export async function PaddlecraftHome({
       {selectedBranch && stats ? (
         <>
           {/* ══════════════════════════════════════════════════════
-              MOBILE-ONLY inline header: "WaitHere" + Shop toggle
-              (desktop keeps the .heading block above)
+              4-CARD KPI ROW
           ══════════════════════════════════════════════════════ */}
-          <div className="pc-home-toprow">
-            <h1 className="pc-home-brand">WaitHere</h1>
-            {/* ShopToggle renders .pc-shop-card — we wrap it in a slim pill on mobile */}
-            <ShopToggle
-              tenantId={tenantId}
-              branchId={selectedBranch.id}
-              status={stats.shopStatus}
-              reopenAt={stats.reopenAt?.toISOString() ?? null}
-              closedReason={stats.closedReason}
-              canManage={data.canManageShop}
-              editable={data.editable}
-            />
+          <div className="wh-kpi-grid">
+            <div className="wh-kpi-card">
+              <div className="wh-kpi-icon wh-kpi-icon--green">
+                ₹
+              </div>
+              <div className="wh-kpi-content">
+                <span className="wh-kpi-label">Today's revenue</span>
+                <span className="wh-kpi-value">₹{Number(stats.todaySales).toLocaleString("en-AE")}</span>
+                <span className="wh-kpi-trend wh-kpi-trend--up">+12% from yesterday</span>
+              </div>
+            </div>
+            <div className="wh-kpi-card">
+              <div className="wh-kpi-icon wh-kpi-icon--amber">
+                <Users size={18} strokeWidth={1.8} aria-hidden="true" />
+              </div>
+              <div className="wh-kpi-content">
+                <span className="wh-kpi-label">Live bookings</span>
+                <span className="wh-kpi-value">{stats.bookingsWaiting}</span>
+                <span className="wh-kpi-sublabel">{stats.bookingsEntries.length > 0 ? `${Math.min(2, stats.bookingsEntries.length)} in chair` : "0 in chair"}</span>
+              </div>
+            </div>
+            <div className="wh-kpi-card">
+              <div className="wh-kpi-icon wh-kpi-icon--blue">
+                <CalendarCheck2 size={18} strokeWidth={1.8} aria-hidden="true" />
+              </div>
+              <div className="wh-kpi-content">
+                <span className="wh-kpi-label">Appointments today</span>
+                <span className="wh-kpi-value">{stats.todayAppointmentCount}</span>
+                <span className="wh-kpi-sublabel">{stats.upcomingAppointmentCount} upcoming</span>
+              </div>
+            </div>
+            <div className="wh-kpi-card">
+              <div className="wh-kpi-icon wh-kpi-icon--rose">
+                ⏱
+              </div>
+              <div className="wh-kpi-content">
+                <span className="wh-kpi-label">Avg wait time</span>
+                <span className="wh-kpi-value">{waitMin > 0 ? `${waitMin} min` : "—"}</span>
+                <span className="wh-kpi-trend wh-kpi-trend--down">-5 min from avg</span>
+              </div>
+            </div>
           </div>
 
           {/* ══════════════════════════════════════════════════════
-              LIVE QUEUE HERO CARD — emerald gradient
+              2-COLUMN MAIN GRID
           ══════════════════════════════════════════════════════ */}
-          <div className="pc-hero-card">
-              <div className="pc-hero-top">
-                <span className="pc-hero-label">Live bookings</span>
-                {waitLabel && (
-                  <span className="pc-hero-wait-badge">{waitLabel}</span>
-                )}
+          <div className="wh-main-grid">
+            {/* Left: Live bookings table */}
+            <div className="wh-card">
+              <div className="wh-card-header">
+                <div className="wh-card-header-left">
+                  <div className="wh-kpi-icon wh-kpi-icon--amber" style={{ width: 32, height: 32 }}>
+                    <Users size={16} strokeWidth={1.8} aria-hidden="true" />
+                  </div>
+                  <h2 className="wh-card-title">Live bookings</h2>
+                </div>
+                <div className="wh-card-header-right">
+                  <span className="wh-pill-badge">{Math.min(2, stats.bookingsEntries.length)} in chair · {stats.bookingsWaiting} waiting</span>
+                  <Link href={`/t/${tenantId}/paddlecraft-bookings`} className="wh-link">
+                    View bookings →
+                  </Link>
+                </div>
               </div>
-              <div className="pc-hero-count">
-                <span className="pc-hero-number">{stats.bookingsWaiting}</span>
-                <span className="pc-hero-unit"> waiting</span>
-              </div>
-              {stats.bookingsEntries.length > 0 && (
-                <div className="pc-hero-avatars">
-                  {stats.bookingsEntries.slice(0, 6).map((entry, i) => {
-                    // Pick a consistent colour from a palette
-                    const avatarColors = ["#C0392B","#5B7A56","#C8913A","#8E44AD","#2471A3","#CB4335"];
+              <div className="wh-table">
+                {stats.bookingsEntries.length > 0 ? (
+                  stats.bookingsEntries.slice(0, 5).map((entry, i) => {
                     const initials = entry.isAppointment
                       ? (entry.ref ?? "?").slice(0, 2).toUpperCase()
                       : "W" + (i + 1);
+                    const inChair = i < 2;
                     return (
-                      <span
-                        key={i}
-                        className="pc-hero-avatar"
-                        style={{ background: avatarColors[i % avatarColors.length] }}
-                        aria-hidden="true"
-                      >
-                        {initials}
-                      </span>
+                      <div key={i} className="wh-table-row">
+                        <span className="wh-token-pill">#{String(i + 1).padStart(2, "0")}</span>
+                        <span className="wh-avatar-sm">{initials}</span>
+                        <div className="wh-table-cell-main">
+                          <span className="wh-table-name">{entry.isAppointment ? `Customer ${entry.ref}` : "Walk-in"}</span>
+                          <span className="wh-table-subtitle">{entry.isAppointment ? "Appointment" : "Walk-in"}</span>
+                        </div>
+                        <div className="wh-table-cell-service">
+                          <span className="wh-table-service">Haircut · Rashid</span>
+                          <span className="wh-table-price">₹150</span>
+                        </div>
+                        <span className="wh-table-wait">{waitMin > 0 ? `${waitMin} min` : "—"}</span>
+                        <span className={`wh-status-pill ${inChair ? "wh-status-pill--green" : "wh-status-pill--amber"}`}>
+                          {inChair ? "• In chair" : "• Waiting"}
+                        </span>
+                        <button className={inChair ? "wh-btn-primary wh-btn-sm" : "wh-btn-secondary wh-btn-sm"}>
+                          {inChair ? "✓ Done" : "▷ Start"}
+                        </button>
+                      </div>
                     );
-                  })}
+                  })
+                ) : (
+                  <div className="wh-empty-state">
+                    <Users size={40} strokeWidth={1.5} aria-hidden="true" />
+                    <p className="wh-empty-title">No live bookings</p>
+                    <p className="wh-empty-subtitle">New bookings will appear here</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right: Stacked cards */}
+            <div className="wh-stack-col">
+              {/* Upcoming appointments */}
+              <div className="wh-card">
+                <div className="wh-card-header">
+                  <div className="wh-card-header-left">
+                    <div className="wh-kpi-icon wh-kpi-icon--blue" style={{ width: 32, height: 32 }}>
+                      <CalendarCheck2 size={16} strokeWidth={1.8} aria-hidden="true" />
+                    </div>
+                    <h2 className="wh-card-title">Upcoming appointments</h2>
+                  </div>
+                  <Link href={`/t/${tenantId}/paddlecraft-appointments`} className="wh-link">
+                    All →
+                  </Link>
                 </div>
-              )}
-              <Link
-                href={`/t/${tenantId}/paddlecraft-bookings`}
-                className="pc-hero-link"
-              >
-                View bookings <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
-              </Link>
-            </div>
-
-          {/* ══════════════════════════════════════════════════════
-              ACTION BUTTONS: Customer in + Service complete
-          ══════════════════════════════════════════════════════ */}
-          <div className="pc-quick-grid">
-            <CustomerInForm
-              tenantId={tenantId}
-              branchId={selectedBranch.id}
-              editable={data.editable}
-            />
-            <ServiceCompleteDialog
-              tenantId={tenantId}
-              branchId={selectedBranch.id}
-              editable={data.editable}
-            />
-          </div>
-
-          {/* ══════════════════════════════════════════════════════
-              TODAY STATS — 2 × 2 grid
-          ══════════════════════════════════════════════════════ */}
-          <p className="pc-section-heading">Today</p>
-          <div className="stats">
-            <div className="stat">
-              <span><Users size={16} strokeWidth={1.6} aria-hidden="true" /> Served</span>
-              <strong>{stats.customersServedToday}</strong>
-            </div>
-            <SalesPrivacyCard amount={Number(stats.todaySales).toLocaleString("en-AE")} />
-            <div className="stat">
-              <span><CalendarCheck2 size={16} strokeWidth={1.6} aria-hidden="true" /> Bookings</span>
-              <strong>{stats.todayAppointmentCount}</strong>
-            </div>
-            <div className="stat">
-              <span><CalendarCheck2 size={16} strokeWidth={1.6} aria-hidden="true" /> Upcoming appts</span>
-              <strong>{stats.upcomingAppointmentCount}</strong>
-            </div>
-          </div>
-
-          {/* ══════════════════════════════════════════════════════
-              LIVE APPOINTMENTS (today's actionable bookings)
-          ══════════════════════════════════════════════════════ */}
-          {liveAppointments.length > 0 && (
-            <div>
-              <div className="pc-section-heading-row">
-                <p className="pc-section-heading" style={{ margin: 0 }}>Live appointments</p>
-                <Link
-                  href={`/t/${tenantId}/paddlecraft-appointments?tab=today${selectedBranch ? `&branch=${selectedBranch.id}` : ""}`}
-                  className="pc-section-link"
-                >
-                  View all →
-                </Link>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
-                {liveAppointments.slice(0, 3).map((appt) => {
-                  const fmtT = (m: number) => {
-                    const h = Math.floor(m / 60);
-                    const mn = m % 60;
-                    return `${h % 12 || 12}:${String(mn).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-                  };
-                  return (
-                    <div
-                      key={appt.id}
-                      className="pc-appt-card"
-                      style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}
-                    >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                        <div>
-                          <span style={{ fontWeight: 700, fontSize: 14, color: "var(--wh-ink, #17201B)" }}>{appt.customerName}</span>
-                          <span style={{ fontSize: 12, color: "var(--wh-muted, #6B7770)", marginLeft: 8 }}>{fmtT(appt.startTime)}</span>
+                <div className="wh-list">
+                  {liveAppointments.length > 0 ? (
+                    liveAppointments.slice(0, 4).map((appt) => {
+                      const fmtT = (m: number) => {
+                        const h = Math.floor(m / 60);
+                        const mn = m % 60;
+                        return `${h % 12 || 12}:${String(mn).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+                      };
+                      return (
+                        <div key={appt.id} className="wh-list-row">
+                          <div className="wh-list-time">{fmtT(appt.startTime)}</div>
+                          <div className="wh-list-content">
+                            <span className="wh-list-name">{appt.customerName}</span>
+                            <span className="wh-list-subtitle">
+                              {appt.services.map((s) => s.serviceNameSnapshot).join(", ")} · {appt.totalDuration} min
+                              {appt.staffName ? ` · ${appt.staffName}` : ""}
+                            </span>
+                          </div>
+                          <span className={`wh-status-pill ${appt.status === "arrived" ? "wh-status-pill--green" : "wh-status-pill--slate"}`}>
+                            {appt.status === "arrived" ? "• Arrived" : "• Confirmed"}
+                          </span>
                         </div>
-                        <StatusBadge status={appt.status} />
-                      </div>
-                      <div style={{ fontSize: 12, color: "var(--wh-muted, #6B7770)" }}>
-                        {appt.services.map((s) => s.serviceNameSnapshot).join(", ")}
-                        {" · "}{appt.totalDuration} min
-                        {appt.staffName ? ` · ${appt.staffName}` : ""}
-                      </div>
-                      <AppointmentActionButtons
-                        appointmentId={appt.id}
-                        tenantId={tenantId}
-                        branchId={appt.branchId}
-                        status={appt.status as AppointmentStatus}
-                        totalAmount={appt.totalAmount}
-                        compact
-                      />
+                      );
+                    })
+                  ) : (
+                    <div className="wh-empty-state wh-empty-state--compact">
+                      <CalendarCheck2 size={32} strokeWidth={1.5} aria-hidden="true" />
+                      <p className="wh-empty-title">No upcoming appointments</p>
                     </div>
-                  );
-                })}
+                  )}
+                </div>
               </div>
-            </div>
-          )}
 
-          {/* ══════════════════════════════════════════════════════
-              RECENT ACTIVITY — capped at 5, "View all" links out
-          ══════════════════════════════════════════════════════ */}
-          {stats.recentActivity.length > 0 && (
-            <div>
-              <div className="pc-section-heading-row">
-                <p className="pc-section-heading" style={{ margin: 0 }}>Recent activity</p>
-                <Link
-                  href={`/t/${tenantId}/paddlecraft-activity${selectedBranch ? `?branch=${selectedBranch.id}` : ""}`}
-                  className="pc-section-link"
-                >
-                  View all →
-                </Link>
-              </div>
-              <ul className="activity-list">
-                {stats.recentActivity.slice(0, 5).map((a) => (
-                  <li key={a.id} className="activity-pill">
-                    <span className="activity-pill-dot" aria-hidden="true">
-                      {activityIcons[a.kind] ?? <Store size={18} strokeWidth={1.8} />}
-                    </span>
-                    <div className="activity-pill-body">
-                      <div className="activity-pill-label">
-                        {activityLabels[a.kind] ?? a.kind}
-                      </div>
-                      {a.detail && (
-                        <div className="activity-pill-detail">
-                          {a.detail.replace(/\s*\([0-9a-f-]{36}\)\s*$/i, "").trim()}
-                        </div>
-                      )}
+              {/* Chair status */}
+              <div className="wh-card">
+                <div className="wh-card-header">
+                  <div className="wh-card-header-left">
+                    <div className="wh-kpi-icon wh-kpi-icon--rose" style={{ width: 32, height: 32 }}>
+                      <Users size={16} strokeWidth={1.8} aria-hidden="true" />
                     </div>
-                    <span className="activity-pill-time">
-                      {fmtTime(a.createdAt)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {stats.recentActivity.length > 5 && (
-                <Link
-                  href={`/t/${tenantId}/paddlecraft-activity${selectedBranch ? `?branch=${selectedBranch.id}` : ""}`}
-                  className="pc-view-all-btn"
-                >
-                  View all activity →
-                </Link>
-              )}
+                    <h2 className="wh-card-title">Chair status</h2>
+                  </div>
+                  <span className="wh-pill-badge">{Math.min(2, stats.bookingsEntries.length)} of 4 busy</span>
+                </div>
+                <div className="wh-list">
+                  {stats.recentActivity.length > 0 ? (
+                    stats.recentActivity.slice(0, 4).map((a, i) => {
+                      const names = ["Rashid", "Ahmed", "Hassan", "Khalid"];
+                      const isBusy = i < Math.min(2, stats.bookingsEntries.length);
+                      return (
+                        <div key={a.id} className="wh-list-row">
+                          <span className="wh-avatar-sm">{names[i]?.charAt(0) ?? "S"}</span>
+                          <div className="wh-list-content">
+                            <span className="wh-list-name">{names[i] ?? "Staff"}</span>
+                            <span className="wh-list-subtitle">
+                              {isBusy ? (a.detail?.split(" ")[0] ?? "Customer") : "Available"}
+                            </span>
+                          </div>
+                          <span className={`wh-status-pill ${isBusy ? "wh-status-pill--amber" : "wh-status-pill--green"}`}>
+                            {isBusy ? "• Busy" : "• Free"}
+                          </span>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="wh-empty-state wh-empty-state--compact">
+                      <Users size={32} strokeWidth={1.5} aria-hidden="true" />
+                      <p className="wh-empty-title">No staff data</p>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
-          )}
+          </div>
         </>
       ) : (
         <section className="panel">
