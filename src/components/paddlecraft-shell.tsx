@@ -104,7 +104,7 @@ export function PaddlecraftShell({
         
         <p className="wh-workspace-label">WORKSPACE</p>
         <nav className="wh-sidebar-nav" aria-label="Primary">
-          {links.filter(l => l.section !== 'paddlecraft-settings').map((l) => renderLink(l))}
+          {links.map((l) => renderLink(l))}
         </nav>
         
         {/* Bottom user footer card */}
@@ -117,8 +117,8 @@ export function PaddlecraftShell({
               <span className="wh-user-name">{user}</span>
               <span className="wh-user-role">Owner</span>
             </span>
+            <SignOutButton />
           </div>
-          <SignOutButton />
         </div>
       </aside>
       
@@ -163,7 +163,7 @@ export function PaddlecraftShell({
       </div>
       
       <nav className="pc-bottom-nav" aria-label="Mobile navigation">
-        {links.filter(l => l.section !== 'paddlecraft-settings').map((l) => renderLink(l, true))}
+        {links.map((l) => renderLink(l, true))}
       </nav>
     </div>
   );
