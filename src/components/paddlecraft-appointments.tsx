@@ -3,6 +3,7 @@ import { AppointmentActionButtons, StatusBadge } from "./appointments-action-but
 import type { AppointmentStatus } from "./appointments-action-buttons";
 import Link from "next/link";
 import { AppointmentFilters } from "./appointment-filters";
+import { AppointmentsWithModal } from "./appointments-with-modal";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -238,6 +239,29 @@ export async function PaddlecraftAppointments({
         upcoming: todayAppointments.filter((a) => a.status === "CONFIRMED").length,
       };
 
+      // Fetch services and employees for the modal
+      const services = await tx.service.findMany({
+        where: { tenantId, kind: "single", active: true },
+        orderBy: { name: "asc" },
+        select: {
+          id: true,
+          name: true,
+          arabicName: true,
+          category: true,
+          serviceFee: true,
+          durationMinutes: true,
+        },
+      });
+
+      const allEmployees = await tx.employee.findMany({
+        where: { tenantId, active: true },
+        orderBy: { name: "asc" },
+        select: {
+          id: true,
+          name: true,
+        },
+      });
+
       return {
         ctx,
         branches,
@@ -267,6 +291,15 @@ export async function PaddlecraftAppointments({
             displayOrder: s.displayOrder,
           })),
         })),
+        services: services.map((s) => ({
+          id: s.id,
+          name: s.name,
+          arabicName: s.arabicName,
+          category: s.category,
+          serviceFee: s.serviceFee.toString(),
+          durationMinutes: s.durationMinutes,
+        })),
+        employees: allEmployees,
       };
     },
   );
@@ -532,6 +565,16 @@ export async function PaddlecraftAppointments({
           />
         ))}
       </div>
+      
+      {/* New Appointment Modal */}
+      <AppointmentsWithModal
+        tenantId={tenantId}
+        tenantSlug={data.ctx.tenant.slug}
+        branches={branches.map((b) => ({ id: b.id, name: b.name }))}
+        services={data.services}
+        employees={data.employees}
+        defaultBranchId={resolvedBranchId}
+      />
     </div>
   );
 }

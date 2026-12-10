@@ -17,14 +17,12 @@ export interface SettingsSection {
   toggleDefault?: boolean;
 }
 
-/** Figma groups: Shop | Queue | App */
+/** WaitHere Green Settings Groups: SALON | BOOKINGS & DISPLAY | MESSAGING | ONLINE & ACCOUNT */
 const GROUP_LABELS: Record<string, string> = {
-  shop:    "Shop",
-  queue:   "Queue",
-  app:     "App",
-  general: "General",
-  preferences: "Preferences",
-  account: "Account & Security",
+  salon:     "SALON",
+  bookings:  "BOOKINGS & DISPLAY",
+  messaging: "MESSAGING",
+  online:    "ONLINE & ACCOUNT",
 };
 
 export function SettingsShell({

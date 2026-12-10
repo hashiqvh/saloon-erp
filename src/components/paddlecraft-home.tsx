@@ -17,7 +17,7 @@ const activityLabels: Record<string, string> = {
   shop_closed: "Shop closed",
   customer_in: "Customer arrived",
   service_complete: "Service completed",
-  queue_adjust: "Bookings adjusted",
+  queue_adjust: "Bookings adjustment",
   page_view: "Public page viewed",
 };
 
