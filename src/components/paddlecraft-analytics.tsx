@@ -109,13 +109,22 @@ export async function PaddlecraftAnalytics({
 
   return (
     <div className="wh-analytics-page">
-      {/* ── Page Header ─────────────────────────────────────────── */}
+      {/* ── Page Header with Breadcrumb & Live Status ─────────────────────────────────────────── */}
       <div className="wh-page-header">
         <div className="wh-page-header-content">
+          <div className="wh-breadcrumbs">
+            <Link href={`/t/${tenantId}/paddlecraft-home`} className="wh-breadcrumb-link">Home</Link>
+            <span className="wh-breadcrumb-sep">/</span>
+            <span className="wh-breadcrumb-current">Analytics</span>
+          </div>
           <h1 className="wh-page-title">Analytics</h1>
           <p className="wh-page-subtitle">Revenue, performance, and business insights</p>
         </div>
         <div className="wh-page-header-actions">
+          <span className="wh-live-status-pill">
+            <span className="wh-live-dot"></span>
+            Live on Customer App
+          </span>
           <Button variant="secondary" size="md">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
@@ -125,18 +134,22 @@ export async function PaddlecraftAnalytics({
         </div>
       </div>
 
-      {/* ── Date Range Pills: Today | 7 days | 30 days | Export ───── */}
-      <div className="wh-analytics-date-pills">
-        {PERIODS.map((p) => (
-          <Link
-            key={p}
-            href={`/t/${tenantId}/paddlecraft-analytics?period=${p}`}
-          >
-            <FilterChip active={p === activePeriod}>
-              {p === 'daily' ? 'Today' : p === 'weekly' ? '7 days' : p === 'monthly' ? '30 days' : p.charAt(0).toUpperCase() + p.slice(1)}
-            </FilterChip>
+      {/* ── Range Switcher: Today | Week | Month + Ledger ───── */}
+      <div className="wh-analytics-controls">
+        <div className="wh-filter-pills">
+          <Link href={`/t/${tenantId}/paddlecraft-analytics?period=daily`}>
+            <FilterChip active={activePeriod === 'daily'}>Today</FilterChip>
           </Link>
-        ))}
+          <Link href={`/t/${tenantId}/paddlecraft-analytics?period=weekly`}>
+            <FilterChip active={activePeriod === 'weekly'}>Week</FilterChip>
+          </Link>
+          <Link href={`/t/${tenantId}/paddlecraft-analytics?period=monthly`}>
+            <FilterChip active={activePeriod === 'monthly'}>Month</FilterChip>
+          </Link>
+        </div>
+        <Link href={`/t/${tenantId}/paddlecraft-ledger`}>
+          <Button variant="secondary" size="md">Ledger</Button>
+        </Link>
       </div>
 
       {analytics ? (
@@ -178,64 +191,85 @@ export async function PaddlecraftAnalytics({
             />
           </div>
 
-          {/* ── Busiest Hours Chart Card ────────────────────────────── */}
+          {/* ── Busiest Hours - Horizontal Progress Bars ────────────────────────────── */}
           <div className="wh-chart-card">
             <div className="wh-chart-card-header">
               <span className="wh-chart-card-title">Busiest hours</span>
             </div>
-            <div className="pc-busiest-chart" aria-label="Busiest hours bar chart">
+            <div className="wh-progress-list">
               {hourBars.map((bar, i) => {
-                const heightPct = Math.max(10, (bar.value / maxHourVal) * 100);
+                const widthPct = Math.max(5, (bar.value / maxHourVal) * 100);
                 return (
-                  <div key={i} className="pc-busiest-col">
-                    <div
-                      className={`pc-busiest-bar${bar.highlight ? " pc-busiest-bar--amber" : ""}`}
-                      style={{ height: `${heightPct}%` }}
-                      aria-label={`${bar.label}: ${bar.value}`}
-                    />
-                    <span className="pc-busiest-label">{bar.label}</span>
+                  <div key={i} className="wh-progress-row">
+                    <span className="wh-progress-label">{bar.label}</span>
+                    <div className="wh-progress-track">
+                      <div
+                        className={`wh-progress-fill${bar.highlight ? " wh-progress-fill--amber" : ""}`}
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                    <span className="wh-progress-value">{bar.value}</span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* ── Top Services Chart Card ──────────────────────────── */}
+          {/* ── Top Services - Horizontal Progress Bars with Percentages ──────────────────────────── */}
           <div className="wh-chart-card">
             <div className="wh-chart-card-header">
               <span className="wh-chart-card-title">Top services</span>
             </div>
-            <div className="pc-top-services">
+            <div className="wh-progress-list">
               {topServices.map((svc, i) => (
-                <div key={i} className="pc-top-svc-row">
-                  <span className="pc-top-svc-name">{svc.name}</span>
-                  <div className="pc-top-svc-bar-wrap">
-                    <div className="pc-top-svc-bar" style={{ width: `${svc.pct}%` }} />
+                <div key={i} className="wh-progress-row">
+                  <span className="wh-progress-label">{svc.name}</span>
+                  <div className="wh-progress-track">
+                    <div className="wh-progress-fill" style={{ width: `${svc.pct}%` }} />
                   </div>
-                  <span className="pc-top-svc-pct">{svc.pct}%</span>
+                  <span className="wh-progress-value">{svc.pct}%</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* ── Revenue & Bookings Chart Card ───────────────────── */}
+          {/* ── Sales Chart Card (Clean SVG/CSS Visualization) ───────────────────── */}
           <div className="wh-chart-card">
             <div className="wh-chart-card-header">
-              <span className="wh-chart-card-title">Revenue & bookings</span>
+              <span className="wh-chart-card-title">Sales</span>
             </div>
-            <div className="wh-chart-container">
-              <AnalyticsChart
-                chart={analytics.chart.map((b) => ({
-                  label: b.label,
-                  sales: b.sales.toString(),
-                  customers: b.customers,
-                }))}
-                period={activePeriod}
-              />
-            </div>
+            {analytics.chart.length > 0 ? (
+              <div className="wh-sales-chart">
+                <div className="wh-chart-bars">
+                  {analytics.chart.slice(0, 7).map((bar, i) => {
+                    const maxSales = Math.max(...analytics.chart.slice(0, 7).map(b => Number(b.sales.toString())), 1);
+                    const heightPct = Math.max(5, (Number(bar.sales.toString()) / maxSales) * 100);
+                    return (
+                      <div key={i} className="wh-chart-bar-col">
+                        <div className="wh-chart-bar-track">
+                          <div 
+                            className="wh-chart-bar-fill" 
+                            style={{ height: `${heightPct}%` }}
+                            title={`${bar.label}: ${fmtMoney(bar.sales)}`}
+                          />
+                        </div>
+                        <span className="wh-chart-bar-label">{bar.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="wh-chart-empty">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <path d="M3 3v18h18"/><path d="M18 17l-5-5-4 4-4-4"/>
+                </svg>
+                <p className="wh-chart-empty-text">No sales data for this period</p>
+              </div>
+            )}
           </div>
 
-          {/* ── Sales Transactions Table Card ───────────────────── */}
+          {/* ── Sales Transactions Table Card (Clean WaitHere Table) ───────────────────── */}
           <div className="wh-chart-card">
             <div className="wh-chart-card-header">
               <span className="wh-chart-card-title">Sales transactions</span>
@@ -244,21 +278,23 @@ export async function PaddlecraftAnalytics({
               </span>
             </div>
             {sales.length === 0 ? (
-              <p style={{ fontSize: 14, color: '#6B7770', textAlign: 'center', padding: '40px 20px' }}>
-                No transactions in this period.
-              </p>
+              <div className="wh-table-empty">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <p className="wh-table-empty-text">No transactions in this period</p>
+              </div>
             ) : (
-              <div className="pc-sales-list">
+              <div className="wh-simple-table">
                 {sales.map((row) => (
-                  <div key={row.id} className="pc-sales-row">
-                    <div className="pc-sales-row-left">
-                      <span className="pc-sales-row-time">
+                  <div key={row.id} className="wh-simple-table-row">
+                    <div className="wh-simple-table-cell">
+                      <span className="wh-table-cell-primary">
                         {activePeriod === "daily" ? fmtTime(row.createdAt) : fmtDate(row.createdAt)}
                       </span>
-                      <span className="pc-sales-row-detail">{row.detail}</span>
-                      {row.ref && <span className="pc-sales-row-ref">#{row.ref}</span>}
+                      <span className="wh-table-cell-secondary">{row.detail}</span>
                     </div>
-                    <span className="pc-sales-row-amount">
+                    <span className="wh-simple-table-amount">
                       {row.amount ? fmtMoney(row.amount) : "—"}
                     </span>
                   </div>

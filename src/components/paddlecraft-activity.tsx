@@ -170,17 +170,15 @@ export async function PaddlecraftActivity({
   return (
     <div className="act-page">
 
-      {/* ── Sticky top bar ── */}
+      {/* ── Top bar with Back button ── */}
       <div className="act-topbar">
-        <Link
-          href={`/t/${tenantId}/paddlecraft-home${selectedBranch ? `?branch=${selectedBranch.id}` : ""}`}
-          className="act-back-btn"
-          aria-label="Back to Home"
-        >
-          <ArrowLeft size={20} strokeWidth={2} />
+        <Link href={`/t/${tenantId}/paddlecraft-home${selectedBranch ? `?branch=${selectedBranch.id}` : ""}`}>
+          <Button variant="secondary" size="md" icon={<ArrowLeft size={16} strokeWidth={2} />}>
+            Back to Home
+          </Button>
         </Link>
-        <span className="act-title">Activity</span>
-        <span className="act-count">{total.toLocaleString()} events</span>
+        <span className="act-title" style={{ color: '#17201B' }}>Activity</span>
+        <span className="act-count" style={{ color: '#6B7770' }}>{total.toLocaleString()} events</span>
       </div>
 
       {/* ── Branch tabs ── */}
@@ -198,35 +196,31 @@ export async function PaddlecraftActivity({
         </div>
       )}
 
-      {/* ── Category chips ── */}
-      <div className="act-filter-row">
+      {/* ── Category FilterChips ── */}
+      <div className="wh-filter-pills" style={{ marginBottom: 16 }}>
         {CATEGORIES.map((c) => (
-          <Link
-            key={c.value}
-            href={filterHref({ category: c.value })}
-            className={`act-chip${cat === c.value ? " act-chip--active" : ""}`}
-          >
-            {c.label}
+          <Link key={c.value} href={filterHref({ category: c.value })}>
+            <FilterChip active={cat === c.value}>{c.label}</FilterChip>
           </Link>
         ))}
       </div>
 
-      {/* ── Date range ── */}
-      <form method="GET" action={`/t/${tenantId}/paddlecraft-activity`} className="act-date-row">
+      {/* ── Date range with WaitHere inputs ── */}
+      <form method="GET" action={`/t/${tenantId}/paddlecraft-activity`} className="act-date-row" style={{ display: 'flex', gap: 12, alignItems: 'flex-end', marginBottom: 20 }}>
         {selectedBranch && <input type="hidden" name="branch" value={selectedBranch.id} />}
         {cat !== "all"  && <input type="hidden" name="category" value={cat} />}
-        <label className="act-date-field">
-          <span className="act-date-label">From</span>
-          <input type="date" name="dateFrom" defaultValue={dateFrom ?? ""} className="act-date-input" />
-        </label>
-        <label className="act-date-field">
-          <span className="act-date-label">To</span>
-          <input type="date" name="dateTo" defaultValue={dateTo ?? ""} className="act-date-input" />
-        </label>
-        <button type="submit" className="act-date-apply">Apply</button>
+        <div className="wh-ui-input-wrapper">
+          <label className="wh-ui-input-label">From</label>
+          <input type="date" name="dateFrom" defaultValue={dateFrom ?? ""} className="wh-ui-input" />
+        </div>
+        <div className="wh-ui-input-wrapper">
+          <label className="wh-ui-input-label">To</label>
+          <input type="date" name="dateTo" defaultValue={dateTo ?? ""} className="wh-ui-input" />
+        </div>
+        <Button variant="primary" size="md" type="submit">Apply</Button>
         {(dateFrom || dateTo) && (
-          <Link href={filterHref({ dateFrom: undefined, dateTo: undefined })} className="act-date-clear">
-            Clear
+          <Link href={filterHref({ dateFrom: undefined, dateTo: undefined })}>
+            <Button variant="secondary" size="md">Clear</Button>
           </Link>
         )}
       </form>
@@ -256,33 +250,33 @@ export async function PaddlecraftActivity({
           <div className="act-groups">
             {groups.map((g) => (
               <div key={g.label} className="act-group">
-                <div className="act-group-label">{g.label}</div>
-                <ul className="activity-list act-list">
+                <div className="act-group-label" style={{ color: '#6B7770' }}>{g.label}</div>
+                <ul className="activity-list act-list" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                   {g.rows.map((row) => (
-                    <li key={row.id} className="activity-pill act-pill">
-                      <span
-                        className="activity-pill-dot"
-                        style={{ color: dotColors[row.kind] ?? "#6B7770" }}
-                        aria-hidden="true"
-                      >
-                        {activityIcons[row.kind] ?? <Store size={18} strokeWidth={1.8} />}
-                      </span>
-                      <div className="activity-pill-body">
-                        <div className="activity-pill-label">
+                    <li key={row.id} className="wh-activity-row">
+                      <IconTile 
+                        tone={row.kind.includes('complete') || row.kind.includes('opened') ? 'green' : row.kind.includes('adjust') ? 'amber' : 'neutral'}
+                        icon={activityIcons[row.kind] ?? <Store size={16} strokeWidth={1.8} />}
+                        size={36}
+                      />
+                      <div className="wh-activity-body">
+                        <div className="wh-activity-title" style={{ color: '#17201B', fontWeight: 600, fontSize: 14 }}>
                           {activityLabels[row.kind] ?? row.kind}
                         </div>
                         {row.detail && (
-                          <div className="activity-pill-detail">
+                          <div className="wh-activity-desc" style={{ color: '#6B7770', fontSize: 13, marginTop: 2 }}>
                             {row.detail.replace(/\s*\([0-9a-f-]{36}\)\s*$/i, "").trim()}
                           </div>
                         )}
+                      </div>
+                      <div className="wh-activity-right">
                         {row.amount && (
-                          <div className="act-amount">
+                          <div style={{ fontWeight: 700, fontSize: 14, color: '#17201B', marginBottom: 4 }}>
                             ₹{Number(row.amount).toLocaleString("en-AE")}
                           </div>
                         )}
+                        <span style={{ color: '#6B7770', fontSize: 12 }}>{fmtTime(row.createdAt)}</span>
                       </div>
-                      <span className="activity-pill-time">{fmtTime(row.createdAt)}</span>
                     </li>
                   ))}
                 </ul>
