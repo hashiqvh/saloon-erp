@@ -6,6 +6,7 @@ import {
   ArrowLeft, Activity, ChevronDown,
 } from "lucide-react";
 import Link from "next/link";
+import { Button, FilterChip, IconTile } from "@/components/ui";
 
 const PAGE_SIZE = 20;
 
