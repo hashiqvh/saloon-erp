@@ -115,7 +115,7 @@ export async function PaddlecraftBookings({
       </div>
 
       {/* KPI Summary Strip */}
-      {selectedBranch && stats && (
+      {resolvedBranch && stats && (
         <div className="wh-bookings-summary">
           <div className="wh-summary-metric">
             <div className="wh-summary-metric-icon">

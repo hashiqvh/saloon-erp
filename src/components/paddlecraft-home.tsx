@@ -118,7 +118,7 @@ export async function PaddlecraftHome({
       <div className="wh-page-header pc-home-desktop-head">
         <div className="wh-page-header-content">
           <h1 className="wh-page-title">
-            Good morning{data.ctx.member ? `, ${data.ctx.member.name.split(' ')[0]}` : ''}
+            Good morning
           </h1>
           <p className="wh-page-subtitle">
             {todayLabel()}
@@ -141,13 +141,13 @@ export async function PaddlecraftHome({
             branchId={selectedBranch?.id ?? ""}
             editable={data.editable}
           />
-          {data.canManageShop && (
+          {data.canManageShop && selectedBranch && stats && (
             <ShopToggle
               tenantId={tenantId}
-              branchId={selectedBranch?.id ?? ""}
-              status={stats?.shopStatus ?? ""}
-              reopenAt={stats?.reopenAt?.toISOString() ?? null}
-              closedReason={stats?.closedReason ?? null}
+              branchId={selectedBranch.id}
+              status={stats.shopStatus}
+              reopenAt={stats.reopenAt?.toISOString() ?? null}
+              closedReason={stats.closedReason}
               canManage={data.canManageShop}
               editable={data.editable}
             />
