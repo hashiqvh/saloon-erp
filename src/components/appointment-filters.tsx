@@ -52,40 +52,7 @@ export function AppointmentFilters({
   // Shared filter controls — rendered in both inline and sheet
   const filterControls = (inSheet = false) => (
     <div style={{ display: "flex", flexDirection: inSheet ? "column" : "row", flexWrap: inSheet ? "nowrap" : "wrap", gap: inSheet ? 14 : 10 }}>
-      {/* Search */}
-      <div style={{ position: "relative", flex: inSheet ? "unset" : "1 1 220px", minWidth: 0 }}>
-        <Search
-          size={14}
-          style={{
-            position: "absolute", left: 10, top: "50%",
-            transform: "translateY(-50%)", color: "var(--pc-muted, #6B7770)", pointerEvents: "none",
-          }}
-        />
-        <input
-          type="search"
-          placeholder="Search name or phone…"
-          defaultValue={search ?? ""}
-          onChange={(e) => {
-            const v = e.target.value;
-            clearTimeout((window as unknown as Record<string, ReturnType<typeof setTimeout>>)._apptSearchTimer);
-            (window as unknown as Record<string, ReturnType<typeof setTimeout>>)._apptSearchTimer = setTimeout(
-              () => push({ search: v || undefined }),
-              350,
-            );
-          }}
-          style={{
-            width: "100%",
-            padding: "9px 12px 9px 30px",
-            border: "1.5px solid var(--pc-line, rgba(236,228,217,.9))",
-            borderRadius: 9,
-            fontFamily: "inherit",
-            fontSize: 13,
-            background: "var(--pc-surface, #fff)",
-            color: "var(--pc-text, #17201B)",
-            outline: "none",
-          }}
-        />
-      </div>
+      {/* Search input removed - handled by parent paddlecraft-appointments component */}
 
       {/* Status */}
       <div style={{ flex: inSheet ? "unset" : "0 0 auto" }}>

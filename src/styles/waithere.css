@@ -1228,6 +1228,44 @@ input[type="datetime-local"].wh-ui-input:focus {
   color: var(--wh-ink);
 }
 
+/* Custom toggle switch for shop status */
+.wh-shop-status-pill [role="switch"] {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wh-shop-status-pill [role="switch"][data-selected="true"] {
+  background: var(--wh-primary) !important;
+}
+
+.wh-shop-status-pill [role="switch"][data-selected="false"] {
+  background: #D5CDC1 !important;
+}
+
+.wh-shop-status-pill [role="switch"] [data-slot="thumb"] {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  top: 2px;
+  transition: left 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.wh-shop-status-pill [role="switch"][data-selected="false"] [data-slot="thumb"] {
+  left: 2px;
+}
+
+.wh-shop-status-pill [role="switch"][data-selected="true"] [data-slot="thumb"] {
+  left: 18px;
+}
+
 .wh-table-header {
   display: grid;
   grid-template-columns: auto auto 2fr 2fr 1fr 1.2fr 1fr;
@@ -1271,6 +1309,124 @@ input[type="datetime-local"].wh-ui-input:focus {
   margin-left: auto;
   color: var(--wh-muted);
   opacity: 0.6;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   APPOINTMENTS - WEEKDAY CHIPS FIX
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.wh-day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 60px;
+  line-height: 1.1;
+}
+
+.wh-day-name {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--wh-muted);
+  letter-spacing: 0.3px;
+}
+
+.wh-day-number {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--wh-ink);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   BOOKINGS PAGE - NOW SERVING & WAITING LIST
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.wh-now-serving-card {
+  display: flex;
+  align-items: center;
+  gap: var(--wh-s-lg);
+  padding: 16px 20px;
+  background: var(--wh-card);
+  border: 1px solid var(--wh-line);
+  border-radius: 18px;
+  margin-bottom: 16px;
+}
+
+.wh-now-serving-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wh-now-serving-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--wh-ink);
+}
+
+.wh-now-serving-service {
+  font-size: 13px;
+  color: var(--wh-muted);
+}
+
+.wh-wait-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--wh-muted);
+  background: var(--wh-bg);
+  border: 1px solid var(--wh-line);
+  border-radius: var(--wh-r-pill);
+}
+
+.wh-bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wh-booking-row {
+  display: flex;
+  align-items: center;
+  gap: var(--wh-s-md);
+  padding: 12px 16px;
+  background: var(--wh-card);
+  border: 1px solid var(--wh-line);
+  border-radius: 14px;
+}
+
+.wh-booking-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wh-booking-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wh-ink);
+}
+
+.wh-booking-service {
+  font-size: 12.5px;
+  color: var(--wh-muted);
+}
+
+.wh-wait-time {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wh-muted);
+  min-width: 70px;
+  text-align: right;
 }
 
 /* ════════════════════════════════════════════════════════════════════════════

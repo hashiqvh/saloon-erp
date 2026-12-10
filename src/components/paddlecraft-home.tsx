@@ -7,7 +7,7 @@ import { ShopToggleCompact } from "./shop-toggle-compact";
 import { ServiceCompleteDialog } from "./service-complete-dialog";
 import { CustomerInForm } from "./customer-in-form";
 import { SalesPrivacyCard } from "./sales-privacy-card";
-import { UserPlus, CheckCircle2, Users, CalendarCheck2, ArrowRight, Store } from "lucide-react";
+import { UserPlus, CheckCircle2, Users, CalendarCheck2, ArrowRight, Store, CalendarPlus } from "lucide-react";
 import Link from "next/link";
 import { AppointmentActionButtons, StatusBadge } from "./appointments-action-buttons";
 import type { AppointmentStatus } from "./appointments-action-buttons";
@@ -148,8 +148,8 @@ export async function PaddlecraftHome({
                   editable={data.editable}
                 />
               </div>
-              <Button variant="secondary" size="md">
-                📅 Appointment
+              <Button variant="secondary" size="md" icon={<CalendarPlus size={15} strokeWidth={2} />}>
+                Appointment
               </Button>
               <CustomerInForm
                 tenantId={tenantId}

@@ -193,78 +193,46 @@ export async function PaddlecraftBookings({
             <>
               {/* ── Now Serving hero card ── */}
               {nowServing && (
-                <div className="pc-now-serving-card">
-                  <span className="pc-now-serving-label">Now serving</span>
-                  <div className="pc-now-serving-row">
-                    <span
-                      className="pc-entry-avatar pc-entry-avatar--lg"
-                      style={{ background: avatarColor(nowServing.ref || "00") }}
-                    >
-                      {initials(nowServing.ref, 0)}
-                    </span>
-                    <div className="pc-now-serving-info">
-                      <div className="pc-now-serving-name">
-                        {nowServing.isAppointment ? nowServing.ref : "Walk-in"}
-                        <span className="pc-entry-token">{token(0)}</span>
-                      </div>
-                      <div className="pc-now-serving-service">
-                        {nowServing.isAppointment ? "Appointment" : "Walk-in"}
-                      </div>
+                <div className="wh-now-serving-card">
+                  <span className="wh-token-chip">{token(0)}</span>
+                  <Avatar variant="brand" initial={initials(nowServing.ref, 0)} size={40} />
+                  <div className="wh-now-serving-info">
+                    <div className="wh-now-serving-name">
+                      {nowServing.isAppointment ? nowServing.ref : "Walk-in"}
                     </div>
-                    <span className="pc-now-serving-badge">
-                      {minWait} min
-                    </span>
+                    <div className="wh-now-serving-service">
+                      {nowServing.isAppointment ? "Appointment" : "Walk-in"}
+                    </div>
                   </div>
+                  <span className="wh-wait-badge">{minWait} min</span>
+                  <Button variant="primary" size="md">Service complete</Button>
                 </div>
               )}
 
               {/* ── Waiting list rows ── */}
               {waitingList.length > 0 && (
-                <div className="pc-bk-list">
+                <div className="wh-bookings-list">
                   {waitingList.map((entry, i) => {
-                    const pos = i + 1; // position in waiting list (1-based)
+                    const pos = i + 1;
                     const eta = (pos + 1) * minWait;
                     const etaLabel =
                       eta >= 60
-                        ? `~${Math.round(eta / 60)} hr ${eta % 60 > 0 ? `${eta % 60} min` : ""}`.trim()
+                        ? `~${Math.round(eta / 60)} hr`
                         : `~${eta} min`;
                     return (
-                      <div key={i} className="pc-bk-entry">
-                        {/* Position badge */}
-                        <span className="pc-entry-pos">{pos}</span>
-                        {/* Avatar */}
-                        <span
-                          className="pc-entry-avatar"
-                          style={{ background: avatarColor(entry.ref || String(i)) }}
-                        >
-                          {initials(entry.ref, i + 1)}
-                        </span>
-                        {/* Name + service */}
-                        <div className="pc-entry-body">
-                          <div className="pc-entry-name">
+                      <div key={i} className="wh-booking-row">
+                        <span className="wh-token-chip">{token(i + 1)}</span>
+                        <Avatar variant="brand" initial={initials(entry.ref, i + 1)} size={32} />
+                        <div className="wh-booking-info">
+                          <div className="wh-booking-name">
                             {entry.isAppointment ? entry.ref : "Walk-in"}
-                            <span className="pc-entry-token">{token(i + 1)}</span>
                           </div>
-                          <div className="pc-entry-service">
+                          <div className="wh-booking-service">
                             {entry.isAppointment ? "Appointment" : "Walk-in"}
                           </div>
                         </div>
-                        {/* ETA + Call */}
-                        <div className="pc-entry-right">
-                          <span className="pc-entry-eta">{etaLabel}</span>
-                          <ServiceCompleteDialog
-                            tenantId={tenantId}
-                            branchId={resolvedBranch.id}
-                            editable={editable}
-                          />
-                        </div>
-                        <button
-                          type="button"
-                          className="pc-entry-more"
-                          aria-label="More options"
-                        >
-                          <MoreVertical size={18} strokeWidth={1.6} />
-                        </button>
+                        <span className="wh-wait-time">{etaLabel}</span>
+                        <Button variant="secondary" size="sm">Call</Button>
                       </div>
                     );
                   })}
