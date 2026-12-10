@@ -8,10 +8,12 @@ export interface DashboardStats {
   shopStatus: "open" | "closed";
   reopenAt: Date | null;
   closedReason: string;
-  queueWaiting: number;
+  bookingsWaiting: number;
   customersServedToday: number;
   todaySales: Decimal;
   pageViewsToday: number;
+  todayAppointmentCount: number;
+  upcomingAppointmentCount: number;
   recentActivity: {
     id: string;
     kind: string;
@@ -19,7 +21,7 @@ export interface DashboardStats {
     createdAt: Date;
   }[];
   // Current queue entries with appointment/walk-in distinction
-  queueEntries: { ref: string; isAppointment: boolean }[];
+  bookingsEntries: { ref: string; isAppointment: boolean }[];
 }
 
 export interface AnalyticsData {
@@ -89,7 +91,7 @@ export async function dashboardStats(
   const todayStart = new Date(`${today}T00:00:00`);
   const todayEnd = new Date(`${today}T23:59:59.999`);
 
-  const [shopState, allTodayEvents, pageView, recentActivity] =
+  const [shopState, allTodayEvents, pageView, recentActivity, todayApptCount, upcomingApptCount] =
     await Promise.all([
       txOrDb.shopState.findUnique({
         where: { tenantId_branchId: { tenantId, branchId } },
@@ -111,6 +113,22 @@ export async function dashboardStats(
         orderBy: { createdAt: "desc" },
         take: 10,
       }),
+      txOrDb.appointment.count({
+        where: {
+          tenantId,
+          branchId,
+          appointmentDate: today,
+          status: { notIn: ["CANCELLED", "NO_SHOW"] },
+        },
+      }),
+      txOrDb.appointment.count({
+        where: {
+          tenantId,
+          branchId,
+          appointmentDate: { gt: today },
+          status: "CONFIRMED",
+        },
+      }),
     ]);
 
   const completions = allTodayEvents.filter(
@@ -122,7 +140,7 @@ export async function dashboardStats(
   const netAdditions = allTodayEvents
     .filter((e) => e.kind !== "service_complete")
     .reduce((sum, e) => sum + (e.quantity ?? 1), 0);
-  const queueWaiting = Math.max(0, netAdditions - served);
+  const bookingsWaiting = Math.max(0, netAdditions - served);
 
   const todaySales = completions.reduce(
     (sum, e) => sum.plus(e.amountPaid ?? 0),
@@ -132,30 +150,32 @@ export async function dashboardStats(
   // Build queue entries in FIFO order: each unserviced customer_in event
   // becomes one entry. Served completions remove from the front.
   const additionEvents = allTodayEvents.filter((e) => e.kind !== "service_complete");
-  const queueEntries: { ref: string; isAppointment: boolean }[] = [];
+  const bookingsEntries: { ref: string; isAppointment: boolean }[] = [];
   for (const e of additionEvents) {
     for (let i = 0; i < (e.quantity ?? 1); i++) {
-      queueEntries.push({ ref: e.ref || "", isAppointment: !!(e.ref && e.ref.length === 8) });
+      bookingsEntries.push({ ref: e.ref || "", isAppointment: !!(e.ref && e.ref.length === 8) });
     }
   }
   // Remove completed entries from front
-  const activeEntries = queueEntries.slice(served);
+  const activeEntries = bookingsEntries.slice(served);
 
   return {
     shopStatus: (shopState?.status ?? "closed") as "open" | "closed",
     reopenAt: shopState?.reopenAt ?? null,
     closedReason: shopState?.closedReason ?? "",
-    queueWaiting,
+    bookingsWaiting,
     customersServedToday: served,
     todaySales,
     pageViewsToday: pageView?.count ?? 0,
+    todayAppointmentCount: todayApptCount,
+    upcomingAppointmentCount: upcomingApptCount,
     recentActivity: recentActivity.map((a) => ({
       id: a.id,
       kind: a.kind,
       detail: a.detail,
       createdAt: a.createdAt,
     })),
-    queueEntries: activeEntries,
+    bookingsEntries: activeEntries,
   };
 }
 
@@ -309,7 +329,124 @@ function buildChart(
     .map(([y, v]) => ({ label: String(y), ...v }));
 }
 
-// ─── Today's Appointments ─────────────────────────────────────────────────────
+// ─── All Activity (for the Activity page) ────────────────────────────────────
+
+export type ActivityCategory = "all" | "shop" | "customers" | "bookings";
+
+export interface ActivityRow {
+  id: string;
+  kind: string;
+  detail: string;
+  amount: Decimal | null;
+  createdAt: Date;
+}
+
+/**
+ * Returns activity events filtered by optional date range and category.
+ * - category "shop"      → shop_opened / shop_closed
+ * - category "customers" → customer_in / service_complete / queue_adjust
+ * - category "bookings"  → appointment_* kinds
+ * - category "all"       → everything
+ * dateFrom / dateTo are ISO date strings "YYYY-MM-DD"
+ */
+export async function allActivityRows(
+  txOrDb: Tx | typeof db,
+  tenantId: string,
+  branchId: string,
+  opts: {
+    category?: ActivityCategory;
+    dateFrom?: string;   // "YYYY-MM-DD"
+    dateTo?: string;     // "YYYY-MM-DD"
+    take?: number;
+    skip?: number;
+  } = {},
+): Promise<{ rows: ActivityRow[]; total: number }> {
+  const { category = "all", dateFrom, dateTo, take = 50, skip = 0 } = opts;
+
+  // ── kind filter ──
+  const shopKinds      = ["shop_opened", "shop_closed"];
+  const customerKinds  = ["customer_in", "service_complete", "queue_adjust", "page_view"];
+  const bookingKinds   = ["appointment_created", "appointment_confirmed",
+                          "appointment_cancelled", "appointment_arrived",
+                          "appointment_completed", "appointment_no_show"];
+  let kindFilter: string[] | undefined;
+  if (category === "shop")      kindFilter = shopKinds;
+  if (category === "customers") kindFilter = customerKinds;
+  if (category === "bookings")  kindFilter = bookingKinds;
+
+  // ── date range ──
+  const tz = "Asia/Dubai";
+  const fromDate = dateFrom
+    ? new Date(new Date(`${dateFrom}T00:00:00`).toLocaleString("en-US", { timeZone: tz }))
+    : undefined;
+  const toDate = dateTo
+    ? new Date(new Date(`${dateTo}T23:59:59.999`).toLocaleString("en-US", { timeZone: tz }))
+    : undefined;
+  const createdAt: { gte?: Date; lte?: Date } = {};
+  if (fromDate) createdAt.gte = fromDate;
+  if (toDate)   createdAt.lte = toDate;
+
+  const where = {
+    tenantId,
+    branchId,
+    ...(kindFilter ? { kind: { in: kindFilter } } : {}),
+    ...(Object.keys(createdAt).length ? { createdAt } : {}),
+  };
+
+  // Count + fetch in parallel
+  const [total, events] = await Promise.all([
+    txOrDb.activityEvent.count({ where }),
+    txOrDb.activityEvent.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take,
+      skip,
+    }),
+  ]);
+
+  // Also pull service_complete revenue from queueEvent for "customers" / "all"
+  const rows: ActivityRow[] = [];
+
+  if (category === "all" || category === "customers") {
+    // Merge in financial events (service_complete with amount)
+    const finWhere = {
+      tenantId,
+      branchId,
+      kind: "service_complete",
+      ...(Object.keys(createdAt).length ? { createdAt } : {}),
+    };
+    const finEvents = await txOrDb.queueEvent.findMany({
+      where: finWhere,
+      orderBy: { createdAt: "desc" },
+      take: take + skip,
+    });
+    for (const e of finEvents) {
+      rows.push({
+        id: `q_${e.id}`,
+        kind: "service_complete",
+        detail: `₹${Number(e.amountPaid ?? 0).toLocaleString("en-AE")} collected${e.ref ? ` (ref ${e.ref})` : ""}`,
+        amount: e.amountPaid ? new Decimal(e.amountPaid.toString()) : null,
+        createdAt: e.createdAt,
+      });
+    }
+  }
+
+  for (const e of events) {
+    // Don't double-add service_complete from activityEvent if we pulled from queueEvent
+    if ((category === "all" || category === "customers") && e.kind === "service_complete") continue;
+    rows.push({
+      id: e.id,
+      kind: e.kind,
+      detail: e.detail,
+      amount: null,
+      createdAt: e.createdAt,
+    });
+  }
+
+  rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return { rows: rows.slice(skip, skip + take), total };
+}
+
 
 export interface AppointmentSummary {
   id: string;

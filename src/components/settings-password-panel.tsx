@@ -40,7 +40,7 @@ export function PasswordPanel({ tenantId, email, operate }: { tenantId: string; 
       <div className="fr-section">
         <p className="fr-section-title">Change password</p>
         <form onSubmit={handleSubmit}>
-          <div className="fr-row fr-row--single" style={{ maxWidth: 420 }}>
+          <div className="fr-row fr-row--single" style={{ maxWidth: "100%", width: "100%" }}>
             <div className="fr-field">
               <label className="fr-label fr-label--req">Current password</label>
               <input className="fr-control" type="password" value={current} onChange={e => setCurrent(e.target.value)} autoComplete="current-password" required />

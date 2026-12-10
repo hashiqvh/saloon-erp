@@ -46,15 +46,11 @@ export function CustomerInForm({
     >
       <button
         type="submit"
-        className="pc-quick-btn"
         disabled={pending || !editable}
-        style={{ width: "100%" }}
+        className="pc-cta-btn"
       >
-        <span className="pc-quick-btn-icon">+</span>
-        <span className="pc-quick-btn-label">
-          {pending ? "Adding…" : "Customer In"}
-        </span>
-        <span className="pc-quick-btn-sub">Add a walk-in</span>
+        <span aria-hidden="true">+</span>
+        {pending ? "Adding…" : "Customer In"}
       </button>
       {state.error && (
         <p role="alert" style={{ fontSize: 11, color: "red", marginTop: 4 }}>

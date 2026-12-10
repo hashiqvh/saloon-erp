@@ -14,6 +14,12 @@ export function paddlecraftLinks(tenantId: string): NavLink[] {
       icon: "home",
     },
     {
+      href: `/t/${tenantId}/paddlecraft-bookings`,
+      label: "Bookings",
+      section: "paddlecraft-bookings",
+      icon: "users",
+    },
+    {
       href: `/t/${tenantId}/paddlecraft-appointments`,
       label: "Appointments",
       section: "paddlecraft-appointments",
@@ -24,12 +30,6 @@ export function paddlecraftLinks(tenantId: string): NavLink[] {
       label: "Analytics",
       section: "paddlecraft-analytics",
       icon: "chart",
-    },
-    {
-      href: `/t/${tenantId}/paddlecraft-ledger`,
-      label: "Ledger",
-      section: "paddlecraft-ledger",
-      icon: "book",
     },
     {
       href: `/t/${tenantId}/paddlecraft-settings`,

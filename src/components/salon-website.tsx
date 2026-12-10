@@ -57,7 +57,7 @@ interface Tenant {
 }
 interface Queue {
   status: string;
-  queueWaiting: number;
+  bookingsWaiting: number;
   estimatedWaitMinutes: number;
   closedReason: string;
 }
@@ -166,7 +166,7 @@ export function SalonWebsite({
             aria-label="Salon navigation"
           >
             {[
-              ["Live queue", "home"],
+              ["Live bookings", "home"],
               ["Services", "services"],
               ["Opening hours", "hours"],
               ["Contact", "contact"],
@@ -194,7 +194,7 @@ export function SalonWebsite({
               </select>
             </label>
           )}
-          <section aria-label="Live queue">
+          <section aria-label="Live bookings">
             <div className={styles.statusRow}>
               <span
                 className={`${styles.status} ${queue?.status === "open" && !error ? styles.open : ""}`}
@@ -223,7 +223,7 @@ export function SalonWebsite({
                   <Users size={23} />
                   <span>
                     <strong>
-                      {error || !queue ? "—" : queue.queueWaiting}
+                      {error || !queue ? "—" : queue.bookingsWaiting}
                     </strong>
                     <small>People waiting</small>
                   </span>

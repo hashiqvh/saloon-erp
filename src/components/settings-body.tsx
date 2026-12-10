@@ -9,6 +9,7 @@ import { PasswordPanel } from "./settings-password-panel";
 import type { operate } from "@/app/operations-actions";
 import type { AppearancePicker } from "./appearance-picker";
 import type { Form } from "./form";
+import { Switch } from "@heroui/react";
 
 type Op = typeof operate;
 
@@ -46,15 +47,21 @@ function NavIcon({ d }: { d: string }) {
 }
 
 const SECTIONS = [
-  { id: "profile",   label: "Salon profile",      icon: <NavIcon d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> },
-  { id: "business",  label: "Business Settings",  icon: <NavIcon d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5v7l4 2" /> },
-  { id: "booking",   label: "Booking Settings",   icon: <NavIcon d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z" /> },
-  { id: "services",  label: "Services",           icon: <NavIcon d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /> },
-  { id: "staff",     label: "Staff",              icon: <NavIcon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm10 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /> },
-  { id: "appearance",label: "Appearance",         icon: <NavIcon d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10" /> },
-  { id: "whatsapp",  label: "WhatsApp",           icon: <NavIcon d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /> },
-  { id: "public",    label: "Public app",         icon: <NavIcon d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 0-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1m6 0h-6" /> },
-  { id: "account",   label: "Account",            icon: <NavIcon d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM6 20v-1a6 6 0 0 1 12 0v1" /> },
+  { id: "profile",    label: "Salon profile",     icon: <NavIcon d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,                                                                              group: "general" },
+  { id: "business",   label: "Business",          icon: <NavIcon d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5m-4 0h4" />,  group: "shop", subtitle: "Branches & hours" },
+  { id: "booking",    label: "Opening hours",     icon: <NavIcon d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,                                                                                   group: "shop", subtitle: "Mon-Sat, 9AM – 9PM" },
+  { id: "services",   label: "Services & prices", icon: <NavIcon d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9l2 2 4-4" />, group: "shop" },
+  { id: "staff",      label: "Staff",             icon: <NavIcon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm10 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />, group: "shop", subtitle: "3 members" },
+  { id: "walk-ins",   label: "Auto accept walk-ins", icon: <NavIcon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />,                                             group: "queue", hasToggle: true, toggleDefault: true },
+  { id: "avg-svc",    label: "Average service time", icon: <NavIcon d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,                                                                               group: "queue", subtitle: "20 min" },
+  { id: "sms",        label: "Customer SMS alerts",  icon: <NavIcon d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,                                                           group: "queue", hasToggle: true, toggleDefault: true },
+  { id: "appearance", label: "Notifications",        icon: <NavIcon d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" />,                                                   group: "app" },
+  { id: "language",   label: "Language",             icon: <NavIcon d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" />, group: "app", subtitle: "English" },
+  { id: "hide-sales", label: "Hide sales on home",   icon: <NavIcon d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />, group: "app", hasToggle: true, toggleDefault: true },
+  { id: "help",       label: "Help & support",       icon: <NavIcon d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" />,   group: "app" },
+  { id: "whatsapp",   label: "WhatsApp",          icon: <NavIcon d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,                                                             group: "general" },
+  { id: "public",     label: "Public website",    icon: <NavIcon d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" />, group: "general" },
+  { id: "account",    label: "Account & security",icon: <NavIcon d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM6 20v-1a6 6 0 0 1 12 0v1" />,                                                               group: "general" },
 ];
 
 export function SettingsBody({
@@ -87,7 +94,7 @@ export function SettingsBody({
   const defaultBranchId = branches[0]?.id ?? "";
 
   return (
-    <SettingsShell sections={SECTIONS} defaultSection="profile">
+    <SettingsShell sections={SECTIONS} defaultSection="profile" userEmail={userEmail} userName={tenant.name} tenantName={tenant.name}>
       {(active) => (
         <>
           {active === "profile" && (
@@ -112,7 +119,7 @@ export function SettingsBody({
             />
           )}
 
-          {active === "booking" && (
+          {(active === "booking" || active === "avg-svc") && (
             <BookingSettingsPanel
               tenantId={tenantId}
               branches={branches}
@@ -140,7 +147,7 @@ export function SettingsBody({
             />
           )}
 
-          {active === "appearance" && (
+          {(active === "appearance" || active === "walk-ins" || active === "sms" || active === "hide-sales" || active === "notifications" || active === "language" || active === "help") && (
             <div>
               <div className="fr-page-head">
                 <div>
@@ -328,14 +335,14 @@ function BookingSettingsPanel({
   const [activeBranchId, setActiveBranchId] = useState(defaultBranchId);
   const existing = bookingSettings.find((b) => b.branchId === activeBranchId);
 
-  const [onlineEnabled, setOnlineEnabled] = useState(existing?.onlineBookingEnabled ?? true);
-  const [advanceDays, setAdvanceDays] = useState(String(existing?.advanceDays ?? 7));
-  const [sameDay, setSameDay] = useState(existing?.sameDayEnabled ?? true);
-  const [slotInterval, setSlotInterval] = useState(String(existing?.slotIntervalMinutes ?? 30));
-  const [buffer, setBuffer] = useState(String(existing?.bufferMinutes ?? 5));
-  const [autoConfirm, setAutoConfirm] = useState(existing?.autoConfirm ?? true);
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [onlineEnabled, setOnlineEnabled]   = useState(existing?.onlineBookingEnabled ?? true);
+  const [advanceDays,   setAdvanceDays]     = useState(String(existing?.advanceDays ?? 7));
+  const [sameDay,       setSameDay]         = useState(existing?.sameDayEnabled ?? true);
+  const [slotInterval,  setSlotInterval]    = useState(String(existing?.slotIntervalMinutes ?? 30));
+  const [buffer,        setBuffer]          = useState(String(existing?.bufferMinutes ?? 5));
+  const [autoConfirm,   setAutoConfirm]     = useState(existing?.autoConfirm ?? true);
+  const [saving,        setSaving]          = useState(false);
+  const [msg,           setMsg]             = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   function handleBranchChange(bid: string) {
     setActiveBranchId(bid);
@@ -350,8 +357,7 @@ function BookingSettingsPanel({
   }
 
   async function save() {
-    setSaving(true);
-    setMsg(null);
+    setSaving(true); setMsg(null);
     const f = new FormData();
     f.append("tenantId", tenantId);
     f.append("op", "bookingSettings.save");
@@ -368,112 +374,130 @@ function BookingSettingsPanel({
     else setMsg({ kind: "err", text: "error" in result ? (result as { error: string }).error : "Save failed" });
   }
 
-  const toggleStyle = (active: boolean): React.CSSProperties => ({
-    display: "inline-flex", alignItems: "center", gap: 8, cursor: "pointer",
-    padding: "8px 14px", borderRadius: 8,
-    border: `1.5px solid ${active ? "var(--brand, #34363a)" : "#d6d3d1"}`,
-    background: active ? "var(--brand, #34363a)" : "#fff",
-    color: active ? "#fff" : "#57534e", fontWeight: 600, fontSize: 13,
-    fontFamily: "inherit", transition: "all 0.15s",
-  });
-
   return (
-    <div>
-      <div className="fr-page-head">
-        <div>
-          <h2 className="fr-page-head-title">Booking Settings</h2>
-          <p className="fr-page-head-sub">Configure online appointment booking for each branch</p>
-        </div>
-      </div>
-
+    <div className="bs-panel">
       {/* Branch tabs */}
       {branches.length > 1 && (
-        <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
+        <div className="biz-branch-tabs" style={{ marginBottom: 16 }}>
           {branches.map((b) => (
             <button
               key={b.id}
               type="button"
+              className={`biz-branch-tab${activeBranchId === b.id ? " biz-branch-tab--active" : ""}`}
               onClick={() => handleBranchChange(b.id)}
-              style={{
-                padding: "7px 14px", borderRadius: 8, fontFamily: "inherit",
-                fontSize: 13, fontWeight: 600, cursor: "pointer",
-                border: `1.5px solid ${activeBranchId === b.id ? "var(--brand)" : "var(--line)"}`,
-                background: activeBranchId === b.id ? "var(--brand)" : "var(--surface)",
-                color: activeBranchId === b.id ? "#fff" : "var(--muted)",
-              }}
             >
-              {b.name}
+              <span className="biz-branch-tab-name">{b.name}</span>
             </button>
           ))}
         </div>
       )}
 
-      <div className="fr-section">
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, maxWidth: 560 }}>
-          {/* Online booking toggle */}
-          <div className="fr-field" style={{ gridColumn: "1 / -1" }}>
-            <span className="fr-label">Online booking</span>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button type="button" style={toggleStyle(onlineEnabled)} onClick={() => setOnlineEnabled(true)}>
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: onlineEnabled ? "#4ade80" : "rgba(255,255,255,0.4)", display: "inline-block" }} />
-                Enabled
-              </button>
-              <button type="button" style={toggleStyle(!onlineEnabled)} onClick={() => setOnlineEnabled(false)}>
-                Disabled
-              </button>
-            </div>
+      {/* ── Online booking ── */}
+      <div className="bs-card">
+        <div className="bs-row">
+          <div className="bs-row-info">
+            <span className="bs-row-label">Online booking</span>
+            <span className="bs-row-sub">Accept bookings from the public page</span>
           </div>
-
-          {/* Advance window */}
-          <div className="fr-field">
-            <label className="fr-label" htmlFor="bs-advance">Advance booking window (days)</label>
-            <input id="bs-advance" className="fr-input" type="number" min="1" max="60" value={advanceDays} onChange={(e) => setAdvanceDays(e.target.value)} />
-          </div>
-
-          {/* Same-day */}
-          <div className="fr-field">
-            <span className="fr-label">Same-day booking</span>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button type="button" style={toggleStyle(sameDay)} onClick={() => setSameDay(true)}>On</button>
-              <button type="button" style={toggleStyle(!sameDay)} onClick={() => setSameDay(false)}>Off</button>
-            </div>
-          </div>
-
-          {/* Slot interval */}
-          <div className="fr-field">
-            <label className="fr-label" htmlFor="bs-slot">Slot interval (minutes)</label>
-            <select id="bs-slot" className="fr-input" value={slotInterval} onChange={(e) => setSlotInterval(e.target.value)}>
-              <option value="15">15 min</option>
-              <option value="30">30 min</option>
-              <option value="60">60 min</option>
-            </select>
-          </div>
-
-          {/* Buffer */}
-          <div className="fr-field">
-            <label className="fr-label" htmlFor="bs-buffer">Buffer between appointments (minutes)</label>
-            <input id="bs-buffer" className="fr-input" type="number" min="0" max="60" value={buffer} onChange={(e) => setBuffer(e.target.value)} />
-          </div>
-
-          {/* Auto-confirm */}
-          <div className="fr-field" style={{ gridColumn: "1 / -1" }}>
-            <span className="fr-label">Booking confirmation</span>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button type="button" style={toggleStyle(autoConfirm)} onClick={() => setAutoConfirm(true)}>Automatic</button>
-              <button type="button" style={toggleStyle(!autoConfirm)} onClick={() => setAutoConfirm(false)}>Manual</button>
-            </div>
-          </div>
+          <Switch
+            isSelected={onlineEnabled}
+            onChange={setOnlineEnabled}
+            aria-label="Online booking"
+            className="wh-switch"
+          >
+            <Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content>
+          </Switch>
         </div>
-
-        {msg && (
-          <div className={`fr-alert fr-alert--${msg.kind === "ok" ? "success" : "error"}`} style={{ maxWidth: 560, marginTop: 16 }}>
-            {msg.text}
-          </div>
-        )}
-        <button className="fr-btn" onClick={save} disabled={saving} style={{ marginTop: 16 }}>
-          {saving ? "Saving…" : "Save booking settings"}
-        </button>
       </div>
+
+      {/* ── Same-day booking ── */}
+      <div className="bs-card">
+        <div className="bs-row">
+          <div className="bs-row-info">
+            <span className="bs-row-label">Same-day booking</span>
+            <span className="bs-row-sub">Allow bookings for today</span>
+          </div>
+          <Switch
+            isSelected={sameDay}
+            onChange={setSameDay}
+            aria-label="Same-day booking"
+            className="wh-switch"
+          >
+            <Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content>
+          </Switch>
+        </div>
+      </div>
+
+      {/* ── Booking confirmation ── */}
+      <div className="bs-card">
+        <div className="bs-row">
+          <div className="bs-row-info">
+            <span className="bs-row-label">Auto-confirm bookings</span>
+            <span className="bs-row-sub">Approve walk-ins automatically</span>
+          </div>
+          <Switch
+            isSelected={autoConfirm}
+            onChange={setAutoConfirm}
+            aria-label="Auto-confirm bookings"
+            className="wh-switch"
+          >
+            <Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content>
+          </Switch>
+        </div>
+      </div>
+
+      {/* ── Advance booking window ── */}
+      <div className="bs-card">
+        <span className="bs-card-label">Advance booking window</span>
+        <div className="bs-pill-row">
+          {["1","3","7","14","30"].map((d) => (
+            <button
+              key={d}
+              type="button"
+              className={`bs-pill${advanceDays === d ? " bs-pill--active" : ""}`}
+              onClick={() => setAdvanceDays(d)}
+            >{d} day{d !== "1" ? "s" : ""}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Slot interval ── */}
+      <div className="bs-card">
+        <span className="bs-card-label">Slot interval</span>
+        <div className="bs-pill-row">
+          {[["15","15 min"],["30","30 min"],["60","1 hour"]].map(([v,l]) => (
+            <button
+              key={v}
+              type="button"
+              className={`bs-pill${slotInterval === v ? " bs-pill--active" : ""}`}
+              onClick={() => setSlotInterval(v)}
+            >{l}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Buffer between appointments ── */}
+      <div className="bs-card">
+        <span className="bs-card-label">Buffer between appointments</span>
+        <div className="bs-pill-row">
+          {[["0","None"],["5","5 min"],["10","10 min"],["15","15 min"]].map(([v,l]) => (
+            <button
+              key={v}
+              type="button"
+              className={`bs-pill${buffer === v ? " bs-pill--active" : ""}`}
+              onClick={() => setBuffer(v)}
+            >{l}</button>
+          ))}
+        </div>
+      </div>
+
+      {msg && (
+        <div className={`bs-msg bs-msg--${msg.kind}`}>{msg.text}</div>
+      )}
+
+      <button className="bs-save-btn" onClick={save} disabled={saving}>
+        {saving ? "Saving…" : "Save settings"}
+      </button>
     </div>
   );
 }

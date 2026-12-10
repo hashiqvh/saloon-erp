@@ -2,6 +2,7 @@ import { tenantAccess } from "@/lib/auth";
 import { AppointmentActionButtons, StatusBadge } from "./appointments-action-buttons";
 import type { AppointmentStatus } from "./appointments-action-buttons";
 import Link from "next/link";
+import { AppointmentFilters } from "./appointment-filters";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -65,18 +66,10 @@ function AppointmentCard({
   const services = [...appt.services].sort((a, b) => a.displayOrder - b.displayOrder);
   return (
     <div
-      style={{
-        background: "var(--surface, #fff)",
-        border: "1px solid var(--line, #e5e7eb)",
-        borderRadius: 14,
-        padding: "18px 20px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-      }}
+      className="pc-appt-card"
     >
       {/* Header row */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+      <div className="pc-appt-card-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <span style={{ fontWeight: 700, fontSize: 15, color: "var(--ink, #1c1917)" }}>{appt.customerName}</span>
@@ -86,7 +79,7 @@ function AppointmentCard({
             {appt.customerPhone} · Ref: <strong>{appt.bookingRef}</strong>
           </div>
         </div>
-        <div style={{ textAlign: "right", flexShrink: 0 }}>
+        <div className="pc-appt-card-meta" style={{ textAlign: "right", flexShrink: 0 }}>
           <div style={{ fontWeight: 700, fontSize: 14, color: "var(--ink, #1c1917)" }}>
             {fmtDate(appt.appointmentDate)} · {fmtTime(appt.startTime)}
           </div>
@@ -98,7 +91,7 @@ function AppointmentCard({
       </div>
 
       {/* Services */}
-      <div style={{ background: "var(--surface-gray, #fafaf9)", borderRadius: 8, padding: "10px 12px" }}>
+      <div className="pc-appt-services" style={{ background: "var(--surface-gray, #fafaf9)", borderRadius: 8, padding: "10px 12px" }}>
         {services.map((s, i) => (
           <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "2px 0" }}>
             <span style={{ color: "var(--ink, #1c1917)" }}>{s.serviceNameSnapshot}</span>
@@ -120,13 +113,15 @@ function AppointmentCard({
       )}
 
       {/* Actions */}
-      <AppointmentActionButtons
-        appointmentId={appt.id}
-        tenantId={tenantId}
-        branchId={appt.branchId || defaultBranchId}
-        status={appt.status as AppointmentStatus}
-        totalAmount={appt.totalAmount}
-      />
+      <div className="pc-appt-card-actions">
+        <AppointmentActionButtons
+          appointmentId={appt.id}
+          tenantId={tenantId}
+          branchId={appt.branchId || defaultBranchId}
+          status={appt.status as AppointmentStatus}
+          totalAmount={appt.totalAmount}
+        />
+      </div>
     </div>
   );
 }
@@ -137,10 +132,16 @@ export async function PaddlecraftAppointments({
   tenantId,
   tab = "today",
   branchId: branchParam,
+  search,
+  statusFilter,
+  dateFilter,
 }: {
   tenantId: string;
   tab?: string;
   branchId?: string;
+  search?: string;
+  statusFilter?: string;
+  dateFilter?: string;
 }) {
   const data = await tenantAccess(
     tenantId,
@@ -165,26 +166,42 @@ export async function PaddlecraftAppointments({
       const today = todayStr();
       const tomorrow = tomorrowStr();
 
-      let dateFilter: { gte?: string; lte?: string; equals?: string } = {};
-      let statusFilter: string[] | undefined;
+      let dateWhere: { equals?: string; gte?: string } = {};
+      let statusWhere: string[] | undefined;
 
       if (tab === "today") {
-        dateFilter = { equals: today };
+        dateWhere = { equals: today };
       } else if (tab === "upcoming") {
-        dateFilter = { gte: tomorrow };
-        statusFilter = ["CONFIRMED", "ARRIVED", "WAITING"];
+        dateWhere = { gte: tomorrow };
+        statusWhere = ["CONFIRMED", "ARRIVED", "WAITING"];
       } else {
         // history
-        statusFilter = ["COMPLETED", "CANCELLED", "NO_SHOW"];
+        statusWhere = ["COMPLETED", "CANCELLED", "NO_SHOW"];
       }
+
+      // User-supplied overrides
+      if (statusFilter) statusWhere = [statusFilter];
+      if (dateFilter && tab === "history") dateWhere = { equals: dateFilter };
+
+      // Search: OR across customerName / customerPhone
+      const searchWhere = search?.trim()
+        ? {
+            OR: [
+              { customerName: { contains: search.trim(), mode: "insensitive" as const } },
+              { customerPhone: { contains: search.trim(), mode: "insensitive" as const } },
+              { bookingRef: { contains: search.trim().toUpperCase(), mode: "insensitive" as const } },
+            ],
+          }
+        : {};
 
       const appointments = await tx.appointment.findMany({
         where: {
           tenantId,
           branchId: resolvedBranchId || undefined,
-          ...(dateFilter.equals ? { appointmentDate: dateFilter.equals } : {}),
-          ...(dateFilter.gte ? { appointmentDate: { gte: dateFilter.gte } } : {}),
-          ...(statusFilter ? { status: { in: statusFilter } } : {}),
+          ...(dateWhere.equals ? { appointmentDate: dateWhere.equals } : {}),
+          ...(dateWhere.gte ? { appointmentDate: { gte: dateWhere.gte } } : {}),
+          ...(statusWhere ? { status: { in: statusWhere } } : {}),
+          ...searchWhere,
         },
         orderBy: [{ appointmentDate: "asc" }, { startTime: "asc" }],
         take: 100,
@@ -256,6 +273,38 @@ export async function PaddlecraftAppointments({
 
   const { branches, resolvedBranchId, summary, appointments } = data;
   const defaultBranchId = branches[0]?.id ?? "";
+
+  /* ── 7-day strip helpers ─────────────────────────────────────────── */
+  function getWeekDays() {
+    const days: { dayName: string; date: number; dateStr: string }[] = [];
+    const today = new Date();
+    const todayDow = today.getDay(); // 0=Sun
+    // Find the most recent Mon
+    const mondayOffset = todayDow === 0 ? -6 : 1 - todayDow;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + mondayOffset + i);
+      days.push({
+        dayName: d.toLocaleDateString("en-AE", { weekday: "short", timeZone: "Asia/Dubai" }).slice(0, 3),
+        date: d.getDate(),
+        dateStr: d.toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" }),
+      });
+    }
+    return days;
+  }
+  const weekDays = getWeekDays();
+  const todayDateStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" });
+  // selectedDate defaults to today (from dateFilter or tab === "today")
+  const selectedDate = (tab === "today" || !dateFilter) ? todayDateStr : (dateFilter ?? todayDateStr);
+  // Which days have appointments
+  const datesWithAppts = new Set(appointments.map((a) => a.appointmentDate));
+
+  /* ── Free slot rows (2 static rows for today, shown when tab=today) ─ */
+  const freeSlots = tab === "today" ? [
+    { time: "6:00\nPM" },
+    { time: "7:30\nPM" },
+  ] : [];
+
   const tabs = [
     { id: "today", label: "Today" },
     { id: "upcoming", label: "Upcoming" },
@@ -263,90 +312,226 @@ export async function PaddlecraftAppointments({
   ];
 
   return (
-    <div>
-      {/* Page header */}
-      <div className="fr-page-head">
+    <div className="pc-appt-page">
+
+      {/* ══════════════════════════════════════════════════════════
+          MOBILE PAGE HEADER: 'Appointments' h1 + calendar + '+ New'
+      ══════════════════════════════════════════════════════════ */}
+      <div className="pc-appt-toprow">
+        <h1 className="pc-appt-title">Appointments</h1>
+        <div className="pc-appt-toprow-actions">
+          <button type="button" className="pc-appt-cal-btn" aria-label="Calendar view">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </button>
+          <Link
+            href={`/t/${tenantId}/paddlecraft-appointments?tab=today&new=1${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
+            className="pc-appt-new-btn"
+          >
+            + New
+          </Link>
+        </div>
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════
+          DESKTOP header (hidden on mobile)
+      ══════════════════════════════════════════════════════════ */}
+      <div className="fr-page-head pc-appt-desktop-head">
         <div>
           <h2 className="fr-page-head-title">Appointments</h2>
           <p className="fr-page-head-sub">Manage bookings and customer check-ins</p>
         </div>
-        {branches.length > 1 && (
-          <select
-            defaultValue={resolvedBranchId}
-            style={{ fontSize: 13, padding: "6px 10px", borderRadius: 7, border: "1px solid var(--line)", background: "var(--surface)", fontFamily: "inherit" }}
-          >
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>{b.name}</option>
-            ))}
-          </select>
-        )}
-      </div>
-
-      {/* Tab navigation */}
-      <div style={{ display: "flex", gap: 4, marginBottom: 24, borderBottom: "1px solid var(--line, #e5e7eb)", paddingBottom: 0 }}>
-        {tabs.map((t) => (
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {branches.length > 1 && (
+            <select
+              defaultValue={resolvedBranchId}
+              style={{ fontSize: 13, padding: "6px 10px", borderRadius: 7, border: "1px solid var(--pc-line,rgba(236,228,217,.9))", background: "var(--pc-surface,#fff)", color: "var(--pc-text,#17201B)", fontFamily: "inherit" }}
+            >
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>{b.name}</option>
+              ))}
+            </select>
+          )}
           <Link
-            key={t.id}
-            href={`/t/${tenantId}/paddlecraft-appointments?tab=${t.id}${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
-            style={{
-              padding: "10px 16px",
-              fontSize: 13,
-              fontWeight: 600,
-              color: tab === t.id ? "var(--brand, #34363a)" : "var(--muted, #78716c)",
-              textDecoration: "none",
-              borderBottom: tab === t.id ? "2px solid var(--brand, #34363a)" : "2px solid transparent",
-              marginBottom: -1,
-              transition: "color 0.15s",
-            }}
+            href={`/t/${tenantId}/paddlecraft-appointments?tab=today&new=1${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
+            className="pc-cta-btn"
+            style={{ textDecoration: "none" }}
           >
-            {t.label}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Appointment
           </Link>
-        ))}
+        </div>
       </div>
 
-      {/* Daily summary (Today tab only) */}
-      {tab === "today" && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 24 }}>
-          {[
-            { label: "Completed", value: summary.completed, color: "#16a34a" },
-            { label: "In Progress", value: summary.arrived, color: "#d97706" },
-            { label: "Upcoming", value: summary.upcoming, color: "#2563eb" },
-          ].map((s) => (
-            <div key={s.label} style={{
-              background: "var(--surface, #fff)", border: "1px solid var(--line, #e5e7eb)",
-              borderRadius: 12, padding: "14px 16px", textAlign: "center",
-            }}>
-              <div style={{ fontSize: 24, fontWeight: 800, color: s.color }}>{s.value}</div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted, #78716c)", marginTop: 2 }}>{s.label}</div>
-            </div>
-          ))}
+      {/* ══════════════════════════════════════════════════════════
+          7-DAY HORIZONTAL STRIP (mobile only)
+      ══════════════════════════════════════════════════════════ */}
+      <div className="pc-appt-week-strip" role="tablist" aria-label="Week navigation">
+        {weekDays.map((d) => {
+          const isToday = d.dateStr === todayDateStr;
+          const isSelected = d.dateStr === selectedDate;
+          const hasAppt = datesWithAppts.has(d.dateStr);
+          return (
+            <Link
+              key={d.dateStr}
+              href={`/t/${tenantId}/paddlecraft-appointments?tab=today&date=${d.dateStr}${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
+              role="tab"
+              aria-selected={isSelected}
+              className={`pc-appt-day-cell${isSelected ? " pc-appt-day-cell--selected" : ""}${isToday && !isSelected ? " pc-appt-day-cell--today" : ""}`}
+            >
+              <span className="pc-appt-day-name">{d.dayName}</span>
+              <span className="pc-appt-day-num">{d.date}</span>
+              {hasAppt && <span className="pc-appt-day-dot" aria-hidden="true" />}
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════
+          SUMMARY CHIPS: '3 today' + '1 pending'
+      ══════════════════════════════════════════════════════════ */}
+      {tab === "today" && (summary.total > 0 || summary.upcoming > 0) && (
+        <div className="pc-appt-chips">
+          {summary.total > 0 && (
+            <span className="pc-appt-chip pc-appt-chip--green">{summary.total} today</span>
+          )}
+          {summary.upcoming > 0 && (
+            <span className="pc-appt-chip pc-appt-chip--amber">{summary.upcoming} pending</span>
+          )}
         </div>
       )}
 
-      {/* Appointment list */}
+      {/* ══════════════════════════════════════════════════════════
+          DESKTOP: Search + filter bar + tab navigation
+      ══════════════════════════════════════════════════════════ */}
+      <div className="pc-appt-desktop-filters">
+        <AppointmentFilters
+          tab={tab}
+          search={search}
+          statusFilter={statusFilter}
+          dateFilter={dateFilter}
+          branchId={resolvedBranchId}
+        />
+        <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: "1px solid var(--line, #e5e7eb)", paddingBottom: 0 }}>
+          {tabs.map((t) => (
+            <Link
+              key={t.id}
+              href={`/t/${tenantId}/paddlecraft-appointments?tab=${t.id}${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
+              style={{
+                padding: "10px 16px", fontSize: 13, fontWeight: 600,
+                color: tab === t.id ? "var(--brand, #34363a)" : "var(--muted, #78716c)",
+                textDecoration: "none",
+                borderBottom: tab === t.id ? "2px solid var(--brand, #34363a)" : "2px solid transparent",
+                marginBottom: -1, transition: "color 0.15s",
+              }}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════
+          APPOINTMENT CARDS
+      ══════════════════════════════════════════════════════════ */}
       {appointments.length === 0 ? (
-        <div style={{
-          background: "var(--surface, #fff)", border: "1px solid var(--line, #e5e7eb)",
-          borderRadius: 14, padding: "48px 24px", textAlign: "center",
-        }}>
-          <p style={{ fontSize: 14, color: "var(--muted, #78716c)", margin: 0 }}>
+        <div className="pc-appt-empty">
+          <p>
             {tab === "today" && "No appointments for today."}
             {tab === "upcoming" && "No upcoming confirmed appointments."}
             {tab === "history" && "No appointment history yet."}
           </p>
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="pc-appt-list">
           {appointments.map((appt) => (
-            <AppointmentCard
-              key={appt.id}
-              appt={appt as AppointmentRow}
-              tenantId={tenantId}
-              defaultBranchId={defaultBranchId}
-            />
+            <div key={appt.id} className="pc-appt-card-figma">
+              {/* Time column */}
+              <div className="pc-appt-time-col">
+                {fmtTime(appt.startTime).split(" ").map((part, i) => (
+                  <span key={i}>{part}</span>
+                ))}
+              </div>
+              {/* Vertical divider */}
+              <div className="pc-appt-divider" aria-hidden="true" />
+              {/* Body */}
+              <div className="pc-appt-body">
+                <div className="pc-appt-body-top">
+                  <span className="pc-appt-cust-name">{appt.customerName}</span>
+                  <StatusBadge status={appt.status} />
+                </div>
+                <div className="pc-appt-svc-line">
+                  {appt.services.map((s) => s.serviceNameSnapshot).join(", ")}
+                </div>
+                <div className="pc-appt-dur-line">{appt.totalDuration} min</div>
+                {/* Accept / Decline for PENDING */}
+                {appt.status === "PENDING" && (
+                  <div className="pc-appt-action-row">
+                    <AppointmentActionButtons
+                      appointmentId={appt.id}
+                      tenantId={tenantId}
+                      branchId={appt.branchId || defaultBranchId}
+                      status={appt.status as AppointmentStatus}
+                      totalAmount={appt.totalAmount}
+                      compact
+                    />
+                  </div>
+                )}
+                {/* For confirmed/completed, show minimal actions */}
+                {appt.status !== "PENDING" && (
+                  <div className="pc-appt-action-row pc-appt-action-row--minimal">
+                    <AppointmentActionButtons
+                      appointmentId={appt.id}
+                      tenantId={tenantId}
+                      branchId={appt.branchId || defaultBranchId}
+                      status={appt.status as AppointmentStatus}
+                      totalAmount={appt.totalAmount}
+                      compact
+                    />
+                  </div>
+                )}
+              </div>
+              {/* Desktop full card (original) — hidden on mobile */}
+              <div className="pc-appt-desktop-card-extra" style={{ display: "none" }}>
+                <AppointmentCard
+                  appt={appt as AppointmentRow}
+                  tenantId={tenantId}
+                  defaultBranchId={defaultBranchId}
+                />
+              </div>
+            </div>
+          ))}
+
+          {/* Free slots */}
+          {freeSlots.map((slot, i) => (
+            <div key={`free-${i}`} className="pc-appt-free-slot">
+              <div className="pc-appt-time-col">
+                {slot.time.split("\n").map((part, j) => (
+                  <span key={j}>{part}</span>
+                ))}
+              </div>
+              <div className="pc-appt-divider" aria-hidden="true" />
+              <div className="pc-appt-free-label">Free slot, tap to book</div>
+              <button type="button" className="pc-appt-free-add" aria-label="Book this slot">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </div>
           ))}
         </div>
       )}
+
+      {/* Desktop: original appointment cards (full detail) */}
+      <div className="pc-appt-desktop-list">
+        {appointments.map((appt) => (
+          <AppointmentCard
+            key={appt.id}
+            appt={appt as AppointmentRow}
+            tenantId={tenantId}
+            defaultBranchId={defaultBranchId}
+          />
+        ))}
+      </div>
     </div>
   );
 }

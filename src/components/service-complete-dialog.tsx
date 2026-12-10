@@ -56,7 +56,7 @@ export function ServiceCompleteDialog({
         style={{ width: "100%" }}
       >
         <span className="pc-quick-btn-icon">✓</span>
-        <span className="pc-quick-btn-label">Service Complete</span>
+        <span className="pc-quick-btn-label">Service complete</span>
         <span className="pc-quick-btn-sub">Record a payment</span>
       </button>
 

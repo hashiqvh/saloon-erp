@@ -415,7 +415,7 @@ export async function runPaddlecraft(
       data: { tenantId, branchId, kind: "customer_in", detail: "Customer arrived" },
     });
     await audit(tx, ctx.userId, tenantId, op, branchId);
-    return { success: "Customer added to the queue." };
+    return { success: "Customer added to bookings." };
   }
 
   if (op === "queue.serviceComplete") {
@@ -440,10 +440,10 @@ export async function runPaddlecraft(
     const netAdditions = allEvents
       .filter((e) => e.kind !== "service_complete")
       .reduce((s, e) => s + (e.quantity ?? 1), 0);
-    const queueWaiting = Math.max(0, netAdditions - served);
+    const bookingsWaiting = Math.max(0, netAdditions - served);
 
-    if (queueWaiting <= 0) {
-      return { error: "Queue is empty. Add a Customer In first." };
+    if (bookingsWaiting <= 0) {
+      return { error: "No active bookings. Add a Customer In first." };
     }
 
     const ref = requestKey;
@@ -517,7 +517,7 @@ export async function runPaddlecraft(
       },
     });
     await audit(tx, ctx.userId, tenantId, op, branchId);
-    return { success: `Queue adjusted to ${newCount}.` };
+    return { success: `Bookings adjusted to ${newCount}.` };
   }
 
   // ── Booking Settings operation ─────────────────────────────────────────────

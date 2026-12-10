@@ -1,5 +1,6 @@
 "use client";
 import { useState, useActionState, startTransition, useEffect } from "react";
+import { createPortal } from "react-dom";
 import type { operate } from "@/app/operations-actions";
 
 type Op = typeof operate;
@@ -42,6 +43,8 @@ export function BusinessSettingsPanel({
   const [showAddBranch, setShowAddBranch] = useState(false);
   const [editingBranchId, setEditingBranchId] = useState<string | null>(null);
   const [confirmDeactivate, setConfirmDeactivate] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const branch = branches.find((b) => b.id === activeBranchId) ?? branches[0];
   const branchHours = hours.find((h) => h.branchId === activeBranchId);
@@ -154,33 +157,36 @@ export function BusinessSettingsPanel({
   }
 
   return (
-    <div>
-      <div className="fr-page-head">
-        <div>
-          <h2 className="fr-page-head-title">Business Settings</h2>
-          <p className="fr-page-head-sub">Branch details, operating hours, and minimum wait time</p>
-        </div>
-        <button
-          type="button"
-          className="fr-btn fr-btn--primary"
-          onClick={() => { setShowAddBranch(true); }}
-        >
+    <div className="biz-panel">
+
+      {/* "+ Add branch" portalled into the back bar right slot on mobile */}
+      {mounted && (() => {
+        const slot = document.getElementById("st-back-bar-right");
+        return slot ? createPortal(
+          <button className="st-back-bar-action" type="button" onClick={() => setShowAddBranch(true)}>+ Add branch</button>,
+          slot
+        ) : null;
+      })()}
+
+      {/* Desktop-only add button */}
+      <div className="biz-panel-header">
+        <button type="button" className="svc-add-btn" onClick={() => setShowAddBranch(true)}>
           + Add branch
         </button>
       </div>
 
-      {/* Branch tabs */}
-      {branches.length > 1 && (
-        <div className="filter-row" style={{ marginBottom: 20 }}>
+      {/* ── Branch tabs ── */}
+      {branches.length > 0 && (
+        <div className="biz-branch-tabs">
           {branches.map((b) => (
             <button
               key={b.id}
               type="button"
-              className={b.id === activeBranchId ? "filter-chip active" : "filter-chip"}
+              className={`biz-branch-tab${b.id === activeBranchId ? " biz-branch-tab--active" : ""}`}
               onClick={() => setActiveBranchId(b.id)}
             >
-              {b.name}
-              {!b.active && <span style={{ opacity: 0.5, marginLeft: 4, fontSize: 11 }}>(inactive)</span>}
+              <span className="biz-branch-tab-name">{b.name}</span>
+              {!b.active && <span className="biz-branch-tab-status">Inactive</span>}
             </button>
           ))}
         </div>
@@ -188,14 +194,14 @@ export function BusinessSettingsPanel({
 
       {branch && (
         <>
-          {/* ── Branch details ─────────────────────────────────────────────── */}
-          <div className="fr-section">
-            <div className="fr-section-head">
-              <span className="fr-section-title">Branch details</span>
+          {/* ── Branch details card ── */}
+          <div className="biz-card">
+            <div className="biz-card-head">
+              <span className="biz-card-title">Branch details</span>
               {editingBranchId !== branch.id && (
                 <button
                   type="button"
-                  className="fr-btn"
+                  className="biz-edit-btn"
                   onClick={() => {
                     setEditName(branch.name);
                     setEditAddress(branch.address);
@@ -209,126 +215,100 @@ export function BusinessSettingsPanel({
             </div>
 
             {editingBranchId === branch.id ? (
-              <div className="fr-inline-form">
+              <div className="biz-edit-form">
                 <div className="fr-row">
                   <div className="fr-field">
                     <label className="fr-label" htmlFor="edit-name">Branch name</label>
-                    <input
-                      id="edit-name"
-                      className="fr-control"
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                    />
+                    <input id="edit-name" className="fr-control" value={editName} onChange={(e) => setEditName(e.target.value)} />
                   </div>
                   <div className="fr-field">
                     <label className="fr-label" htmlFor="edit-phone">Phone</label>
-                    <input
-                      id="edit-phone"
-                      className="fr-control"
-                      type="tel"
-                      value={editPhone}
-                      onChange={(e) => setEditPhone(e.target.value)}
-                    />
+                    <input id="edit-phone" className="fr-control" type="tel" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
                   </div>
                 </div>
                 <div className="fr-row fr-row--single">
                   <div className="fr-field">
                     <label className="fr-label" htmlFor="edit-address">Address / location</label>
-                    <input
-                      id="edit-address"
-                      className="fr-control"
-                      value={editAddress}
-                      onChange={(e) => setEditAddress(e.target.value)}
-                    />
+                    <input id="edit-address" className="fr-control" value={editAddress} onChange={(e) => setEditAddress(e.target.value)} />
                   </div>
                 </div>
-                {branchEditState.error && (
-                  <p style={{ color: "#dc2626", fontSize: 12 }}>{branchEditState.error}</p>
-                )}
-                {branchEditState.success && (
-                  <p style={{ color: "#16834a", fontSize: 12 }}>{branchEditState.success}</p>
-                )}
-                <div className="fr-inline-form-actions">
-                  <button
-                    type="button"
-                    className="fr-btn fr-btn--primary"
-                    disabled={branchEditPending || !editName.trim()}
-                    onClick={submitBranchEdit}
-                  >
+                {branchEditState.error && <p className="biz-err">{branchEditState.error}</p>}
+                <div className="biz-form-actions">
+                  <button type="button" className="fr-btn fr-btn--primary" disabled={branchEditPending || !editName.trim()} onClick={submitBranchEdit}>
                     {branchEditPending ? "Saving…" : "Save"}
                   </button>
-                  <button
-                    type="button"
-                    className="fr-btn"
-                    onClick={() => setEditingBranchId(null)}
-                  >
-                    Cancel
-                  </button>
+                  <button type="button" className="fr-btn" onClick={() => setEditingBranchId(null)}>Cancel</button>
                 </div>
               </div>
             ) : (
-              <div className="fr-row">
-                <div className="fr-field">
-                  <span className="fr-label">Name</span>
-                  <span className="fr-value">{branch.name}</span>
+              <div className="biz-detail-rows">
+                <div className="biz-detail-row">
+                  <span className="biz-detail-label">Name</span>
+                  <span className="biz-detail-value">{branch.name}</span>
                 </div>
-                <div className="fr-field">
-                  <span className="fr-label">Phone</span>
-                  <span className="fr-value">{branch.phone || "—"}</span>
+                <div className="biz-detail-row">
+                  <span className="biz-detail-label">Phone</span>
+                  <span className="biz-detail-value">{branch.phone || "—"}</span>
                 </div>
-                <div className="fr-field">
-                  <span className="fr-label">Address</span>
-                  <span className="fr-value">{branch.address || "—"}</span>
+                <div className="biz-detail-row biz-detail-row--last">
+                  <span className="biz-detail-label">Address</span>
+                  <span className="biz-detail-value">{branch.address || "—"}</span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* ── Business hours ─────────────────────────────────────────────── */}
-          <div className="fr-section">
-            <div className="fr-section-head">
-              <span className="fr-section-title">Business hours</span>
-            </div>
-            <div className="fr-row">
-              <div className="fr-field">
-                <label className="fr-label" htmlFor="open-time">Opening time</label>
-                <input
-                  id="open-time"
-                  type="time"
-                  className="fr-control"
-                  value={openTime}
-                  onChange={(e) => setOpenTime(e.target.value)}
-                />
-              </div>
-              <div className="fr-field">
-                <label className="fr-label" htmlFor="close-time">Closing time</label>
-                <input
-                  id="close-time"
-                  type="time"
-                  className="fr-control"
-                  value={closeTime}
-                  onChange={(e) => setCloseTime(e.target.value)}
-                />
-              </div>
+          {/* ── Business hours card ── */}
+          <div className="biz-card">
+            <div className="biz-card-head">
+              <span className="biz-card-title">Business hours</span>
             </div>
 
-            <div className="fr-field" style={{ marginTop: 12 }}>
-              <span className="fr-label">Closed on</span>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+            {/* Time picker cards */}
+            <div className="biz-time-row">
+              <label className="biz-time-card" htmlFor="open-time">
+                <span className="biz-time-label">Opening time</span>
+                <div className="biz-time-display">
+                  <input
+                    id="open-time"
+                    type="time"
+                    className="biz-time-input"
+                    value={openTime}
+                    onChange={(e) => setOpenTime(e.target.value)}
+                  />
+                  <svg className="biz-clock-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+                  </svg>
+                </div>
+              </label>
+              <label className="biz-time-card" htmlFor="close-time">
+                <span className="biz-time-label">Closing time</span>
+                <div className="biz-time-display">
+                  <input
+                    id="close-time"
+                    type="time"
+                    className="biz-time-input"
+                    value={closeTime}
+                    onChange={(e) => setCloseTime(e.target.value)}
+                  />
+                  <svg className="biz-clock-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+                  </svg>
+                </div>
+              </label>
+            </div>
+
+            {/* Closed days */}
+            <div className="biz-days-wrap">
+              <span className="biz-days-label">Closed on</span>
+              <div className="biz-days-row">
                 {DAYS.map((d, i) => (
                   <button
                     key={d}
                     type="button"
-                    className="pc-appearance-pill"
+                    className={`biz-day-pill${closedDays.includes(i) ? " biz-day-pill--closed" : ""}`}
                     aria-pressed={closedDays.includes(i)}
                     onClick={() => toggleDay(i)}
-                    style={{
-                      padding: "6px 14px",
-                      fontSize: 13,
-                      background: closedDays.includes(i) ? "var(--brand)" : undefined,
-                      color: closedDays.includes(i) ? "var(--on-brand)" : undefined,
-                      borderColor: closedDays.includes(i) ? "var(--brand)" : undefined,
-                    }}
                   >
                     {d}
                   </button>
@@ -337,83 +317,54 @@ export function BusinessSettingsPanel({
             </div>
           </div>
 
-          {/* ── Minimum wait time ──────────────────────────────────────────── */}
-          <div className="fr-section">
-            <div className="fr-section-head">
-              <span className="fr-section-title">Minimum waiting time per person</span>
+          {/* ── Minimum wait card ── */}
+          <div className="biz-card">
+            <div className="biz-card-head">
+              <span className="biz-card-title">Minimum waiting time</span>
             </div>
-            <div className="fr-row" style={{ maxWidth: 300 }}>
-              <div className="fr-field">
-                <label className="fr-label" htmlFor="min-wait">Minutes per customer</label>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <input
-                    id="min-wait"
-                    type="number"
-                    className="fr-control"
-                    min={1}
-                    max={120}
-                    value={minWait}
-                    onChange={(e) => setMinWait(Number(e.target.value))}
-                    style={{ width: 90 }}
-                  />
-                  <span style={{ fontSize: 13, color: "var(--muted)" }}>min</span>
-                </div>
-                <span style={{ fontSize: 12, color: "var(--muted)", marginTop: 4, display: "block" }}>
-                  Used to estimate waiting time shown on the Customer App
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {hoursState.error && (
-            <p style={{ color: "#dc2626", fontSize: 12, marginTop: 4 }}>{hoursState.error}</p>
-          )}
-          {hoursState.success && (
-            <p style={{ color: "#16834a", fontSize: 12, marginTop: 4 }}>{hoursState.success}</p>
-          )}
-
-          <div style={{ marginTop: 16, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <button
-              type="button"
-              className="fr-btn fr-btn--primary"
-              disabled={hoursPending}
-              onClick={submitHours}
-            >
-              {hoursPending ? "Saving…" : "Save business settings"}
-            </button>
-
-            {/* Deactivate branch */}
-            {branch.active && (
-              confirmDeactivate === branch.id ? (
-                <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span style={{ fontSize: 13, color: "var(--muted)" }}>Deactivate this branch?</span>
-                  <button
-                    type="button"
-                    className="fr-btn"
-                    style={{ background: "#dc2626", color: "#fff", borderColor: "#dc2626" }}
-                    disabled={deactivatePending}
-                    onClick={() => submitDeactivate(branch.id)}
-                  >
-                    {deactivatePending ? "…" : "Confirm"}
-                  </button>
-                  <button
-                    type="button"
-                    className="fr-btn"
-                    onClick={() => setConfirmDeactivate(null)}
-                  >
-                    Cancel
-                  </button>
-                  {deactivateState.error && (
-                    <span style={{ fontSize: 12, color: "#dc2626" }}>{deactivateState.error}</span>
-                  )}
-                </span>
-              ) : (
+            <div className="biz-minwait">
+              <div className="biz-minwait-stepper">
                 <button
                   type="button"
-                  className="fr-btn"
-                  style={{ color: "#dc2626" }}
-                  onClick={() => setConfirmDeactivate(branch.id)}
-                >
+                  className="biz-minwait-step"
+                  onClick={() => setMinWait(w => Math.max(1, w - 1))}
+                  aria-label="Decrease"
+                >−</button>
+                <span className="biz-minwait-val">{minWait} <span className="biz-minwait-unit">min</span></span>
+                <button
+                  type="button"
+                  className="biz-minwait-step"
+                  onClick={() => setMinWait(w => Math.min(120, w + 1))}
+                  aria-label="Increase"
+                >+</button>
+              </div>
+              <span className="biz-minwait-per">Per customer</span>
+            </div>
+            <p className="biz-minwait-hint">Used to estimate waiting time shown on the Customer App</p>
+          </div>
+
+          {/* Feedback */}
+          {hoursState.error && <p className="biz-err">{hoursState.error}</p>}
+          {hoursState.success && <p className="biz-ok">{hoursState.success}</p>}
+
+          {/* Save + Deactivate */}
+          <div className="biz-footer-actions">
+            <button type="button" className="fr-btn fr-btn--primary biz-save-btn" disabled={hoursPending} onClick={submitHours}>
+              {hoursPending ? "Saving…" : "Save changes"}
+            </button>
+
+            {branch.active && (
+              confirmDeactivate === branch.id ? (
+                <div className="biz-confirm-row">
+                  <span className="biz-confirm-label">Deactivate this branch?</span>
+                  <button type="button" className="fr-btn" style={{ background: "#dc2626", color: "#fff", borderColor: "#dc2626" }} disabled={deactivatePending} onClick={() => submitDeactivate(branch.id)}>
+                    {deactivatePending ? "…" : "Confirm"}
+                  </button>
+                  <button type="button" className="fr-btn" onClick={() => setConfirmDeactivate(null)}>Cancel</button>
+                  {deactivateState.error && <span className="biz-err">{deactivateState.error}</span>}
+                </div>
+              ) : (
+                <button type="button" className="fr-btn biz-deactivate-btn" onClick={() => setConfirmDeactivate(branch.id)}>
                   Deactivate branch
                 </button>
               )
@@ -422,13 +373,10 @@ export function BusinessSettingsPanel({
         </>
       )}
 
-      {/* ── Add branch sheet ─────────────────────────────────────────────── */}
+      {/* ── Add branch sheet ── */}
       {showAddBranch && (
         <>
-          <div
-            className="pc-dialog-backdrop"
-            onClick={() => setShowAddBranch(false)}
-          />
+          <div className="pc-dialog-backdrop" onClick={() => setShowAddBranch(false)} />
           <div className="pc-dialog-sheet" role="dialog" aria-modal="true" aria-label="Add branch">
             <div className="pc-dialog-handle" />
             <h2 className="pc-dialog-title">Add branch</h2>
@@ -436,54 +384,24 @@ export function BusinessSettingsPanel({
               <div className="fr-row">
                 <div className="fr-field">
                   <label className="fr-label" htmlFor="new-name">Branch name *</label>
-                  <input
-                    id="new-name"
-                    className="fr-control"
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder="e.g. Al Karama"
-                  />
+                  <input id="new-name" className="fr-control" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Al Karama" />
                 </div>
                 <div className="fr-field">
                   <label className="fr-label" htmlFor="new-phone">Phone</label>
-                  <input
-                    id="new-phone"
-                    className="fr-control"
-                    type="tel"
-                    value={newPhone}
-                    onChange={(e) => setNewPhone(e.target.value)}
-                  />
+                  <input id="new-phone" className="fr-control" type="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
                 </div>
               </div>
               <div className="fr-row fr-row--single">
                 <div className="fr-field">
                   <label className="fr-label" htmlFor="new-address">Address / location</label>
-                  <input
-                    id="new-address"
-                    className="fr-control"
-                    value={newAddress}
-                    onChange={(e) => setNewAddress(e.target.value)}
-                  />
+                  <input id="new-address" className="fr-control" value={newAddress} onChange={(e) => setNewAddress(e.target.value)} />
                 </div>
               </div>
-              {branchAddState.error && (
-                <p style={{ color: "#dc2626", fontSize: 12 }}>{branchAddState.error}</p>
-              )}
+              {branchAddState.error && <p className="biz-err">{branchAddState.error}</p>}
             </div>
             <div className="pc-dialog-actions">
-              <button
-                type="button"
-                className="pc-dialog-btn-cancel"
-                onClick={() => setShowAddBranch(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="pc-dialog-btn-confirm"
-                disabled={branchAddPending || !newName.trim()}
-                onClick={submitAddBranch}
-              >
+              <button type="button" className="pc-dialog-btn-cancel" onClick={() => setShowAddBranch(false)}>Cancel</button>
+              <button type="button" className="pc-dialog-btn-confirm" disabled={branchAddPending || !newName.trim()} onClick={submitAddBranch}>
                 {branchAddPending ? "Adding…" : "Add branch"}
               </button>
             </div>

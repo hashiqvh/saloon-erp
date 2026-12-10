@@ -80,8 +80,10 @@ export function AnalyticsChart({ chart, period }: Props) {
                 flex: "0 0 auto",
                 width: period === "monthly" ? 10 : period === "daily" ? 14 : 24,
                 height: `${h}%`,
-                background: isActive ? "var(--brand, #35634e)" : "var(--pc-brand, #35634e)",
-                opacity: isActive ? 1 : 0.65,
+                background: isActive
+                  ? "var(--pc-brand, var(--brand, #35634e))"
+                  : "var(--pc-brand, var(--brand, #35634e))",
+                opacity: isActive ? 1 : 0.7,
                 borderRadius: 4,
                 border: "none",
                 cursor: "pointer",

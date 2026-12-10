@@ -1,16 +1,16 @@
 "use client";
 import { useState } from "react";
-import { QueueAdjustDialog } from "./queue-adjust-dialog";
+import { BookingsAdjustDialog } from "./bookings-adjust-dialog";
 
-export function QueueStatCard({
+export function BookingsStatCard({
   tenantId,
   branchId,
-  queueWaiting,
+  bookingsWaiting,
   editable,
 }: {
   tenantId: string;
   branchId: string;
-  queueWaiting: number;
+  bookingsWaiting: number;
   editable: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -18,24 +18,24 @@ export function QueueStatCard({
   return (
     <>
       <div className="stat">
-        <span>Active queue</span>
-        <strong>{queueWaiting}</strong>
+        <span>Active booking</span>
+        <strong>{bookingsWaiting}</strong>
         {editable && (
           <button
             type="button"
-            className="pc-queue-adjust-btn"
+            className="pc-bookings-adjust-btn"
             onClick={() => setOpen(true)}
-            aria-label="Manually adjust queue count"
+            aria-label="Manually adjust bookings count"
           >
             − Adjust
           </button>
         )}
       </div>
       {open && (
-        <QueueAdjustDialog
+        <BookingsAdjustDialog
           tenantId={tenantId}
           branchId={branchId}
-          currentCount={queueWaiting}
+          currentCount={bookingsWaiting}
           onClose={() => setOpen(false)}
         />
       )}

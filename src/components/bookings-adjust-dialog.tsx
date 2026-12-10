@@ -4,7 +4,7 @@ import { operate } from "@/app/operations-actions";
 import type { Result } from "@/app/auth-actions";
 import { useRouter } from "next/navigation";
 
-export function QueueAdjustDialog({
+export function BookingsAdjustDialog({
   tenantId,
   branchId,
   currentCount,
@@ -51,12 +51,12 @@ export function QueueAdjustDialog({
         className="pc-dialog-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label="Adjust queue"
+        aria-label="Adjust bookings"
       >
         <div className="pc-dialog-handle" />
-        <h2 className="pc-dialog-title">Adjust Queue</h2>
+        <h2 className="pc-dialog-title">Adjust Bookings</h2>
         <p className="pc-dialog-subtitle">
-          Current waiting: <strong>{currentCount}</strong>
+          Currently waiting: <strong>{currentCount}</strong>
         </p>
         <div className="pc-dialog-stepper">
           <button
@@ -82,7 +82,7 @@ export function QueueAdjustDialog({
           </button>
         </div>
         <p className="pc-dialog-preview">
-          Queue will be: <strong>{newCount}</strong>
+          Bookings count will be: <strong>{newCount}</strong>
         </p>
         <label className="pc-dialog-label">
           Reason (optional)

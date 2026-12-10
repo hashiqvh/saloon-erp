@@ -10,6 +10,7 @@ import {
   Scissors,
   ChevronRight,
   CalendarDays,
+  Users,
 } from "lucide-react";
 import type { NavLink } from "@/lib/navigation";
 import { SignOutButton } from "./sign-out-button";
@@ -20,6 +21,7 @@ const icons = {
   book: BookOpen,
   settings: Settings2,
   calendar: CalendarDays,
+  users: Users,
 };
 export function PaddlecraftShell({
   tenantId,
@@ -46,11 +48,26 @@ export function PaddlecraftShell({
   const renderLink = (l: NavLink, mobile = false) => {
     const Icon = icons[l.icon as keyof typeof icons] ?? House;
     const active = current?.href === l.href;
+    if (mobile) {
+      return (
+        <Link
+          key={l.href}
+          href={l.href}
+          className={`pc-mobile-link${active ? " active" : ""}`}
+          aria-current={active ? "page" : undefined}
+        >
+          <span className="pc-nav-icon-wrap">
+            <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+          </span>
+          <span className="pc-nav-label">{l.label}</span>
+        </Link>
+      );
+    }
     return (
       <Link
         key={l.href}
         href={l.href}
-        className={`${mobile ? "pc-mobile-link" : "sidebar-link"}${active ? " active" : ""}`}
+        className={`sidebar-link${active ? " active" : ""}`}
         aria-current={active ? "page" : undefined}
       >
         <Icon size={17} strokeWidth={1.6} aria-hidden="true" />
@@ -101,10 +118,14 @@ export function PaddlecraftShell({
       <div className="main pc-main">
         <header className="pc-workspace-header">
           <nav className="pc-breadcrumbs" aria-label="Breadcrumb">
-            <Link href={`/t/${tenantId}/paddlecraft-home`}>{name}</Link>
+            <Link href={`/t/${tenantId}/paddlecraft-home`} className="pc-brand-link">{name}</Link>
             <ChevronRight size={14} aria-hidden="true" />
             <span aria-current="page">{current?.label ?? "Workspace"}</span>
           </nav>
+          {/* Mobile centred page title */}
+          <span className="pc-topbar-title" aria-hidden="true" suppressHydrationWarning>
+            {current?.label ?? name}
+          </span>
           <div className="pc-header-account">
             <Link
               href={settingsHref}
@@ -114,7 +135,7 @@ export function PaddlecraftShell({
               {user.charAt(0).toUpperCase()}
             </Link>
             <span className="pc-mobile-signout">
-              <SignOutButton />
+              <SignOutButton iconOnly />
             </span>
           </div>
         </header>
