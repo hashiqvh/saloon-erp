@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { NavLink } from "@/lib/navigation";
 import { SignOutButton } from "./sign-out-button";
+import { Avatar, IconTile } from "@/components/ui";
 
 const icons = {
   home: House,
@@ -89,9 +90,7 @@ export function PaddlecraftShell({
           href={`/t/${tenantId}/paddlecraft-home`}
           className="wh-brand-card"
         >
-          <span className="wh-logo-tile">
-            <Scissors size={20} strokeWidth={2} aria-hidden="true" />
-          </span>
+          <IconTile tone="green" icon={<Scissors size={16} strokeWidth={2} />} size={36} />
           <span className="wh-brand-text">
             {logo ? (
               <img src={logo} alt={name} className="sidebar-logo-img" />
@@ -110,9 +109,7 @@ export function PaddlecraftShell({
         {/* Bottom user footer card */}
         <div className="wh-sidebar-footer">
           <div className="wh-user-card">
-            <span className="wh-user-avatar" aria-hidden="true">
-              {user.charAt(0).toUpperCase()}
-            </span>
+            <Avatar variant="brand" initial={user} size={34} />
             <span className="wh-user-info">
               <span className="wh-user-name">{user}</span>
               <span className="wh-user-role">Owner</span>
@@ -147,9 +144,8 @@ export function PaddlecraftShell({
             <Link
               href={settingsHref}
               aria-label={`Account settings for ${user}`}
-              className="wh-user-avatar wh-user-avatar--topbar"
             >
-              {user.charAt(0).toUpperCase()}
+              <Avatar variant="brand" initial={user} size={34} />
             </Link>
             <span className="pc-mobile-signout">
               <SignOutButton iconOnly />

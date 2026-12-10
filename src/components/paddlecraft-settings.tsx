@@ -1,7 +1,7 @@
 import { tenantAccess } from "@/lib/auth";
-import { Panel, Field, Hidden, Badge } from "./ui";
+import { Panel, Field, Hidden, Badge } from "./common-ui";
 import { Form } from "./form";
-import { Heading } from "./ui";
+import { Heading } from "./common-ui";
 import { mutate } from "@/app/actions";
 import { operate } from "@/app/operations-actions";
 import { AppearancePicker } from "./appearance-picker";

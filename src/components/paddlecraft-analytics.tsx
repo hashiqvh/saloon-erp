@@ -3,6 +3,7 @@ import { analyticsData, ledgerRows } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
 import { AnalyticsChart } from "./analytics-chart";
 import Link from "next/link";
+import { KpiCard, Button, FilterChip } from "@/components/ui";
 
 const PERIODS = ["daily", "weekly", "monthly", "yearly", "all"] as const;
 type Period = (typeof PERIODS)[number];
@@ -115,12 +116,12 @@ export async function PaddlecraftAnalytics({
           <p className="wh-page-subtitle">Revenue, performance, and business insights</p>
         </div>
         <div className="wh-page-header-actions">
-          <button className="wh-btn-secondary">
+          <Button variant="secondary" size="md">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
             </svg>
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -130,9 +131,10 @@ export async function PaddlecraftAnalytics({
           <Link
             key={p}
             href={`/t/${tenantId}/paddlecraft-analytics?period=${p}`}
-            className={p === activePeriod ? "wh-date-pill wh-date-pill--active" : "wh-date-pill"}
           >
-            {p === 'daily' ? 'Today' : p === 'weekly' ? '7 days' : p === 'monthly' ? '30 days' : p.charAt(0).toUpperCase() + p.slice(1)}
+            <FilterChip active={p === activePeriod}>
+              {p === 'daily' ? 'Today' : p === 'weekly' ? '7 days' : p === 'monthly' ? '30 days' : p.charAt(0).toUpperCase() + p.slice(1)}
+            </FilterChip>
           </Link>
         ))}
       </div>
@@ -141,56 +143,39 @@ export async function PaddlecraftAnalytics({
         <>
           {/* ── 5-Card KPI Row: Hero Dark Green + 4 White Cards ────── */}
           <div className="wh-analytics-kpi-row">
-            {/* Hero Dark Green Card: Total Sales */}
-            <div className="wh-kpi-card wh-kpi-card--hero">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
-                </svg>
-                Total sales {periodLabel}
-              </span>
-              <span className="wh-kpi-value">{fmtMoney(analytics.totalSales)}</span>
-              <span style={{ fontSize: 12, opacity: 0.8, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
-                +12% vs last {activePeriod === "daily" ? "day" : activePeriod === "weekly" ? "week" : "month"}
-              </span>
-            </div>
-
-            {/* White Card: Customers Served */}
-            <div className="wh-kpi-card">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                Customers served
-              </span>
-              <span className="wh-kpi-value">{customersServed}</span>
-            </div>
-
-            {/* White Card: Avg Wait */}
-            <div className="wh-kpi-card">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                Avg wait
-              </span>
-              <span className="wh-kpi-value">{avgWaitMin}<span className="wh-kpi-unit">min</span></span>
-            </div>
-
-            {/* White Card: Avg Service */}
-            <div className="wh-kpi-card">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                Avg service
-              </span>
-              <span className="wh-kpi-value">{avgSvcMin}<span className="wh-kpi-unit">min</span></span>
-            </div>
-
-            {/* White Card: No-shows */}
-            <div className="wh-kpi-card">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                No-shows
-              </span>
-              <span className="wh-kpi-value">{noShows}</span>
-            </div>
+            <KpiCard
+              tone="brandHero"
+              title={`Total sales ${periodLabel}`}
+              value={fmtMoney(analytics.totalSales)}
+              delta={`+12% vs last ${activePeriod === "daily" ? "day" : activePeriod === "weekly" ? "week" : "month"}`}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+              </svg>}
+            />
+            <KpiCard
+              title="Customers served"
+              value={customersServed}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>}
+              iconTone="green"
+            />
+            <KpiCard
+              title="Avg wait"
+              value={`${avgWaitMin} min`}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>}
+              iconTone="green"
+            />
+            <KpiCard
+              title="Avg service"
+              value={`${avgSvcMin} min`}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>}
+              iconTone="green"
+            />
+            <KpiCard
+              title="No-shows"
+              value={noShows}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>}
+              iconTone="amber"
+            />
           </div>
 
           {/* ── Busiest Hours Chart Card ────────────────────────────── */}
