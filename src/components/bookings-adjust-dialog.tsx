@@ -45,65 +45,77 @@ export function BookingsAdjustDialog({
   }
 
   return (
-    <>
-      <div className="pc-dialog-backdrop" onClick={onClose} />
+    <div className="wh-modal-backdrop" onClick={onClose}>
       <div
-        className="pc-dialog-sheet"
+        className="wh-modal-card"
         role="dialog"
         aria-modal="true"
         aria-label="Adjust bookings"
+        onClick={(e) => e.stopPropagation()}
       >
-        <div className="pc-dialog-handle" />
-        <h2 className="pc-dialog-title">Adjust Bookings</h2>
-        <p className="pc-dialog-subtitle">
-          Currently waiting: <strong>{currentCount}</strong>
-        </p>
-        <div className="pc-dialog-stepper">
-          <button
-            type="button"
-            className="pc-stepper-btn"
-            onClick={() =>
-              setAdjustment((v) =>
-                Math.max(-currentCount, Math.min(-1, v - 1)),
-              )
-            }
-            disabled={adjustment <= -currentCount || adjustment <= -20}
-          >
-            −
-          </button>
-          <span className="pc-stepper-value">{adjustment}</span>
-          <button
-            type="button"
-            className="pc-stepper-btn"
-            onClick={() => setAdjustment((v) => Math.min(-1, v + 1))}
-            disabled={adjustment >= -1}
-          >
-            +
-          </button>
-        </div>
-        <p className="pc-dialog-preview">
-          Bookings count will be: <strong>{newCount}</strong>
-        </p>
-        <label className="pc-dialog-label">
-          Reason (optional)
-          <input
-            type="text"
-            className="pc-dialog-input"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="e.g. Customer left, error correction…"
-            maxLength={200}
-          />
-        </label>
-        {state.error && (
-          <p className="pc-dialog-error" role="alert">
-            {state.error}
+        <div className="wh-modal-header">
+          <h2 className="wh-modal-title">Adjust Bookings</h2>
+          <p className="wh-modal-subtitle">
+            Currently waiting: <strong>{currentCount}</strong>
           </p>
-        )}
-        <div className="pc-dialog-actions">
+        </div>
+        
+        <div className="wh-modal-body">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, justifyContent: 'center', marginBottom: 20 }}>
+            <button
+              type="button"
+              className="wh-btn-secondary"
+              style={{ width: 44, height: 44, padding: 0, fontSize: 24 }}
+              onClick={() =>
+                setAdjustment((v) =>
+                  Math.max(-currentCount, Math.min(-1, v - 1)),
+                )
+              }
+              disabled={adjustment <= -currentCount || adjustment <= -20}
+            >
+              −
+            </button>
+            <span style={{ fontSize: 28, fontWeight: 800, minWidth: 60, textAlign: 'center', color: '#17201B' }}>
+              {adjustment}
+            </span>
+            <button
+              type="button"
+              className="wh-btn-secondary"
+              style={{ width: 44, height: 44, padding: 0, fontSize: 24 }}
+              onClick={() => setAdjustment((v) => Math.min(-1, v + 1))}
+              disabled={adjustment >= -1}
+            >
+              +
+            </button>
+          </div>
+          
+          <p style={{ fontSize: 14, color: '#6B7770', textAlign: 'center', marginBottom: 20 }}>
+            Bookings count will be: <strong style={{ color: '#17201B' }}>{newCount}</strong>
+          </p>
+          
+          <div className="wh-field">
+            <label className="wh-field-label">Reason (optional)</label>
+            <input
+              type="text"
+              className="wh-input"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="e.g. Customer left, error correction…"
+              maxLength={200}
+            />
+          </div>
+          
+          {state.error && (
+            <p style={{ color: '#B91C1C', fontSize: 13, marginTop: 12 }} role="alert">
+              {state.error}
+            </p>
+          )}
+        </div>
+        
+        <div className="wh-modal-footer">
           <button
             type="button"
-            className="pc-dialog-btn-cancel"
+            className="wh-btn-secondary"
             onClick={onClose}
             disabled={pending}
           >
@@ -111,7 +123,7 @@ export function BookingsAdjustDialog({
           </button>
           <button
             type="button"
-            className="pc-dialog-btn-confirm"
+            className="wh-btn-primary"
             onClick={handleConfirm}
             disabled={!canConfirm}
           >
@@ -119,6 +131,6 @@ export function BookingsAdjustDialog({
           </button>
         </div>
       </div>
-    </>
+    </div>
   );
 }

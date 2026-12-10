@@ -61,43 +61,47 @@ export function ServiceCompleteDialog({
       </button>
 
       {open && (
-        <>
-          <div className="pc-dialog-backdrop" onClick={() => setOpen(false)} />
-          <div className="pc-dialog-sheet" role="dialog" aria-modal="true" aria-label="Service complete">
-            <div className="pc-dialog-handle" />
-            <h2 className="pc-dialog-title">Service Complete</h2>
-            <p className="pc-dialog-subtitle">Enter the amount collected</p>
-            <label className="pc-dialog-label">
-              Amount (₹)
-              <input
-                type="number"
-                className="pc-dialog-input"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0"
-                min="0"
-                step="0.01"
-                autoFocus
-              />
-            </label>
-            {state.error && (
-              <p className="pc-dialog-error" role="alert">{state.error}</p>
-            )}
-            <div className="pc-dialog-actions">
-              <button type="button" className="pc-dialog-btn-cancel" onClick={() => setOpen(false)}>
+        <div className="wh-modal-backdrop" onClick={() => setOpen(false)}>
+          <div className="wh-modal-card" role="dialog" aria-modal="true" aria-label="Service complete" onClick={(e) => e.stopPropagation()}>
+            <div className="wh-modal-header">
+              <h2 className="wh-modal-title">Service Complete</h2>
+              <p className="wh-modal-subtitle">Enter the amount collected</p>
+            </div>
+            
+            <div className="wh-modal-body">
+              <div className="wh-field">
+                <label className="wh-field-label">Amount (₹)</label>
+                <input
+                  type="number"
+                  className="wh-input"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="0"
+                  min="0"
+                  step="0.01"
+                  autoFocus
+                />
+              </div>
+              {state.error && (
+                <p style={{ color: '#B91C1C', fontSize: 13, marginTop: 8 }} role="alert">{state.error}</p>
+              )}
+            </div>
+            
+            <div className="wh-modal-footer">
+              <button type="button" className="wh-btn-secondary" onClick={() => setOpen(false)}>
                 Cancel
               </button>
               <button
                 type="button"
-                className="pc-dialog-btn-confirm"
+                className="wh-btn-primary"
                 disabled={pending || !amount || Number(amount) < 0}
                 onClick={handleConfirm}
               >
-                {pending ? "Saving…" : "Confirm"}
+                {pending ? "Saving…" : "Confirm Payment"}
               </button>
             </div>
           </div>
-        </>
+        </div>
       )}
     </>
   );

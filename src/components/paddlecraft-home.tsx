@@ -114,20 +114,45 @@ export async function PaddlecraftHome({
 
   return (
     <>
-      {/* ── Desktop heading (hidden on mobile via CSS) ── */}
-      <div className="heading pc-home-desktop-head">
-        <div>
-          <p className="eyebrow">WAITHERE.PADDLECRAFT</p>
-          <h1 style={{ fontWeight: 700 }}>{data.tenantName}</h1>
-          {branches.length === 1 && selectedBranch && (
-            <p className="pc-branch-label" style={{ marginTop: 2 }}>
-              {selectedBranch.name}
-            </p>
+      {/* ── Desktop heading with greeting ── */}
+      <div className="wh-page-header pc-home-desktop-head">
+        <div className="wh-page-header-content">
+          <h1 className="wh-page-title">
+            Good morning
+          </h1>
+          <p className="wh-page-subtitle">
+            {todayLabel()}
+            {selectedBranch && branches.length === 1 && ` · ${selectedBranch.name}`}
+          </p>
+        </div>
+        <div className="wh-page-header-actions">
+          {branches.length > 1 && (
+            <select className="wh-input" style={{ width: 'auto', minWidth: '160px' }}>
+              {branches.map((b) => (
+                <option key={b.id} value={b.id} selected={b.id === selectedBranch?.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <button className="wh-btn-secondary">+ Appointment</button>
+          <CustomerInForm
+            tenantId={tenantId}
+            branchId={selectedBranch?.id ?? ""}
+            editable={data.editable}
+          />
+          {data.canManageShop && selectedBranch && stats && (
+            <ShopToggle
+              tenantId={tenantId}
+              branchId={selectedBranch.id}
+              status={stats.shopStatus}
+              reopenAt={stats.reopenAt?.toISOString() ?? null}
+              closedReason={stats.closedReason}
+              canManage={data.canManageShop}
+              editable={data.editable}
+            />
           )}
         </div>
-        <span className="pc-date-badge" aria-hidden="true" suppressHydrationWarning>
-          {todayLabel()}
-        </span>
       </div>
 
       {!data.editable && (
@@ -235,22 +260,51 @@ export async function PaddlecraftHome({
           </div>
 
           {/* ══════════════════════════════════════════════════════
-              TODAY STATS — 2 × 2 grid
+              TODAY STATS — 4-column KPI grid
           ══════════════════════════════════════════════════════ */}
-          <p className="pc-section-heading">Today</p>
-          <div className="stats">
-            <div className="stat">
-              <span><Users size={16} strokeWidth={1.6} aria-hidden="true" /> Served</span>
-              <strong>{stats.customersServedToday}</strong>
+          <div className="wh-kpi-grid">
+            <div className="wh-kpi-card wh-kpi-card--hero">
+              <span className="wh-kpi-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+                </svg>
+                Today's revenue
+              </span>
+              <span className="wh-kpi-value">
+                ₹{Number(stats.todaySales).toLocaleString("en-AE")}
+              </span>
             </div>
-            <SalesPrivacyCard amount={Number(stats.todaySales).toLocaleString("en-AE")} />
-            <div className="stat">
-              <span><CalendarCheck2 size={16} strokeWidth={1.6} aria-hidden="true" /> Bookings</span>
-              <strong>{stats.todayAppointmentCount}</strong>
+            
+            <div className="wh-kpi-card">
+              <span className="wh-kpi-label">
+                <Users size={16} strokeWidth={1.6} aria-hidden="true" />
+                Live bookings
+              </span>
+              <span className="wh-kpi-value">
+                {stats.bookingsWaiting}
+                <span className="wh-kpi-unit">waiting</span>
+              </span>
             </div>
-            <div className="stat">
-              <span><CalendarCheck2 size={16} strokeWidth={1.6} aria-hidden="true" /> Upcoming appts</span>
-              <strong>{stats.upcomingAppointmentCount}</strong>
+            
+            <div className="wh-kpi-card">
+              <span className="wh-kpi-label">
+                <CalendarCheck2 size={16} strokeWidth={1.6} aria-hidden="true" />
+                Appointments today
+              </span>
+              <span className="wh-kpi-value">{stats.todayAppointmentCount}</span>
+            </div>
+            
+            <div className="wh-kpi-card">
+              <span className="wh-kpi-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+                </svg>
+                Avg wait time
+              </span>
+              <span className="wh-kpi-value">
+                {waitMin >= 60 ? Math.round(waitMin / 60) : waitMin}
+                <span className="wh-kpi-unit">{waitMin >= 60 ? 'hr' : 'min'}</span>
+              </span>
             </div>
           </div>
 

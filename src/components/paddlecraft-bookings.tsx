@@ -91,30 +91,78 @@ export async function PaddlecraftBookings({
   const waitingList = entries.slice(1);
 
   return (
-    <div className="pc-booking-page">
+    <div className="wh-bookings-page">
 
-      {/* ── Page header: "Bookings" title + "+ Add" button ── */}
-<div className="pc-bk-head">
-          <div>
-            <h1 className="pc-bk-title">Bookings</h1>
-          </div>
-        <CustomerInForm
-          tenantId={tenantId}
-          branchId={resolvedBranch?.id ?? ""}
-          editable={editable}
-        />
+      {/* ── Page header with Export + Customer In ── */}
+      <div className="wh-bookings-header">
+        <div>
+          <h1 className="wh-page-title">Bookings</h1>
+          <p className="wh-page-subtitle">Live queue and walk-in management</p>
+        </div>
+        <div className="wh-page-header-actions">
+          <button className="wh-btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            Export
+          </button>
+          <CustomerInForm
+            tenantId={tenantId}
+            branchId={resolvedBranch?.id ?? ""}
+            editable={editable}
+          />
+        </div>
       </div>
+
+      {/* KPI Summary Strip */}
+      {resolvedBranch && stats && (
+        <div className="wh-bookings-summary">
+          <div className="wh-summary-metric">
+            <div className="wh-summary-metric-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div className="wh-summary-metric-content">
+              <span className="wh-summary-metric-label">Waiting</span>
+              <span className="wh-summary-metric-value">{bookingsWaiting}</span>
+            </div>
+          </div>
+          
+          <div className="wh-summary-metric">
+            <div className="wh-summary-metric-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+              </svg>
+            </div>
+            <div className="wh-summary-metric-content">
+              <span className="wh-summary-metric-label">Avg wait</span>
+              <span className="wh-summary-metric-value">{waitMin >= 60 ? `${Math.round(waitMin/60)}h` : `${waitMin}m`}</span>
+            </div>
+          </div>
+          
+          <div className="wh-summary-metric">
+            <div className="wh-summary-metric-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+              </svg>
+            </div>
+            <div className="wh-summary-metric-content">
+              <span className="wh-summary-metric-label">Served today</span>
+              <span className="wh-summary-metric-value">{servedToday}</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Branch chips */}
       {branches.length > 1 && (
-        <div className="filter-row pc-bk-branch-row">
+        <div className="wh-filter-pills" style={{ marginBottom: 16 }}>
           {branches.map((b) => (
             <Link
               key={b.id}
               href={`/t/${tenantId}/paddlecraft-bookings?branch=${b.id}`}
-              className={
-                b.id === resolvedBranch?.id ? "filter-chip active" : "filter-chip"
-              }
+              className={b.id === resolvedBranch?.id ? "wh-filter-pill wh-filter-pill--active" : "wh-filter-pill"}
             >
               {b.name}
             </Link>
@@ -124,17 +172,29 @@ export async function PaddlecraftBookings({
 
       {resolvedBranch && stats ? (
         <>
-          {/* ── Segmented control: Waiting | In service | Done ── */}
-          <div className="pc-seg-control" role="tablist" aria-label="Bookings filter">
-            <button role="tab" aria-selected="true" className="pc-seg-btn pc-seg-btn--active">
-              Waiting&nbsp;<span className="pc-seg-count">{bookingsWaiting}</span>
-            </button>
-            <button role="tab" aria-selected="false" className="pc-seg-btn">
-              In service&nbsp;<span className="pc-seg-count">1</span>
-            </button>
-            <button role="tab" aria-selected="false" className="pc-seg-btn">
-              Done&nbsp;<span className="pc-seg-count">{servedToday}</span>
-            </button>
+          {/* ── Filter Pills: All | Waiting | In chair | Completed ── */}
+          <div className="wh-filter-toolbar">
+            <div className="wh-filter-pills">
+              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}`} className="wh-filter-pill wh-filter-pill--active">
+                All <span style={{ marginLeft: 4, fontSize: 11, opacity: 0.7 }}>({entries.length})</span>
+              </Link>
+              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}&status=waiting`} className="wh-filter-pill">
+                Waiting <span style={{ marginLeft: 4, fontSize: 11, opacity: 0.7 }}>({bookingsWaiting})</span>
+              </Link>
+              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}&status=in-chair`} className="wh-filter-pill">
+                In chair <span style={{ marginLeft: 4, fontSize: 11, opacity: 0.7 }}>(1)</span>
+              </Link>
+              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}&status=completed`} className="wh-filter-pill">
+                Completed <span style={{ marginLeft: 4, fontSize: 11, opacity: 0.7 }}>({servedToday})</span>
+              </Link>
+            </div>
+            
+            <input 
+              type="search" 
+              className="wh-search-input" 
+              placeholder="Search by name or token..." 
+              style={{ position: 'relative' }}
+            />
           </div>
 
           {entries.length > 0 ? (

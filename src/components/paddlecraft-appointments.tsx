@@ -345,42 +345,19 @@ export async function PaddlecraftAppointments({
   ];
 
   return (
-    <div className="pc-appt-page">
+    <div className="wh-appointments-page">
 
       {/* ══════════════════════════════════════════════════════════
-          MOBILE PAGE HEADER: 'Appointments' h1 + calendar + '+ New'
+          PAGE HEADER with Date Navigator
       ══════════════════════════════════════════════════════════ */}
-      <div className="pc-appt-toprow">
-        <h1 className="pc-appt-title">Appointments</h1>
-        <div className="pc-appt-toprow-actions">
-          <button type="button" className="pc-appt-cal-btn" aria-label="Calendar view">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-            </svg>
-          </button>
-          <Link
-            href={`/t/${tenantId}/paddlecraft-appointments?tab=today&new=1${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
-            className="pc-appt-new-btn"
-          >
-            + New
-          </Link>
+      <div className="wh-page-header">
+        <div className="wh-page-header-content">
+          <h1 className="wh-page-title">Appointments</h1>
+          <p className="wh-page-subtitle">Manage bookings and customer check-ins</p>
         </div>
-      </div>
-
-      {/* ══════════════════════════════════════════════════════════
-          DESKTOP header (hidden on mobile)
-      ══════════════════════════════════════════════════════════ */}
-      <div className="fr-page-head pc-appt-desktop-head">
-        <div>
-          <h2 className="fr-page-head-title">Appointments</h2>
-          <p className="fr-page-head-sub">Manage bookings and customer check-ins</p>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div className="wh-page-header-actions">
           {branches.length > 1 && (
-            <select
-              defaultValue={resolvedBranchId}
-              style={{ fontSize: 13, padding: "6px 10px", borderRadius: 7, border: "1px solid var(--pc-line,rgba(236,228,217,.9))", background: "var(--pc-surface,#fff)", color: "var(--pc-text,#17201B)", fontFamily: "inherit" }}
-            >
+            <select className="wh-input" style={{ width: 'auto', minWidth: '160px' }} defaultValue={resolvedBranchId}>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>{b.name}</option>
               ))}
@@ -388,19 +365,81 @@ export async function PaddlecraftAppointments({
           )}
           <Link
             href={`/t/${tenantId}/paddlecraft-appointments?tab=today&new=1${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
-            className="pc-cta-btn"
-            style={{ textDecoration: "none" }}
+            className="wh-btn-primary"
+            style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 7 }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Appointment
+            New appointment
           </Link>
         </div>
       </div>
 
       {/* ══════════════════════════════════════════════════════════
-          7-DAY HORIZONTAL STRIP (mobile only)
+          VIEW TABS: Today | Upcoming | History
       ══════════════════════════════════════════════════════════ */}
-      <div className="pc-appt-week-strip" role="tablist" aria-label="Week navigation">
+      <div className="wh-filter-pills" style={{ marginBottom: 16 }}>
+        {tabs.map((t) => (
+          <Link
+            key={t.id}
+            href={`/t/${tenantId}/paddlecraft-appointments?tab=${t.id}${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
+            className={tab === t.id ? "wh-filter-pill wh-filter-pill--active" : "wh-filter-pill"}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════
+          KPI SUMMARY STRIP (Today view)
+      ══════════════════════════════════════════════════════════ */}
+      {tab === "today" && (summary.total > 0 || summary.upcoming > 0) && (
+        <div className="wh-bookings-summary">
+          {summary.total > 0 && (
+            <div className="wh-summary-metric">
+              <div className="wh-summary-metric-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </div>
+              <div className="wh-summary-metric-content">
+                <span className="wh-summary-metric-label">Today</span>
+                <span className="wh-summary-metric-value">{summary.total}</span>
+              </div>
+            </div>
+          )}
+          {summary.completed > 0 && (
+            <div className="wh-summary-metric">
+              <div className="wh-summary-metric-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+              <div className="wh-summary-metric-content">
+                <span className="wh-summary-metric-label">Completed</span>
+                <span className="wh-summary-metric-value">{summary.completed}</span>
+              </div>
+            </div>
+          )}
+          {summary.upcoming > 0 && (
+            <div className="wh-summary-metric">
+              <div className="wh-summary-metric-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+                </svg>
+              </div>
+              <div className="wh-summary-metric-content">
+                <span className="wh-summary-metric-label">Pending</span>
+                <span className="wh-summary-metric-value">{summary.upcoming}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════
+          7-DAY WEEK STRIP
+      ══════════════════════════════════════════════════════════ */}
+      <div className="wh-week-strip" role="tablist" aria-label="Week navigation">
         {weekDays.map((d) => {
           const isToday = d.dateStr === todayDateStr;
           const isSelected = d.dateStr === selectedDate;
@@ -411,34 +450,27 @@ export async function PaddlecraftAppointments({
               href={`/t/${tenantId}/paddlecraft-appointments?tab=today&date=${d.dateStr}${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
               role="tab"
               aria-selected={isSelected}
-              className={`pc-appt-day-cell${isSelected ? " pc-appt-day-cell--selected" : ""}${isToday && !isSelected ? " pc-appt-day-cell--today" : ""}`}
+              className={`wh-day-cell${isSelected ? " wh-day-cell--selected" : ""}${isToday && !isSelected ? " wh-day-cell--today" : ""}`}
             >
-              <span className="pc-appt-day-name">{d.dayName}</span>
-              <span className="pc-appt-day-num">{d.date}</span>
-              {hasAppt && <span className="pc-appt-day-dot" aria-hidden="true" />}
+              <span className="wh-day-name">{d.dayName}</span>
+              <span className="wh-day-number">{d.date}</span>
+              {hasAppt && <span className="wh-day-dot" aria-hidden="true" />}
             </Link>
           );
         })}
       </div>
 
-      {/* ══════════════════════════════════════════════════════════
-          SUMMARY CHIPS: '3 today' + '1 pending'
-      ══════════════════════════════════════════════════════════ */}
-      {tab === "today" && (summary.total > 0 || summary.upcoming > 0) && (
-        <div className="pc-appt-chips">
-          {summary.total > 0 && (
-            <span className="pc-appt-chip pc-appt-chip--green">{summary.total} today</span>
-          )}
-          {summary.upcoming > 0 && (
-            <span className="pc-appt-chip pc-appt-chip--amber">{summary.upcoming} pending</span>
-          )}
-        </div>
-      )}
 
       {/* ══════════════════════════════════════════════════════════
-          DESKTOP: Search + filter bar + tab navigation
+          FILTER TOOLBAR with Search
       ══════════════════════════════════════════════════════════ */}
-      <div className="pc-appt-desktop-filters">
+      <div className="wh-filter-toolbar">
+        <input 
+          type="search" 
+          className="wh-search-input" 
+          placeholder="Search by customer name, phone, or ref..." 
+          defaultValue={search}
+        />
         <AppointmentFilters
           tab={tab}
           search={search}
@@ -446,91 +478,45 @@ export async function PaddlecraftAppointments({
           dateFilter={dateFilter}
           branchId={resolvedBranchId}
         />
-        <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: "1px solid var(--line, #e5e7eb)", paddingBottom: 0 }}>
-          {tabs.map((t) => (
-            <Link
-              key={t.id}
-              href={`/t/${tenantId}/paddlecraft-appointments?tab=${t.id}${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
-              style={{
-                padding: "10px 16px", fontSize: 13, fontWeight: 600,
-                color: tab === t.id ? "var(--brand, #34363a)" : "var(--muted, #78716c)",
-                textDecoration: "none",
-                borderBottom: tab === t.id ? "2px solid var(--brand, #34363a)" : "2px solid transparent",
-                marginBottom: -1, transition: "color 0.15s",
-              }}
-            >
-              {t.label}
-            </Link>
-          ))}
-        </div>
       </div>
 
       {/* ══════════════════════════════════════════════════════════
-          APPOINTMENT CARDS
+          APPOINTMENT SCHEDULE
       ══════════════════════════════════════════════════════════ */}
       {appointments.length === 0 ? (
-        <div className="pc-appt-empty">
-          <p>
+        <div style={{ padding: 40, textAlign: 'center', color: '#6B7770' }}>
+          <p style={{ fontSize: 15, margin: 0 }}>
             {tab === "today" && "No appointments for today."}
             {tab === "upcoming" && "No upcoming confirmed appointments."}
             {tab === "history" && "No appointment history yet."}
           </p>
         </div>
       ) : (
-        <div className="pc-appt-list">
+        <div className="wh-appointment-schedule">
           {appointments.map((appt) => (
-            <div key={appt.id} className="pc-appt-card-figma">
-              {/* Time column */}
-              <div className="pc-appt-time-col">
-                {fmtTime(appt.startTime).split(" ").map((part, i) => (
-                  <span key={i}>{part}</span>
-                ))}
+            <div key={appt.id} className="wh-appointment-slot">
+              <div className="wh-appointment-time">
+                {fmtTime(appt.startTime)}
               </div>
-              {/* Vertical divider */}
-              <div className="pc-appt-divider" aria-hidden="true" />
-              {/* Body */}
-              <div className="pc-appt-body">
-                <div className="pc-appt-body-top">
-                  <span className="pc-appt-cust-name">{appt.customerName}</span>
+              <div className="wh-appointment-divider" aria-hidden="true" />
+              <div className="wh-appointment-details">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                  <span className="wh-appointment-customer">{appt.customerName}</span>
                   <StatusBadge status={appt.status} />
                 </div>
-                <div className="pc-appt-svc-line">
-                  {appt.services.map((s) => s.serviceNameSnapshot).join(", ")}
+                <div className="wh-appointment-service">
+                  {appt.services.map((s) => s.serviceNameSnapshot).join(", ")} · {appt.totalDuration} min
+                  {appt.staffName && ` · ${appt.staffName}`}
                 </div>
-                <div className="pc-appt-dur-line">{appt.totalDuration} min</div>
-                {/* Accept / Decline for PENDING */}
-                {appt.status === "PENDING" && (
-                  <div className="pc-appt-action-row">
-                    <AppointmentActionButtons
-                      appointmentId={appt.id}
-                      tenantId={tenantId}
-                      branchId={appt.branchId || defaultBranchId}
-                      status={appt.status as AppointmentStatus}
-                      totalAmount={appt.totalAmount}
-                      compact
-                    />
-                  </div>
-                )}
-                {/* For confirmed/completed, show minimal actions */}
-                {appt.status !== "PENDING" && (
-                  <div className="pc-appt-action-row pc-appt-action-row--minimal">
-                    <AppointmentActionButtons
-                      appointmentId={appt.id}
-                      tenantId={tenantId}
-                      branchId={appt.branchId || defaultBranchId}
-                      status={appt.status as AppointmentStatus}
-                      totalAmount={appt.totalAmount}
-                      compact
-                    />
-                  </div>
-                )}
               </div>
-              {/* Desktop full card (original) — hidden on mobile */}
-              <div className="pc-appt-desktop-card-extra" style={{ display: "none" }}>
-                <AppointmentCard
-                  appt={appt as AppointmentRow}
+              <div className="wh-appointment-actions">
+                <AppointmentActionButtons
+                  appointmentId={appt.id}
                   tenantId={tenantId}
-                  defaultBranchId={defaultBranchId}
+                  branchId={appt.branchId || defaultBranchId}
+                  status={appt.status as AppointmentStatus}
+                  totalAmount={appt.totalAmount}
+                  compact
                 />
               </div>
             </div>
@@ -538,16 +524,17 @@ export async function PaddlecraftAppointments({
 
           {/* Free slots */}
           {freeSlots.map((slot, i) => (
-            <div key={`free-${i}`} className="pc-appt-free-slot">
-              <div className="pc-appt-time-col">
-                {slot.time.split("\n").map((part, j) => (
-                  <span key={j}>{part}</span>
-                ))}
+            <div key={`free-${i}`} className="wh-appointment-slot" style={{ background: '#FDFBF8', borderStyle: 'dashed' }}>
+              <div className="wh-appointment-time">
+                {slot.time.replace('\n', ' ')}
               </div>
-              <div className="pc-appt-divider" aria-hidden="true" />
-              <div className="pc-appt-free-label">Free slot, tap to book</div>
-              <button type="button" className="pc-appt-free-add" aria-label="Book this slot">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <div className="wh-appointment-divider" aria-hidden="true" />
+              <div className="wh-appointment-details">
+                <span style={{ fontSize: 14, color: '#6B7770', fontStyle: 'italic' }}>Free slot — tap to book</span>
+              </div>
+              <button type="button" className="wh-btn-soft-green" aria-label="Book this slot">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Book
               </button>
             </div>
           ))}
