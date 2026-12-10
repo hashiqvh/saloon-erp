@@ -107,109 +107,96 @@ export async function PaddlecraftAnalytics({
     : "all time";
 
   return (
-    <div className="pc-analytics-page">
-      {/* ── Desktop heading (hidden on mobile) ─────────────────── */}
-      <div className="heading pc-analytics-desktop-head">
-        <div>
-          <p className="eyebrow">ANALYTICS</p>
-          <h1>Analytics</h1>
+    <div className="wh-analytics-page">
+      {/* ── Page Header ─────────────────────────────────────────── */}
+      <div className="wh-page-header">
+        <div className="wh-page-header-content">
+          <h1 className="wh-page-title">Analytics</h1>
+          <p className="wh-page-subtitle">Revenue, performance, and business insights</p>
+        </div>
+        <div className="wh-page-header-actions">
+          <button className="wh-btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            Export
+          </button>
         </div>
       </div>
 
-      {/* ── Mobile h1 ─────────────────────────────────────────────── */}
-      <h1 className="pc-analytics-title">Analytics</h1>
-
-      {/* ── Segmented control: Today | Week | Month ───────────────── */}
-      <div className="pc-seg-control pc-analytics-seg" role="tablist" aria-label="Analytics period">
-        {MOBILE_SEG_PERIODS.map((p) => (
-          <Link
-            key={p.id}
-            href={`/t/${tenantId}/paddlecraft-analytics?period=${p.id}`}
-            role="tab"
-            aria-selected={activePeriod === p.id}
-            className={`pc-seg-btn${activePeriod === p.id ? " pc-seg-btn--active" : ""}`}
-          >
-            {p.label}
-          </Link>
-        ))}
-      </div>
-
-      {/* ── Desktop period filter (hidden on mobile) ──────────────── */}
-      <div className="filter-row pc-analytics-desktop-filter" style={{ marginBottom: 16 }}>
+      {/* ── Date Range Pills: Today | 7 days | 30 days | Export ───── */}
+      <div className="wh-analytics-date-pills">
         {PERIODS.map((p) => (
           <Link
             key={p}
             href={`/t/${tenantId}/paddlecraft-analytics?period=${p}`}
-            className={p === activePeriod ? "filter-chip active" : "filter-chip"}
+            className={p === activePeriod ? "wh-date-pill wh-date-pill--active" : "wh-date-pill"}
           >
-            {p.charAt(0).toUpperCase() + p.slice(1)}
+            {p === 'daily' ? 'Today' : p === 'weekly' ? '7 days' : p === 'monthly' ? '30 days' : p.charAt(0).toUpperCase() + p.slice(1)}
           </Link>
         ))}
       </div>
 
       {analytics ? (
         <>
-          {/* ── Sales hero card (emerald gradient) ────────────────── */}
-          <div className="pc-analytics-hero">
-            <div className="pc-analytics-hero-left">
-              <span className="pc-analytics-hero-label">Total sales {periodLabel}</span>
-              <span className="pc-analytics-hero-amount">{fmtMoney(analytics.totalSales)}</span>
-              <span className="pc-analytics-hero-delta">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+          {/* ── 5-Card KPI Row: Hero Dark Green + 4 White Cards ────── */}
+          <div className="wh-analytics-kpi-row">
+            {/* Hero Dark Green Card: Total Sales */}
+            <div className="wh-kpi-card wh-kpi-card--hero">
+              <span className="wh-kpi-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+                </svg>
+                Total sales {periodLabel}
+              </span>
+              <span className="wh-kpi-value">{fmtMoney(analytics.totalSales)}</span>
+              <span style={{ fontSize: 12, opacity: 0.8, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
                 +12% vs last {activePeriod === "daily" ? "day" : activePeriod === "weekly" ? "week" : "month"}
               </span>
             </div>
-            <div className="pc-analytics-hero-chart" aria-hidden="true">
-              {/* sparkline */}
-              <svg width="100" height="52" viewBox="0 0 100 52" fill="none">
-                <polyline
-                  points="0,45 20,38 35,42 50,28 65,35 80,18 100,10"
-                  stroke="rgba(255,255,255,0.7)"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              </svg>
-            </div>
-          </div>
 
-          {/* ── 2×2 stat cards ────────────────────────────────────── */}
-          <div className="stats pc-analytics-stat-grid">
-            <div className="stat pc-analytics-stat">
-              <span>
+            {/* White Card: Customers Served */}
+            <div className="wh-kpi-card">
+              <span className="wh-kpi-label">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                 Customers served
               </span>
-              <strong>{customersServed}</strong>
+              <span className="wh-kpi-value">{customersServed}</span>
             </div>
-            <div className="stat pc-analytics-stat">
-              <span>
+
+            {/* White Card: Avg Wait */}
+            <div className="wh-kpi-card">
+              <span className="wh-kpi-label">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
                 Avg wait
               </span>
-              <strong>{avgWaitMin} <small>min</small></strong>
+              <span className="wh-kpi-value">{avgWaitMin}<span className="wh-kpi-unit">min</span></span>
             </div>
-            <div className="stat pc-analytics-stat">
-              <span>
+
+            {/* White Card: Avg Service */}
+            <div className="wh-kpi-card">
+              <span className="wh-kpi-label">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
                 Avg service
               </span>
-              <strong>{avgSvcMin} <small>min</small></strong>
+              <span className="wh-kpi-value">{avgSvcMin}<span className="wh-kpi-unit">min</span></span>
             </div>
-            <div className="stat pc-analytics-stat">
-              <span>
+
+            {/* White Card: No-shows */}
+            <div className="wh-kpi-card">
+              <span className="wh-kpi-label">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 No-shows
               </span>
-              <strong>{noShows}</strong>
+              <span className="wh-kpi-value">{noShows}</span>
             </div>
           </div>
 
-          {/* ── Busiest hours chart ────────────────────────────────── */}
-          <div className="pc-analytics-card">
-            <div className="pc-analytics-card-head">
-              <span className="pc-analytics-card-title">Busiest hours</span>
+          {/* ── Busiest Hours Chart Card ────────────────────────────── */}
+          <div className="wh-chart-card">
+            <div className="wh-chart-card-header">
+              <span className="wh-chart-card-title">Busiest hours</span>
             </div>
             <div className="pc-busiest-chart" aria-label="Busiest hours bar chart">
               {hourBars.map((bar, i) => {
@@ -228,10 +215,10 @@ export async function PaddlecraftAnalytics({
             </div>
           </div>
 
-          {/* ── Top services ──────────────────────────────────────── */}
-          <div className="pc-analytics-card">
-            <div className="pc-analytics-card-head">
-              <span className="pc-analytics-card-title">Top services</span>
+          {/* ── Top Services Chart Card ──────────────────────────── */}
+          <div className="wh-chart-card">
+            <div className="wh-chart-card-header">
+              <span className="wh-chart-card-title">Top services</span>
             </div>
             <div className="pc-top-services">
               {topServices.map((svc, i) => (
@@ -246,12 +233,12 @@ export async function PaddlecraftAnalytics({
             </div>
           </div>
 
-          {/* ── Desktop: original chart + sales table ───────────── */}
-          <section className="panel pc-analytics-desktop-chart">
-            <div className="panel-head">
-              <h2>Sales chart</h2>
+          {/* ── Revenue & Bookings Chart Card ───────────────────── */}
+          <div className="wh-chart-card">
+            <div className="wh-chart-card-header">
+              <span className="wh-chart-card-title">Revenue & bookings</span>
             </div>
-            <div className="pc-analytics-chart-wrap pc-chart-scroll-wrap">
+            <div className="wh-chart-container">
               <AnalyticsChart
                 chart={analytics.chart.map((b) => ({
                   label: b.label,
@@ -261,15 +248,20 @@ export async function PaddlecraftAnalytics({
                 period={activePeriod}
               />
             </div>
-          </section>
+          </div>
 
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Sales transactions</h2>
-              <p>{sales.length} record{sales.length !== 1 ? "s" : ""}</p>
+          {/* ── Sales Transactions Table Card ───────────────────── */}
+          <div className="wh-chart-card">
+            <div className="wh-chart-card-header">
+              <span className="wh-chart-card-title">Sales transactions</span>
+              <span style={{ fontSize: 13, color: '#6B7770', fontWeight: 500 }}>
+                {sales.length} record{sales.length !== 1 ? "s" : ""}
+              </span>
             </div>
             {sales.length === 0 ? (
-              <p className="pc-analytics-empty">No transactions in this period.</p>
+              <p style={{ fontSize: 14, color: '#6B7770', textAlign: 'center', padding: '40px 20px' }}>
+                No transactions in this period.
+              </p>
             ) : (
               <div className="pc-sales-list">
                 {sales.map((row) => (
@@ -288,7 +280,7 @@ export async function PaddlecraftAnalytics({
                 ))}
               </div>
             )}
-          </section>
+          </div>
         </>
       ) : (
         <section className="panel">
