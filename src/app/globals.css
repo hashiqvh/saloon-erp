@@ -13224,3 +13224,553 @@ html .svc-dialog-sheet,
     padding: 40px 20px;
   }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — BOOKINGS PAGE
+   Header with Export/Customer In, summary metrics, pill filters, structured table
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-bookings-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.wh-bookings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.wh-bookings-summary {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.wh-summary-metric {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 14px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 1px 2px rgba(60,40,10,.04);
+}
+
+.wh-summary-metric-icon {
+  width: 32px;
+  height: 32px;
+  background: #E8F0E9;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0F4D36;
+}
+
+.wh-summary-metric-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wh-summary-metric-label {
+  font-size: 12px;
+  color: #6B7770;
+  font-weight: 500;
+}
+
+.wh-summary-metric-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: #17201B;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — APPOINTMENTS PAGE
+   Date navigator, view tabs, KPI summary strip, week strip, schedule table
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-appointments-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.wh-date-navigator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.wh-date-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #E1D8CB;
+  background: #FFFFFF;
+  color: #17201B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.wh-date-nav-btn:hover {
+  border-color: #0F4D36;
+  background: #F1F7F2;
+}
+
+.wh-date-display {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #17201B;
+}
+
+.wh-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+
+.wh-day-cell {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.wh-day-cell:hover {
+  border-color: #0F4D36;
+  background: #F1F7F2;
+}
+
+.wh-day-cell--selected {
+  border: 2px solid #0F4D36;
+  background: #E8F0E9;
+  font-weight: 700;
+}
+
+.wh-day-cell--today {
+  border-color: #C8913A;
+}
+
+.wh-day-name {
+  font-size: 11px;
+  color: #6B7770;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.wh-day-number {
+  font-size: 18px;
+  font-weight: 700;
+  color: #17201B;
+}
+
+.wh-day-dot {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #0F4D36;
+}
+
+.wh-appointment-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wh-appointment-slot {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 18px;
+  padding: 16px 20px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  box-shadow: 0 1px 2px rgba(60,40,10,.05), 0 6px 18px rgba(60,40,10,.07);
+  transition: all 0.15s;
+}
+
+.wh-appointment-slot:hover {
+  box-shadow: 0 2px 4px rgba(60,40,10,.08), 0 8px 24px rgba(60,40,10,.12);
+}
+
+.wh-appointment-time {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0F4D36;
+  min-width: 70px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wh-appointment-divider {
+  width: 1px;
+  height: 40px;
+  background: #ECE4D9;
+}
+
+.wh-appointment-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wh-appointment-customer {
+  font-size: 15px;
+  font-weight: 700;
+  color: #17201B;
+}
+
+.wh-appointment-service {
+  font-size: 13px;
+  color: #6B7770;
+}
+
+.wh-appointment-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — ANALYTICS PAGE
+   Date range pills, 5-card KPI row with hero dark green card, chart cards
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-analytics-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.wh-analytics-date-pills {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.wh-date-pill {
+  padding: 9px 18px;
+  border-radius: 28px;
+  border: 1px solid #E1D8CB;
+  background: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #17201B;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+}
+
+.wh-date-pill:hover {
+  border-color: #D1C8BB;
+  background: #FDFBF8;
+}
+
+.wh-date-pill--active {
+  background: linear-gradient(135deg, #0F4D36, #0B3B2A);
+  color: #fff;
+  border-color: #0F4D36;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(11,59,42,.25);
+}
+
+.wh-analytics-kpi-row {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1200px) {
+  .wh-analytics-kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .wh-analytics-kpi-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wh-chart-card {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 1px 2px rgba(60,40,10,.05), 0 6px 18px rgba(60,40,10,.07);
+}
+
+.wh-chart-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.wh-chart-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #17201B;
+}
+
+.wh-chart-container {
+  min-height: 240px;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — LEDGER & ACTIVITY PAGES
+   Warm cream canvas, KPI cards, filter bar, clean white card table/timeline
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-ledger-page,
+.wh-activity-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.wh-ledger-total-card {
+  background: linear-gradient(135deg, #0F4D36, #0B3B2A);
+  color: #fff;
+  border-radius: 18px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 22px rgba(11,59,42,.28);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wh-ledger-total-label {
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0.85;
+  margin-bottom: 6px;
+}
+
+.wh-ledger-total-value {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wh-activity-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wh-activity-item {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: all 0.15s;
+}
+
+.wh-activity-item:hover {
+  box-shadow: 0 2px 6px rgba(60,40,10,.08);
+}
+
+.wh-activity-icon-tile {
+  width: 40px;
+  height: 40px;
+  background: #E8F0E9;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #0F4D36;
+}
+
+.wh-activity-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wh-activity-label {
+  font-size: 15px;
+  font-weight: 650;
+  color: #17201B;
+}
+
+.wh-activity-detail {
+  font-size: 13px;
+  color: #6B7770;
+}
+
+.wh-activity-time {
+  font-size: 13px;
+  color: #6B7770;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — SETTINGS PANELS (Business, Hours, Services, Staff, etc.)
+   Consistent styling for all settings sub-pages
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-settings-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.wh-settings-section {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 2px rgba(60,40,10,.05), 0 6px 18px rgba(60,40,10,.07);
+}
+
+.wh-settings-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.wh-settings-section-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #17201B;
+}
+
+.wh-settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #ECE4D9;
+}
+
+.wh-settings-row:last-child {
+  border-bottom: none;
+}
+
+.wh-settings-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wh-settings-row-label {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #17201B;
+}
+
+.wh-settings-row-hint {
+  font-size: 12.5px;
+  color: #6B7770;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — RESPONSIVE ADJUSTMENTS
+   Mobile-specific overrides for smaller screens
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 760px) {
+  .wh-salon-profile-page,
+  .wh-settings-page,
+  .wh-bookings-page,
+  .wh-appointments-page,
+  .wh-analytics-page,
+  .wh-ledger-page,
+  .wh-activity-page {
+    padding: 16px;
+  }
+
+  .wh-page-header {
+    padding: 0;
+    margin-bottom: 16px;
+  }
+
+  .wh-page-title {
+    font-size: 24px;
+  }
+
+  .wh-kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .wh-profile-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .wh-week-strip {
+    grid-template-columns: repeat(7, minmax(60px, 1fr));
+  }
+
+  .wh-modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .wh-modal-card {
+    max-width: 100%;
+    border-radius: 18px 18px 0 0;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .wh-login-container {
+    flex-direction: column;
+  }
+
+  .wh-login-left {
+    padding: 32px 20px;
+    min-height: 240px;
+  }
+
+  .wh-login-right {
+    padding: 32px 20px;
+  }
+
+  .wh-login-headline {
+    font-size: 36px;
+  }
+}
