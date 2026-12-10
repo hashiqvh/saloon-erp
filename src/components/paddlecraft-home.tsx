@@ -198,12 +198,15 @@ export async function PaddlecraftHome({
             icon="₹"
             iconTone="green"
           >
-            <span className="wh-delta-chip wh-delta-chip--up">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                <polyline points="18 15 12 9 6 15"/>
-              </svg>
-              +12% from yesterday
-            </span>
+            <div className="wh-delta-row">
+              <span className="wh-delta-chip wh-delta-chip--up">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15"/>
+                </svg>
+                +12%
+              </span>
+              <span className="wh-delta-text">from yesterday</span>
+            </div>
           </KpiCard>
           <KpiCard
             title="Live bookings"
@@ -226,12 +229,15 @@ export async function PaddlecraftHome({
             iconTone="amber"
           >
             {waitMin > 0 && (
-              <span className="wh-delta-chip wh-delta-chip--down">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                  <polyline points="6 9 12 15 18 9"/>
-                </svg>
-                -5 min from avg
-              </span>
+              <div className="wh-delta-row">
+                <span className="wh-delta-chip wh-delta-chip--down">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                  -5 min
+                </span>
+                <span className="wh-delta-text">from avg</span>
+              </div>
             )}
           </KpiCard>
           </div>

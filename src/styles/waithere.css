@@ -1118,6 +1118,46 @@
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
+   SHELL - SIDEBAR & TOPBAR IMPROVEMENTS
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* Brand logo tile with gradient */
+.wh-brand-logo-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0F4D36, #0B3B2A);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+/* Active sidebar nav item */
+.wh-sidebar-nav .ni.on,
+.wh-sidebar-nav a.on {
+  background: #E3EEE5 !important;
+  color: #0F4D36 !important;
+  font-weight: 650 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Topbar left group for breadcrumb + Live pill */
+.wh-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+/* Live pill styling next to breadcrumb */
+.wh-topbar-left .wh-live-pill {
+  margin-left: 0;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
    SEARCH INPUT STYLING (for plain HTML inputs matching SearchInput component)
    ════════════════════════════════════════════════════════════════════════════ */
 
@@ -1191,25 +1231,77 @@ input[type="datetime-local"].wh-ui-input:focus {
    HOME PAGE COMPONENTS
    ════════════════════════════════════════════════════════════════════════════ */
 
+/* KPI Cards - Remove shadows, clean borders */
+.wh-ui-kpi-card {
+  box-shadow: none !important;
+  border: 1px solid #ECE4D9 !important;
+  border-radius: 18px !important;
+  padding: 16px 20px !important;
+  background: #FFFFFF !important;
+}
+
+/* Delta row - compact pill + muted text */
+.wh-delta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
 .wh-delta-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  border-radius: var(--wh-r-pill);
-  margin-top: 8px;
+  width: fit-content;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 999px;
 }
 
 .wh-delta-chip--up {
-  background: var(--wh-soft-green-bg);
-  color: var(--wh-status-live-text);
+  background: #E3EEE5;
+  color: #0F4D36;
 }
 
 .wh-delta-chip--down {
-  background: var(--wh-soft-green-bg);
-  color: var(--wh-status-live-text);
+  background: #E3EEE5;
+  color: #0F4D36;
+}
+
+.wh-delta-text {
+  font-size: 12px;
+  color: var(--wh-muted);
+  font-weight: 500;
+}
+
+/* Live bookings table - flat rows, no nested cards */
+.wh-table-header {
+  display: grid;
+  grid-template-columns: auto auto 2fr 2fr 1fr 1.2fr 1fr;
+  gap: var(--wh-s-md);
+  padding: var(--wh-s-sm) var(--wh-s-md);
+  background: var(--wh-bg);
+  border-bottom: 1px solid var(--wh-line);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--wh-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.wh-table-row {
+  display: grid;
+  grid-template-columns: auto auto 2fr 2fr 1fr 1.2fr 1fr;
+  gap: var(--wh-s-md);
+  align-items: center;
+  padding: 12px var(--wh-s-md);
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid #F3EDE4;
 }
 
 .wh-shop-status-pill {
@@ -1618,46 +1710,114 @@ button.add-staff:hover {
   box-shadow: 0 0 0 3px rgba(15, 77, 54, 0.08);
 }
 
-.wh-color-presets {
+/* Quick presets row - horizontal layout with circular dots */
+.wh-quick-presets-row {
   display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #ECE4D9;
 }
 
-.wh-color-preset {
-  width: 40px;
-  height: 40px;
+.wh-presets-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4A554F;
+  white-space: nowrap;
+}
+
+.wh-color-presets-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.wh-color-preset-dot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
   transition: all 0.15s ease;
-  background-clip: padding-box;
 }
 
-.wh-color-preset:hover {
-  border-color: var(--wh-line);
-  transform: scale(1.05);
+.wh-color-preset-dot:hover {
+  transform: scale(1.1);
 }
 
-.wh-divider-row {
+.wh-color-preset-dot--selected {
+  border-color: #0F4D36 !important;
+  box-shadow: 0 0 0 1px #0F4D36;
+}
+
+.wh-presets-selected {
+  font-size: 12.5px;
+  color: var(--wh-muted);
+  margin-left: auto;
+}
+
+/* Settings card headers - icon + title on LEFT */
+.wh-card-header {
   display: flex;
   align-items: center;
-  gap: var(--wh-s-md);
-  margin: 20px 0 16px;
+  justify-content: flex-start !important;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
-.wh-divider-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--wh-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
+.wh-card-icon-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0F4D36, #0B3B2A);
+  color: white;
+  flex-shrink: 0;
 }
 
-.wh-divider-row::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--wh-line);
+/* Salon logo tile with gradient */
+.wh-logo-preview-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #0F4D36, #0B3B2A);
+  color: white;
+  flex-shrink: 0;
+}
+
+/* Form inputs - explicit WaitHere styling */
+.wh-input,
+input.wh-input,
+textarea.wh-input {
+  height: 38px;
+  border: 1px solid #E1D8CB !important;
+  background: #FDFBF8 !important;
+  border-radius: 11px !important;
+  padding: 0 12px !important;
+  font-size: 14px !important;
+  color: #17201B !important;
+}
+
+textarea.wh-input {
+  height: auto !important;
+  min-height: 80px !important;
+  padding: 12px !important;
+}
+
+.wh-input:focus,
+input.wh-input:focus,
+textarea.wh-input:focus {
+  outline: none;
+  border-color: var(--wh-primary) !important;
+  box-shadow: 0 0 0 3px rgba(15, 77, 54, 0.08) !important;
 }

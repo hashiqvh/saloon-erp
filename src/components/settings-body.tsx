@@ -133,8 +133,8 @@ export function SettingsBody({
 
                   {/* Logo row */}
                   <div className="wh-profile-row wh-profile-logo-row">
-                    <div className="wh-logo-preview">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <div className="wh-logo-preview-tile">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" aria-hidden="true">
                         <path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                       </svg>
                     </div>
@@ -166,20 +166,27 @@ export function SettingsBody({
                     </div>
                   </div>
 
-                  {/* Dashed divider + Quick presets */}
-                  <div className="wh-divider-row">
-                    <span className="wh-divider-label">Quick presets</span>
-                  </div>
-                  <div className="wh-color-presets">
-                    {["#14533D", "#1F2937", "#334155", "#047857", "#78350F"].map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        className="wh-color-preset"
-                        style={{ background: color }}
-                        aria-label={`Set brand color to ${color}`}
-                      />
-                    ))}
+                  {/* Quick presets row */}
+                  <div className="wh-quick-presets-row">
+                    <span className="wh-presets-label">Quick presets</span>
+                    <div className="wh-color-presets-inline">
+                      {["#14533D", "#1D2733", "#3B4961", "#16794B", "#6B3A1E"].map((color, i) => (
+                        <button
+                          key={color}
+                          type="button"
+                          className={`wh-color-preset-dot${i === 0 ? " wh-color-preset-dot--selected" : ""}`}
+                          style={{ background: color }}
+                          aria-label={`Set brand color to ${color}`}
+                        >
+                          {i === 0 && (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" aria-hidden="true">
+                              <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="wh-presets-selected">Forest green · selected</span>
                   </div>
                 </div>
 

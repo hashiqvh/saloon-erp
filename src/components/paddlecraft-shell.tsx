@@ -90,7 +90,9 @@ export function PaddlecraftShell({
           href={`/t/${tenantId}/paddlecraft-home`}
           className="wh-brand-card"
         >
-          <IconTile tone="green" icon={<Scissors size={16} strokeWidth={2} />} size={36} />
+          <div className="wh-brand-logo-tile">
+            <Scissors size={16} strokeWidth={2} />
+          </div>
           <span className="wh-brand-text">
             {logo ? (
               <img src={logo} alt={name} className="sidebar-logo-img" />
@@ -125,11 +127,17 @@ export function PaddlecraftShell({
       <div className="main pc-main wh-main">
         {/* Top bar with breadcrumb, Live pill, bell, avatar */}
         <header className="wh-topbar">
-          <nav className="wh-breadcrumbs" aria-label="Breadcrumb">
-            <span className="wh-breadcrumb-item">{name}</span>
-            <ChevronRight size={14} aria-hidden="true" className="wh-breadcrumb-sep" />
-            <span className="wh-breadcrumb-item">{current?.label ?? "Workspace"}</span>
-          </nav>
+          <div className="wh-topbar-left">
+            <nav className="wh-breadcrumbs" aria-label="Breadcrumb">
+              <span className="wh-breadcrumb-item">{name}</span>
+              <ChevronRight size={14} aria-hidden="true" className="wh-breadcrumb-sep" />
+              <span className="wh-breadcrumb-item">{current?.label ?? "Workspace"}</span>
+            </nav>
+            <span className="wh-live-pill">
+              <span className="wh-live-dot"></span>
+              Live on Customer App
+            </span>
+          </div>
           
           {/* Mobile centred page title */}
           <span className="pc-topbar-title" aria-hidden="true" suppressHydrationWarning>
@@ -137,10 +145,6 @@ export function PaddlecraftShell({
           </span>
           
           <div className="wh-topbar-actions">
-            <span className="wh-live-pill">
-              <span className="wh-live-dot"></span>
-              Live on Customer App
-            </span>
             <button type="button" className="wh-icon-btn" aria-label="Notifications">
               <Bell size={18} strokeWidth={1.6} />
             </button>
