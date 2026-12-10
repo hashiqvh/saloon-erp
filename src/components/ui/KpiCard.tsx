@@ -8,6 +8,7 @@ export interface KpiCardProps {
   delta?: string;
   icon?: ReactNode;
   iconTone?: "green" | "amber" | "neutral";
+  children?: ReactNode;
 }
 
 export function KpiCard({
@@ -18,6 +19,7 @@ export function KpiCard({
   delta,
   icon,
   iconTone = "green",
+  children,
 }: KpiCardProps) {
   const cardClasses = [
     "wh-ui-kpi-card",
@@ -39,6 +41,7 @@ export function KpiCard({
       <div className="wh-ui-kpi-card__value">{value}</div>
       {subtext && <p className="wh-ui-kpi-card__subtext">{subtext}</p>}
       {delta && <p className="wh-ui-kpi-card__delta">{delta}</p>}
+      {children}
     </div>
   );
 }

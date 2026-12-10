@@ -116,7 +116,7 @@ export async function PaddlecraftHome({
   return (
     <>
       {/* ── Desktop heading with controls ── */}
-      <div className="wh-home-header">
+      <div className="wh-home-header" style={{ marginBottom: 24 }}>
         <div className="wh-home-header-left">
           <h1 className="wh-home-greeting">
             Good morning, <span className="wh-home-name">{data.tenantName.split(' ')[0]}</span>
@@ -132,18 +132,22 @@ export async function PaddlecraftHome({
             {selectedBranch && ` · ${selectedBranch.name}`}
           </p>
         </div>
-        <div className="wh-home-header-actions">
+        <div className="wh-home-header-actions" style={{ gap: 12 }}>
           {selectedBranch && (
             <>
-              <ShopToggle
-                tenantId={tenantId}
-                branchId={selectedBranch.id}
-                status={stats?.shopStatus ?? "closed"}
-                reopenAt={stats?.reopenAt?.toISOString() ?? null}
-                closedReason={stats?.closedReason ?? ""}
-                canManage={data.canManageShop}
-                editable={data.editable}
-              />
+              {/* Compact Shop status pill with inline toggle */}
+              <div className="wh-shop-status-pill">
+                <span className="wh-shop-status-label">{stats?.shopStatus === "open" ? "Shop open" : "Shop closed"}</span>
+                <ShopToggle
+                  tenantId={tenantId}
+                  branchId={selectedBranch.id}
+                  status={stats?.shopStatus ?? "closed"}
+                  reopenAt={stats?.reopenAt?.toISOString() ?? null}
+                  closedReason={stats?.closedReason ?? ""}
+                  canManage={data.canManageShop}
+                  editable={data.editable}
+                />
+              </div>
               <Button variant="secondary" size="md">
                 📅 Appointment
               </Button>
@@ -188,34 +192,48 @@ export async function PaddlecraftHome({
               4-CARD KPI ROW
           ══════════════════════════════════════════════════════ */}
           <div className="wh-kpi-grid">
-            <KpiCard
-              title="Today's revenue"
-              value={`₹${Number(stats.todaySales).toLocaleString("en-AE")}`}
-              delta="+12% from yesterday"
-              icon="₹"
-              iconTone="green"
-            />
-            <KpiCard
-              title="Live bookings"
-              value={stats.bookingsWaiting}
-              subtext={stats.bookingsEntries.length > 0 ? `${Math.min(2, stats.bookingsEntries.length)} in chair` : "0 in chair"}
-              icon={<Users size={18} strokeWidth={1.8} />}
-              iconTone="amber"
-            />
-            <KpiCard
-              title="Appointments today"
-              value={stats.todayAppointmentCount}
-              subtext={`${stats.upcomingAppointmentCount} upcoming`}
-              icon={<CalendarCheck2 size={18} strokeWidth={1.8} />}
-              iconTone="green"
-            />
-            <KpiCard
-              title="Avg wait time"
-              value={waitMin > 0 ? `${waitMin} min` : "—"}
-              delta="-5 min from avg"
-              icon="⏱"
-              iconTone="amber"
-            />
+          <KpiCard
+            title="Today's revenue"
+            value={`₹${Number(stats.todaySales).toLocaleString("en-AE")}`}
+            icon="₹"
+            iconTone="green"
+          >
+            <span className="wh-delta-chip wh-delta-chip--up">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                <polyline points="18 15 12 9 6 15"/>
+              </svg>
+              +12% from yesterday
+            </span>
+          </KpiCard>
+          <KpiCard
+            title="Live bookings"
+            value={stats.bookingsWaiting}
+            subtext={stats.bookingsEntries.length > 0 ? `${Math.min(2, stats.bookingsEntries.length)} in chair` : "0 in chair"}
+            icon={<Users size={18} strokeWidth={1.8} />}
+            iconTone="amber"
+          />
+          <KpiCard
+            title="Appointments today"
+            value={stats.todayAppointmentCount}
+            subtext={`${stats.upcomingAppointmentCount} upcoming`}
+            icon={<CalendarCheck2 size={18} strokeWidth={1.8} />}
+            iconTone="green"
+          />
+          <KpiCard
+            title="Avg wait time"
+            value={waitMin > 0 ? `${waitMin} min` : "—"}
+            icon="⏱"
+            iconTone="amber"
+          >
+            {waitMin > 0 && (
+              <span className="wh-delta-chip wh-delta-chip--down">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+                -5 min from avg
+              </span>
+            )}
+          </KpiCard>
           </div>
 
           {/* ══════════════════════════════════════════════════════
@@ -238,31 +256,42 @@ export async function PaddlecraftHome({
               </div>
               <div className="wh-table">
                 {stats.bookingsEntries.length > 0 ? (
-                  stats.bookingsEntries.slice(0, 5).map((entry, i) => {
-                    const initials = entry.isAppointment
-                      ? (entry.ref ?? "?").slice(0, 2).toUpperCase()
-                      : "W" + (i + 1);
-                    const inChair = i < 2;
-                    return (
-                      <div key={i} className="wh-table-row">
-                        <span className="wh-token-pill">#{String(i + 1).padStart(2, "0")}</span>
-                        <Avatar variant="neutral" initial={initials} size={32} />
-                        <div className="wh-table-cell-main">
-                          <span className="wh-table-name">{entry.isAppointment ? `Customer ${entry.ref}` : "Walk-in"}</span>
-                          <span className="wh-table-subtitle">{entry.isAppointment ? "Appointment" : "Walk-in"}</span>
+                  <>
+                    <div className="wh-table-header">
+                      <span></span>
+                      <span></span>
+                      <span>Customer</span>
+                      <span>Service · Barber</span>
+                      <span>Wait</span>
+                      <span>Status</span>
+                      <span>Action</span>
+                    </div>
+                    {stats.bookingsEntries.slice(0, 5).map((entry, i) => {
+                      const initials = entry.isAppointment
+                        ? (entry.ref ?? "?").slice(0, 2).toUpperCase()
+                        : "W" + (i + 1);
+                      const inChair = i < 2;
+                      return (
+                        <div key={i} className="wh-table-row">
+                          <span className="wh-token-chip">#{String(i + 1).padStart(2, "0")}</span>
+                          <Avatar variant="brand" initial={initials} size={32} />
+                          <div className="wh-table-cell-main">
+                            <span className="wh-table-name">{entry.isAppointment ? `Customer ${entry.ref}` : "Walk-in"}</span>
+                            <span className="wh-table-subtitle">{entry.isAppointment ? "Appointment" : "Walk-in"}</span>
+                          </div>
+                          <div className="wh-table-cell-service">
+                            <span className="wh-table-service">Haircut · Rashid</span>
+                            <span className="wh-table-price">₹150</span>
+                          </div>
+                          <span className="wh-table-wait">{waitMin > 0 ? `${waitMin} min` : "—"}</span>
+                          <WaitHereStatusBadge status={inChair ? "inChair" : "waiting"} />
+                          <Button variant={inChair ? "primary" : "secondary"} size="sm">
+                            {inChair ? "✓ Done" : "▷ Start"}
+                          </Button>
                         </div>
-                        <div className="wh-table-cell-service">
-                          <span className="wh-table-service">Haircut · Rashid</span>
-                          <span className="wh-table-price">₹150</span>
-                        </div>
-                        <span className="wh-table-wait">{waitMin > 0 ? `${waitMin} min` : "—"}</span>
-                        <WaitHereStatusBadge status={inChair ? "inChair" : "waiting"} />
-                        <Button variant={inChair ? "primary" : "secondary"} size="sm">
-                          {inChair ? "✓ Done" : "▷ Start"}
-                        </Button>
-                      </div>
-                    );
-                  })
+                      );
+                    })}
+                  </>
                 ) : (
                   <div className="wh-empty-state">
                     <Users size={40} strokeWidth={1.5} aria-hidden="true" />

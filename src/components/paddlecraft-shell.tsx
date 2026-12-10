@@ -97,8 +97,11 @@ export function PaddlecraftShell({
             ) : (
               <span className="wh-salon-name">{name}</span>
             )}
-            <span className="wh-brand-sub">WaitHere</span>
+            <span className="wh-brand-sub">WaitHere · Paddlecraft</span>
           </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="wh-brand-chevron" aria-hidden="true">
+            <path d="M19 9l-7 7-7-7"/>
+          </svg>
         </Link>
         
         <p className="wh-workspace-label">WORKSPACE</p>
@@ -147,9 +150,6 @@ export function PaddlecraftShell({
             >
               <Avatar variant="brand" initial={user} size={34} />
             </Link>
-            <span className="pc-mobile-signout">
-              <SignOutButton iconOnly />
-            </span>
           </div>
         </header>
         
