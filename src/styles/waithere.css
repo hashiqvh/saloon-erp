@@ -1202,3 +1202,166 @@
   color: var(--wh-muted);
   opacity: 0.6;
 }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SETTINGS PAGE IMPROVEMENTS
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* Flatten settings left nav - remove card wrapper */
+.settings-nav,
+.fr-settings-nav {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.settings-nav-link,
+.fr-nav-link {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Remove redundant labels */
+.settings-nav-link .toggle-label,
+.fr-nav-link .toggle-label {
+  display: none;
+}
+
+/* Active state with WaitHere green pill */
+.settings-nav-link.active,
+.fr-nav-link.active {
+  background: var(--wh-active-bg);
+  color: var(--wh-primary);
+  border-color: var(--wh-soft-green-border);
+}
+
+/* Settings cards with WaitHere styling */
+.settings-card,
+.fr-card {
+  background: var(--wh-card);
+  border: 1px solid var(--wh-line);
+  border-radius: var(--wh-r-card);
+  padding: var(--wh-s-xl);
+}
+
+.settings-card-title,
+.fr-card-title {
+  text-align: left !important;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--wh-ink);
+  margin-bottom: var(--wh-s-lg);
+}
+
+/* WaitHere styled inputs in settings */
+.settings-input,
+.fr-input,
+input[type="text"].settings-input,
+input[type="email"].settings-input,
+input[type="url"].settings-input,
+input[type="tel"].settings-input,
+textarea.settings-input {
+  background: var(--wh-input-bg);
+  border: 1px solid var(--wh-input-border);
+  border-radius: var(--wh-r-input);
+  padding: 0 var(--wh-s-md);
+  height: 38px;
+  font-size: 14px;
+  color: var(--wh-ink);
+}
+
+textarea.settings-input {
+  height: auto;
+  min-height: 80px;
+  padding: var(--wh-s-md);
+}
+
+.settings-input:focus,
+.fr-input:focus {
+  outline: none;
+  border-color: var(--wh-primary);
+  box-shadow: 0 0 0 3px rgba(15, 77, 54, 0.08);
+}
+
+/* Settings tables (Services, Staff) */
+.settings-table,
+.fr-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.settings-table thead,
+.fr-table thead {
+  background: var(--wh-bg);
+  border-bottom: 1px solid var(--wh-line);
+}
+
+.settings-table th,
+.fr-table th {
+  padding: var(--wh-s-sm) var(--wh-s-md);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--wh-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: left;
+}
+
+.settings-table td,
+.fr-table td {
+  padding: var(--wh-s-md);
+  border-bottom: 1px solid var(--wh-line);
+  font-size: 13px;
+  color: var(--wh-ink);
+}
+
+/* Add buttons in settings */
+.settings-add-btn,
+.fr-add-btn,
+button.add-service,
+button.add-staff {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wh-s-sm);
+  height: 40px;
+  padding: 0 var(--wh-s-xl);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wh-ink);
+  background: var(--wh-card);
+  border: 1px solid var(--wh-line);
+  border-radius: var(--wh-r-btn);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.settings-add-btn:hover,
+.fr-add-btn:hover,
+button.add-service:hover,
+button.add-staff:hover {
+  background: var(--wh-bg);
+  border-color: var(--wh-input-border);
+}
+
+/* Brand color picker */
+.brand-color-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--wh-s-md);
+}
+
+.brand-color-swatch {
+  width: 48px;
+  height: 38px;
+  border-radius: var(--wh-r-input);
+  border: 1px solid var(--wh-input-border);
+  cursor: pointer;
+}
+
+.brand-color-input {
+  flex: 1;
+  max-width: 140px;
+}
