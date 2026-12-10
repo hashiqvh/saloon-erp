@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode, InputHTMLAttributes } from "react";
 
 export interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {

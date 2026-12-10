@@ -98,7 +98,7 @@ export async function PaddlecraftBookings({
       <div className="wh-bookings-header">
         <div>
           <h1 className="wh-page-title">Bookings</h1>
-          <p className="wh-page-subtitle">Live queue and walk-in management</p>
+          <p className="wh-page-subtitle">Live bookings and walk-in management</p>
         </div>
         <div className="wh-page-header-actions">
           <Button variant="secondary" size="md">

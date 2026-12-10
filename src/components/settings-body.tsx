@@ -374,7 +374,7 @@ function PublicSitePanel({
       <div className="fr-page-head">
         <div>
           <h2 className="fr-page-head-title">Public Website & App</h2>
-          <p className="fr-page-head-sub">Your salon&apos;s public website and WaitHere live queue page</p>
+          <p className="fr-page-head-sub">Your salon&apos;s public website and WaitHere live bookings page</p>
         </div>
       </div>
 

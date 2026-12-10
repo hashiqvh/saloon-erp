@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode, HTMLAttributes } from "react";
 
 export interface FilterChipProps extends HTMLAttributes<HTMLButtonElement> {
