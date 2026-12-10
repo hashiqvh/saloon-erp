@@ -12312,3 +12312,352 @@ html .svc-dialog-sheet,
 .pc-cta-btn:active { opacity: .85; }
 .pc-cta-btn:disabled,
 .pc-cta-btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — SALON PROFILE PAGE (Settings)
+   Full 3-card layout with crisp white cards, WaitHere Green styling
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-salon-profile-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* Header row */
+.wh-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.wh-profile-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #17201B;
+  margin: 0 0 4px;
+}
+
+.wh-profile-subtitle {
+  font-size: 14px;
+  color: #6B7770;
+  margin: 0;
+}
+
+.wh-profile-header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Primary & Secondary buttons */
+.wh-btn-primary {
+  background: linear-gradient(135deg, #0F4D36, #0B3B2A);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+  transition: opacity 0.15s;
+}
+
+.wh-btn-primary:hover {
+  opacity: 0.9;
+}
+
+.wh-btn-secondary {
+  background: #FFFFFF;
+  color: #17201B;
+  border: 1px solid #E1D8CB;
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.wh-btn-secondary:hover {
+  border-color: #D1C8BB;
+  background-color: #FDFBF8;
+}
+
+.wh-btn-soft-green {
+  background: #F1F7F2;
+  color: #0F4D36;
+  border: 1px solid #CFE0D4;
+  border-radius: 11px;
+  padding: 8px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.wh-btn-soft-green:hover {
+  background: #E5F2E7;
+  border-color: #B8D4BF;
+}
+
+/* Profile form & cards */
+.wh-profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wh-profile-card {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 1px 2px rgba(60,40,10,.05), 0 6px 18px rgba(60,40,10,.07);
+}
+
+/* Card header with icon tile + title */
+.wh-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.wh-card-icon-tile {
+  width: 30px;
+  height: 30px;
+  background: #E8F0E9;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #0F4D36;
+}
+
+.wh-card-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #17201B;
+}
+
+/* Profile rows */
+.wh-profile-row {
+  margin-bottom: 16px;
+}
+
+.wh-profile-row:last-child {
+  margin-bottom: 0;
+}
+
+/* Logo row */
+.wh-profile-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ECE4D9;
+}
+
+.wh-logo-preview {
+  width: 46px;
+  height: 46px;
+  background: #0F4D36;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.wh-logo-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 3-column grid */
+.wh-profile-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .wh-profile-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Field styles */
+.wh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wh-field-full {
+  grid-column: 1 / -1;
+}
+
+.wh-field-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #6B7770;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wh-field-icon {
+  flex-shrink: 0;
+}
+
+.wh-field-hint {
+  font-size: 11.5px;
+  color: #9CA39F;
+}
+
+.wh-input {
+  background: #FDFBF8;
+  border: 1px solid #E1D8CB;
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-size: 14.5px;
+  color: #17201B;
+  min-height: 38px;
+  font-family: inherit;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.wh-input:focus {
+  outline: none;
+  border-color: #0F4D36;
+  background-color: #fff;
+}
+
+.wh-textarea {
+  background: #FDFBF8;
+  border: 1px solid #E1D8CB;
+  border-radius: 11px;
+  padding: 12px 14px;
+  font-size: 14.5px;
+  color: #17201B;
+  min-height: 92px;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.wh-textarea:focus {
+  outline: none;
+  border-color: #0F4D36;
+  background-color: #fff;
+}
+
+/* Character counter */
+.wh-char-counter {
+  font-size: 11px;
+  color: #9CA39F;
+  text-align: right;
+  margin-top: -2px;
+}
+
+/* Color input row */
+.wh-color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wh-color-swatch {
+  width: 40px;
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid #E1D8CB;
+  flex-shrink: 0;
+}
+
+.wh-color-input {
+  width: 54px;
+  height: 38px;
+  border: 1px solid #E1D8CB;
+  border-radius: 9px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.wh-hex-input {
+  flex: 1;
+  background: #FDFBF8;
+  border: 1px solid #E1D8CB;
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #17201B;
+  min-height: 38px;
+  font-family: 'Courier New', monospace;
+}
+
+/* Dashed divider with label */
+.wh-divider-row {
+  display: flex;
+  align-items: center;
+  margin: 20px 0 14px;
+  position: relative;
+}
+
+.wh-divider-row::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    #E1D8CB 0,
+    #E1D8CB 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.wh-divider-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6B7770;
+  padding-right: 12px;
+}
+
+/* Color presets */
+.wh-color-presets {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wh-color-preset {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.wh-color-preset:hover {
+  border-color: #0F4D36;
+  transform: scale(1.05);
+}
+
+.wh-color-preset:active {
+  transform: scale(0.95);
+}

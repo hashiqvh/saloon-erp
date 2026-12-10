@@ -98,14 +98,158 @@ export function SettingsBody({
       {(active) => (
         <>
           {active === "profile" && (
-            <div>
-              <div className="fr-page-head">
+            <div className="wh-salon-profile-page">
+              {/* Header row with title + actions */}
+              <div className="wh-profile-header">
                 <div>
-                  <h2 className="fr-page-head-title">Salon profile</h2>
-                  <p className="fr-page-head-sub">Name and contact information shown on the WaitHere Customer App</p>
+                  <h2 className="wh-profile-title">Salon profile</h2>
+                  <p className="wh-profile-subtitle">Name and contact information shown on the WaitHere Customer App</p>
+                </div>
+                <div className="wh-profile-header-actions">
+                  <button type="button" className="wh-btn-secondary">Discard</button>
+                  <button type="submit" form="profile-form" className="wh-btn-primary">Save changes</button>
                 </div>
               </div>
-              {ProfileFormNode}
+
+              {/* 3-card layout */}
+              <form id="profile-form" method="post" action="/api/operate" className="wh-profile-form">
+                <input type="hidden" name="op" value="branding.save" />
+                <input type="hidden" name="tenantId" value={tenantId} />
+
+                {/* Card 1: Identity & branding */}
+                <div className="wh-profile-card">
+                  <div className="wh-card-header">
+                    <div className="wh-card-icon-tile">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                      </svg>
+                    </div>
+                    <span className="wh-card-title">Identity & branding</span>
+                  </div>
+
+                  {/* Logo row */}
+                  <div className="wh-profile-row wh-profile-logo-row">
+                    <div className="wh-logo-preview">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                      </svg>
+                    </div>
+                    <div className="wh-logo-info">
+                      <span className="wh-field-label">Salon logo</span>
+                      <span className="wh-field-hint">PNG or JPG, max 2MB</span>
+                    </div>
+                    <button type="button" className="wh-btn-soft-green">Upload logo</button>
+                  </div>
+
+                  {/* 3-column grid */}
+                  <div className="wh-profile-row wh-profile-grid-3">
+                    <div className="wh-field">
+                      <label className="wh-field-label">Salon name</label>
+                      <input type="text" name="name" defaultValue={tenant.name} className="wh-input" required />
+                    </div>
+                    <div className="wh-field">
+                      <label className="wh-field-label">Name (secondary language)</label>
+                      <input type="text" name="arabicName" defaultValue={tenant.arabicName} className="wh-input" placeholder="Arabic / other" />
+                    </div>
+                    <div className="wh-field">
+                      <label className="wh-field-label">Brand color</label>
+                      <div className="wh-color-row">
+                        <div className="wh-color-swatch" style={{ background: tenant.color }} />
+                        <input type="color" name="color" defaultValue={tenant.color} className="wh-color-input" />
+                        <input type="text" defaultValue={tenant.color} className="wh-hex-input" placeholder="#14533D" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Dashed divider + Quick presets */}
+                  <div className="wh-divider-row">
+                    <span className="wh-divider-label">Quick presets</span>
+                  </div>
+                  <div className="wh-color-presets">
+                    {["#14533D", "#1F2937", "#334155", "#047857", "#78350F"].map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        className="wh-color-preset"
+                        style={{ background: color }}
+                        aria-label={`Set brand color to ${color}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Card 2: Contact & location */}
+                <div className="wh-profile-card">
+                  <div className="wh-card-header">
+                    <div className="wh-card-icon-tile">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+                      </svg>
+                    </div>
+                    <span className="wh-card-title">Contact & location</span>
+                  </div>
+
+                  <div className="wh-profile-row wh-profile-grid-3">
+                    <div className="wh-field">
+                      <label className="wh-field-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="wh-field-icon">
+                          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+                        </svg>
+                        Phone
+                      </label>
+                      <input type="tel" name="phone" defaultValue={tenant.phone} className="wh-input" placeholder="+91 98765 43210" />
+                    </div>
+                    <div className="wh-field">
+                      <label className="wh-field-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="wh-field-icon">
+                          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        Email
+                      </label>
+                      <input type="email" name="email" defaultValue={tenant.email} className="wh-input" placeholder="contact@salon.com" />
+                    </div>
+                    <div className="wh-field">
+                      <label className="wh-field-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="wh-field-icon">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        Address
+                      </label>
+                      <input type="text" name="address" defaultValue={tenant.address} className="wh-input" placeholder="123 Main Street, City" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 3: Booking policy & terms */}
+                <div className="wh-profile-card">
+                  <div className="wh-card-header">
+                    <div className="wh-card-icon-tile">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                      </svg>
+                    </div>
+                    <span className="wh-card-title">Booking policy & terms</span>
+                  </div>
+
+                  <div className="wh-profile-row">
+                    <div className="wh-field wh-field-full">
+                      <label className="wh-field-label">Footer / Terms & conditions</label>
+                      <span className="wh-field-hint">Displayed on your public booking page and customer receipts</span>
+                      <textarea
+                        name="footer"
+                        defaultValue={tenant.footer}
+                        className="wh-textarea"
+                        placeholder="Enter your cancellation policy, terms of service, or other important information..."
+                        rows={4}
+                        maxLength={600}
+                      />
+                      <span className="wh-char-counter">
+                        {tenant.footer.length} / 600
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </form>
             </div>
           )}
 
