@@ -11,6 +11,8 @@ import {
   ChevronRight,
   CalendarDays,
   Users,
+  Activity,
+  Bell,
 } from "lucide-react";
 import type { NavLink } from "@/lib/navigation";
 import { SignOutButton } from "./sign-out-button";
@@ -22,6 +24,7 @@ const icons = {
   settings: Settings2,
   calendar: CalendarDays,
   users: Users,
+  activity: Activity,
 };
 export function PaddlecraftShell({
   tenantId,
@@ -76,61 +79,75 @@ export function PaddlecraftShell({
     );
   };
   return (
-    <div className="shell pc-shell">
+    <div className="shell pc-shell wh-shell">
       <a className="pc-skip" href="#main-content">
         Skip to content
       </a>
-      <aside className="sidebar pc-sidebar">
+      <aside className="sidebar pc-sidebar wh-sidebar">
+        {/* Brand header card with dark green scissors logo tile */}
         <Link
           href={`/t/${tenantId}/paddlecraft-home`}
-          className="sidebar-brand"
+          className="wh-brand-card"
         >
-          <span className="sidebar-brand-mark">
-            <Scissors size={18} aria-hidden="true" />
+          <span className="wh-logo-tile">
+            <Scissors size={20} strokeWidth={2} aria-hidden="true" />
           </span>
-          <span className="sidebar-brand-text">
+          <span className="wh-brand-text">
             {logo ? (
               <img src={logo} alt={name} className="sidebar-logo-img" />
             ) : (
-              <span className="sidebar-name">{name}</span>
+              <span className="wh-salon-name">{name}</span>
             )}
-            <span className="sidebar-sub">WaitHere · Paddlecraft</span>
+            <span className="wh-brand-sub">WaitHere</span>
           </span>
         </Link>
-        <p className="sidebar-section-label">Workspace</p>
-        <nav className="sidebar-nav" aria-label="Primary">
-          {links.map((l) => renderLink(l))}
+        
+        <p className="wh-workspace-label">WORKSPACE</p>
+        <nav className="wh-sidebar-nav" aria-label="Primary">
+          {links.filter(l => l.section !== 'paddlecraft-settings').map((l) => renderLink(l))}
         </nav>
-        <div className="sidebar-footer">
-          <Link href={settingsHref} className="sidebar-user">
-            <span className="sidebar-avatar" aria-hidden="true">
+        
+        {/* Bottom user footer card */}
+        <div className="wh-sidebar-footer">
+          <div className="wh-user-card">
+            <span className="wh-user-avatar" aria-hidden="true">
               {user.charAt(0).toUpperCase()}
             </span>
-            <span className="sidebar-user-name">
-              {user}
-              <small>My account</small>
+            <span className="wh-user-info">
+              <span className="wh-user-name">{user}</span>
+              <span className="wh-user-role">Owner</span>
             </span>
-            <Settings2 size={15} aria-hidden="true" />
-          </Link>
+          </div>
           <SignOutButton />
         </div>
       </aside>
-      <div className="main pc-main">
-        <header className="pc-workspace-header">
-          <nav className="pc-breadcrumbs" aria-label="Breadcrumb">
-            <Link href={`/t/${tenantId}/paddlecraft-home`} className="pc-brand-link">{name}</Link>
-            <ChevronRight size={14} aria-hidden="true" />
-            <span aria-current="page">{current?.label ?? "Workspace"}</span>
+      
+      <div className="main pc-main wh-main">
+        {/* Top bar with breadcrumb, Live pill, bell, avatar */}
+        <header className="wh-topbar">
+          <nav className="wh-breadcrumbs" aria-label="Breadcrumb">
+            <span className="wh-breadcrumb-item">{name}</span>
+            <ChevronRight size={14} aria-hidden="true" className="wh-breadcrumb-sep" />
+            <span className="wh-breadcrumb-item">{current?.label ?? "Workspace"}</span>
           </nav>
+          
           {/* Mobile centred page title */}
           <span className="pc-topbar-title" aria-hidden="true" suppressHydrationWarning>
             {current?.label ?? name}
           </span>
-          <div className="pc-header-account">
+          
+          <div className="wh-topbar-actions">
+            <span className="wh-live-pill">
+              <span className="wh-live-dot"></span>
+              Live on Customer App
+            </span>
+            <button type="button" className="wh-icon-btn" aria-label="Notifications">
+              <Bell size={18} strokeWidth={1.6} />
+            </button>
             <Link
               href={settingsHref}
               aria-label={`Account settings for ${user}`}
-              className="sidebar-avatar"
+              className="wh-user-avatar wh-user-avatar--topbar"
             >
               {user.charAt(0).toUpperCase()}
             </Link>
@@ -139,12 +156,14 @@ export function PaddlecraftShell({
             </span>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1} className="content pc-content">
+        
+        <main id="main-content" tabIndex={-1} className="content pc-content wh-content">
           {children}
         </main>
       </div>
+      
       <nav className="pc-bottom-nav" aria-label="Mobile navigation">
-        {links.map((l) => renderLink(l, true))}
+        {links.filter(l => l.section !== 'paddlecraft-settings').map((l) => renderLink(l, true))}
       </nav>
     </div>
   );

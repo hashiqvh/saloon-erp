@@ -32,6 +32,18 @@ export function paddlecraftLinks(tenantId: string): NavLink[] {
       icon: "chart",
     },
     {
+      href: `/t/${tenantId}/paddlecraft-ledger`,
+      label: "Ledger",
+      section: "paddlecraft-ledger",
+      icon: "book",
+    },
+    {
+      href: `/t/${tenantId}/paddlecraft-activity`,
+      label: "Activity",
+      section: "paddlecraft-activity",
+      icon: "users",
+    },
+    {
       href: `/t/${tenantId}/paddlecraft-settings`,
       label: "Settings",
       section: "paddlecraft-settings",

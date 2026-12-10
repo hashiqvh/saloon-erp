@@ -22,7 +22,7 @@ const kindLabel: Record<string, string> = {
   shop_opened: "Shop opened",
   shop_closed: "Shop closed",
   customer_in: "Customer arrived",
-  queue_adjust: "Queue adjustment",
+  queue_adjust: "Bookings adjustment",
   page_view: "Page viewed",
 };
 
