@@ -12661,3 +12661,566 @@ html .svc-dialog-sheet,
 .wh-color-preset:active {
   transform: scale(0.95);
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — STATUS BADGES (appointments, bookings, etc.)
+   Soft tinted pills for status indicators
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 28px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.wh-status-badge--waiting {
+  background: #FEF3C7;
+  color: #B45309;
+  border: 1px solid rgba(180,83,9,0.2);
+}
+
+.wh-status-badge--in-chair,
+.wh-status-badge--confirmed,
+.wh-status-badge--active {
+  background: #E5F2E7;
+  color: #1F7A3F;
+  border: 1px solid rgba(31,122,63,0.2);
+}
+
+.wh-status-badge--completed {
+  background: #F3F4F6;
+  color: #4B5563;
+  border: 1px solid rgba(75,85,99,0.2);
+}
+
+.wh-status-badge--no-show,
+.wh-status-badge--cancelled {
+  background: #FEE2E2;
+  color: #B91C1C;
+  border: 1px solid rgba(185,28,28,0.2);
+}
+
+.wh-status-badge--pending {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid rgba(146,64,14,0.2);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — TABLE STYLING
+   Clean uppercase 11px muted headers, subtle row dividers, right-aligned actions
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-table {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(60,40,10,.05), 0 6px 18px rgba(60,40,10,.07);
+}
+
+.wh-table-header {
+  display: flex;
+  padding: 12px 20px;
+  border-bottom: 1px solid #ECE4D9;
+  background: #FDFBF8;
+}
+
+.wh-table-header-cell {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6B7770;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 8px;
+}
+
+.wh-table-row {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #ECE4D9;
+  transition: background-color 0.12s;
+}
+
+.wh-table-row:last-child {
+  border-bottom: none;
+}
+
+.wh-table-row:hover {
+  background-color: #FDFBF8;
+}
+
+.wh-table-cell {
+  padding: 0 8px;
+  font-size: 14px;
+  color: #17201B;
+}
+
+.wh-table-cell--number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.wh-table-cell--actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — KPI CARDS (Home, Analytics, etc.)
+   4-column responsive grid of crisp white stat cards
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1200px) {
+  .wh-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .wh-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wh-kpi-card {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 2px rgba(60,40,10,.05), 0 6px 18px rgba(60,40,10,.07);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wh-kpi-card--hero {
+  background: linear-gradient(135deg, #0F4D36, #0B3B2A);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(11,59,42,.28);
+}
+
+.wh-kpi-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #6B7770;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.wh-kpi-card--hero .wh-kpi-label {
+  color: rgba(255,255,255,0.8);
+}
+
+.wh-kpi-value {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #17201B;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wh-kpi-card--hero .wh-kpi-value {
+  color: #fff;
+}
+
+.wh-kpi-unit {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6B7770;
+  margin-left: 4px;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — FILTER PILLS & TOOLBAR
+   Pill-style filter tabs and search/filter controls
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-filter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 18px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  box-shadow: 0 1px 2px rgba(60,40,10,.05);
+}
+
+.wh-filter-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wh-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 28px;
+  border: 1px solid #E1D8CB;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  color: #17201B;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.wh-filter-pill:hover {
+  border-color: #D1C8BB;
+  background: #FDFBF8;
+}
+
+.wh-filter-pill--active {
+  background: linear-gradient(135deg, #0F4D36, #0B3B2A);
+  color: #fff;
+  border-color: #0F4D36;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(11,59,42,.25);
+}
+
+.wh-search-input {
+  flex: 1;
+  min-width: 200px;
+  background: #FDFBF8;
+  border: 1px solid #E1D8CB;
+  border-radius: 11px;
+  padding: 9px 14px 9px 38px;
+  font-size: 14px;
+  color: #17201B;
+  position: relative;
+}
+
+.wh-search-input:focus {
+  outline: none;
+  border-color: #0F4D36;
+  background-color: #fff;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — MODALS & DIALOGS
+   Consistent modal styling: 18px white card, subtle backdrop, forest green primary
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(23,32,27,0.4);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.wh-modal-card {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 18px;
+  padding: 24px;
+  max-width: 540px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(23,32,27,0.3);
+  position: relative;
+}
+
+.wh-modal-header {
+  margin-bottom: 20px;
+}
+
+.wh-modal-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #17201B;
+  margin: 0 0 6px;
+}
+
+.wh-modal-subtitle {
+  font-size: 14px;
+  color: #6B7770;
+  margin: 0;
+}
+
+.wh-modal-body {
+  margin-bottom: 24px;
+}
+
+.wh-modal-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 600px) {
+  .wh-modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .wh-modal-card {
+    max-width: 100%;
+    border-radius: 18px 18px 0 0;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — PAGE HEADERS
+   Consistent page headers with title, subtitle, and action buttons
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.wh-page-header-content {
+  flex: 1;
+}
+
+.wh-page-title {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #17201B;
+  margin: 0 0 6px;
+}
+
+.wh-page-subtitle {
+  font-size: 14.5px;
+  color: #6B7770;
+  margin: 0;
+}
+
+.wh-page-header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (max-width: 760px) {
+  .wh-page-header {
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .wh-page-title {
+    font-size: 26px;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — FORM STYLES
+   Consistent form field styling across all pages
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.wh-form-grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 900px) {
+  .wh-form-grid,
+  .wh-form-grid--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wh-form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.wh-form-row:last-child {
+  margin-bottom: 0;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — ICON TILES
+   Small rounded icon tiles with soft green background
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-icon-tile {
+  width: 32px;
+  height: 32px;
+  background: #E8F0E9;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #0F4D36;
+}
+
+.wh-icon-tile--large {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WAITHERE GREEN — LOGIN PAGE
+   Split-screen: forest green left panel, cream right panel with centered white card
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-login-container {
+  min-height: 100vh;
+  display: flex;
+  background: #FBF6F0;
+}
+
+.wh-login-left {
+  flex: 1;
+  background: linear-gradient(135deg, #0F4D36, #0B3B2A);
+  color: #fff;
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wh-login-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.wh-login-left-body {
+  max-width: 480px;
+}
+
+.wh-login-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 16px;
+}
+
+.wh-login-headline {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin: 0 0 20px;
+}
+
+.wh-login-subtext {
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.85);
+  margin: 0;
+}
+
+.wh-login-tagline {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wh-login-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.wh-login-card {
+  background: #FFFFFF;
+  border: 1px solid #ECE4D9;
+  border-radius: 18px;
+  padding: 40px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 1px 2px rgba(60,40,10,.05), 0 6px 18px rgba(60,40,10,.07);
+}
+
+.wh-login-card-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #6B7770;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wh-login-card-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #17201B;
+  margin: 0 0 8px;
+}
+
+.wh-login-card-subtitle {
+  font-size: 14px;
+  color: #6B7770;
+  margin: 0 0 28px;
+}
+
+@media (max-width: 1024px) {
+  .wh-login-container {
+    flex-direction: column;
+  }
+
+  .wh-login-left {
+    padding: 40px;
+    min-height: 300px;
+  }
+
+  .wh-login-right {
+    padding: 40px 20px;
+  }
+}
