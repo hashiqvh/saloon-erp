@@ -158,9 +158,10 @@ export function SettingsBody({
                     <div className="wh-field">
                       <label className="wh-field-label">Brand color</label>
                       <div className="wh-color-row">
-                        <div className="wh-color-swatch" style={{ background: tenant.color }} />
-                        <input type="color" name="color" defaultValue={tenant.color} className="wh-color-input" />
-                        <input type="text" defaultValue={tenant.color} className="wh-hex-input" placeholder="#14533D" />
+                        <div className="wh-color-swatch" style={{ background: tenant.color || "#14533D" }}>
+                          <input type="color" name="color" defaultValue={tenant.color || "#14533D"} className="wh-color-input-hidden" />
+                        </div>
+                        <input type="text" defaultValue={tenant.color || "#14533D"} className="wh-hex-input" placeholder="#14533D" readOnly />
                       </div>
                     </div>
                   </div>

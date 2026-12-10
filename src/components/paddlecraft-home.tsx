@@ -3,7 +3,7 @@ import { can, writable } from "@/lib/permissions";
 import { paddlecraftLinks } from "@/lib/navigation";
 import { dashboardStats, todayAppointments } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
-import { ShopToggle } from "./shop-toggle";
+import { ShopToggleCompact } from "./shop-toggle-compact";
 import { ServiceCompleteDialog } from "./service-complete-dialog";
 import { CustomerInForm } from "./customer-in-form";
 import { SalesPrivacyCard } from "./sales-privacy-card";
@@ -138,7 +138,7 @@ export async function PaddlecraftHome({
               {/* Compact Shop status pill with inline toggle */}
               <div className="wh-shop-status-pill">
                 <span className="wh-shop-status-label">{stats?.shopStatus === "open" ? "Shop open" : "Shop closed"}</span>
-                <ShopToggle
+                <ShopToggleCompact
                   tenantId={tenantId}
                   branchId={selectedBranch.id}
                   status={stats?.shopStatus ?? "closed"}

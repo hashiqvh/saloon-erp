@@ -179,10 +179,13 @@ export async function PaddlecraftBookings({
               </Link>
             </div>
             
-            <SearchInput
+            <input
+              type="search"
+              name="search"
               placeholder="Search by name or token..."
-              value=""
-              onChange={() => {}}
+              defaultValue=""
+              className="wh-ui-input wh-ui-search-input"
+              aria-label="Search bookings"
             />
           </div>
 

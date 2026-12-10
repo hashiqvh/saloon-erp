@@ -1118,6 +1118,76 @@
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
+   SEARCH INPUT STYLING (for plain HTML inputs matching SearchInput component)
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.wh-ui-search-input,
+input.wh-ui-search-input {
+  display: flex;
+  align-items: center;
+  min-width: 280px;
+  height: 38px;
+  padding: 0 var(--wh-s-md) 0 36px;
+  background: var(--wh-input-bg) url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%236B7770" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>') no-repeat 12px center;
+  border: 1px solid var(--wh-input-border);
+  border-radius: var(--wh-r-input);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--wh-ink);
+  transition: all 0.15s ease;
+}
+
+.wh-ui-search-input:focus,
+input.wh-ui-search-input:focus {
+  outline: none;
+  border-color: var(--wh-primary);
+  box-shadow: 0 0 0 3px rgba(15, 77, 54, 0.08);
+}
+
+.wh-ui-search-input::placeholder,
+input.wh-ui-search-input::placeholder {
+  color: var(--wh-muted);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   ACTIVITY PAGE DATE INPUTS
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.wh-ui-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wh-ui-input-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #4A554F;
+  letter-spacing: 0.01em;
+}
+
+input[type="date"].wh-ui-input,
+input[type="datetime-local"].wh-ui-input {
+  height: 38px;
+  padding: 0 var(--wh-s-md);
+  background: var(--wh-input-bg);
+  border: 1px solid var(--wh-input-border);
+  border-radius: var(--wh-r-input);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--wh-ink);
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+input[type="date"].wh-ui-input:focus,
+input[type="datetime-local"].wh-ui-input:focus {
+  outline: none;
+  border-color: var(--wh-primary);
+  box-shadow: 0 0 0 3px rgba(15, 77, 54, 0.08);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
    HOME PAGE COMPONENTS
    ════════════════════════════════════════════════════════════════════════════ */
 
@@ -1346,22 +1416,92 @@ button.add-staff:hover {
   border-color: var(--wh-input-border);
 }
 
-/* Brand color picker */
-.brand-color-picker {
+/* Brand color picker - Exact Figma specs */
+.wh-color-row {
   display: flex;
   align-items: center;
   gap: var(--wh-s-md);
 }
 
-.brand-color-swatch {
-  width: 48px;
-  height: 38px;
-  border-radius: var(--wh-r-input);
+.wh-color-swatch {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   border: 1px solid var(--wh-input-border);
   cursor: pointer;
+  flex-shrink: 0;
 }
 
-.brand-color-input {
+.wh-color-input-hidden {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: none;
+}
+
+.wh-hex-input {
+  width: 130px;
+  height: 40px;
+  padding: 0 var(--wh-s-md);
+  background: var(--wh-input-bg);
+  border: 1px solid var(--wh-input-border);
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--wh-ink);
+  font-family: ui-monospace, monospace;
+}
+
+.wh-hex-input:focus {
+  outline: none;
+  border-color: var(--wh-primary);
+  box-shadow: 0 0 0 3px rgba(15, 77, 54, 0.08);
+}
+
+.wh-color-presets {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wh-color-preset {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background-clip: padding-box;
+}
+
+.wh-color-preset:hover {
+  border-color: var(--wh-line);
+  transform: scale(1.05);
+}
+
+.wh-divider-row {
+  display: flex;
+  align-items: center;
+  gap: var(--wh-s-md);
+  margin: 20px 0 16px;
+}
+
+.wh-divider-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--wh-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.wh-divider-row::after {
+  content: '';
   flex: 1;
-  max-width: 140px;
+  height: 1px;
+  background: var(--wh-line);
 }

@@ -457,10 +457,13 @@ export async function PaddlecraftAppointments({
           FILTER TOOLBAR with Search
       ══════════════════════════════════════════════════════════ */}
       <div className="wh-filter-toolbar">
-        <SearchInput
+        <input
+          type="search"
+          name="search"
           placeholder="Search by customer name, phone, or ref..."
-          value={search ?? ""}
-          onChange={() => {}}
+          defaultValue={search ?? ""}
+          className="wh-ui-input wh-ui-search-input"
+          aria-label="Search appointments"
         />
         <AppointmentFilters
           tab={tab}
