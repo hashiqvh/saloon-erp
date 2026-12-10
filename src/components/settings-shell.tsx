@@ -74,21 +74,32 @@ export function SettingsShell({
   }
 
   return (
-    <div className="st-layout" data-view={mobileActive ? "detail" : "list"}>
+    <div className="st-layout wh-settings-layout" data-view={mobileActive ? "detail" : "list"}>
 
-      {/* ── Desktop sidebar ── */}
-      <nav className="st-nav" aria-label="Settings sections">
-        {sections.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setActive(s.id)}
-            className={`st-nav-item${desktopActive === s.id ? " st-nav-item--active" : ""}`}
-            aria-current={desktopActive === s.id ? "page" : undefined}
-          >
-            <span className="st-nav-icon" aria-hidden="true">{s.icon}</span>
-            <span className="st-nav-label">{s.label}</span>
-          </button>
+      {/* ── Desktop sidebar with grouped navigation ── */}
+      <nav className="st-nav wh-settings-nav" aria-label="Settings sections">
+        {groups.map(({ key, items }) => (
+          <div key={key} className="wh-settings-group">
+            {GROUP_LABELS[key] && (
+              <span className="wh-settings-group-label">{GROUP_LABELS[key]}</span>
+            )}
+            <div className="wh-settings-group-items">
+              {items.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setActive(s.id)}
+                  className={`wh-settings-nav-item${desktopActive === s.id ? " wh-settings-nav-item--active" : ""}`}
+                  aria-current={desktopActive === s.id ? "page" : undefined}
+                >
+                  <span className="wh-settings-nav-icon" aria-hidden="true">{s.icon}</span>
+                  <span className="wh-settings-nav-label">{s.label}</span>
+                  {s.subtitle && <span className="wh-settings-nav-sub">{s.subtitle}</span>}
+                  {s.hasToggle && <span className="wh-settings-toggle-hint">Toggle</span>}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </nav>
 

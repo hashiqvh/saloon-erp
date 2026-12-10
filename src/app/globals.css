@@ -12990,3 +12990,194 @@ html .svc-dialog-sheet,
   background: var(--wh-canvas);
 }
 
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WaitHere Green Settings Layout
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.wh-settings-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--wh-canvas);
+}
+
+.wh-settings-nav {
+  width: 230px;
+  background: var(--wh-card);
+  border-right: 1px solid var(--wh-card-border);
+  padding: 24px 16px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.wh-settings-group {
+  margin-bottom: 24px;
+}
+
+.wh-settings-group-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--wh-text-muted);
+  margin: 0 0 10px 12px;
+}
+
+.wh-settings-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--wh-card);
+  border: 1px solid var(--wh-card-border);
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.wh-settings-nav-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+  color: var(--wh-text-primary);
+}
+
+.wh-settings-nav-item:hover {
+  background: var(--wh-nav-active-bg);
+}
+
+.wh-settings-nav-item--active {
+  background: var(--wh-nav-active-bg);
+  color: var(--wh-green-primary);
+}
+
+.wh-settings-nav-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: inherit;
+}
+
+.wh-settings-nav-label {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
+}
+
+.wh-settings-nav-item--active .wh-settings-nav-label {
+  font-weight: 600;
+}
+
+.wh-settings-nav-sub {
+  font-size: 11px;
+  color: var(--wh-text-muted);
+  display: block;
+  margin-top: 2px;
+}
+
+.wh-settings-toggle-hint {
+  font-size: 10px;
+  color: var(--wh-text-muted);
+  opacity: 0.6;
+}
+
+/* Settings content pane */
+.wh-settings-layout .st-pane {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 32px;
+}
+
+.st-pane-title--desktop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--wh-text-primary);
+  margin-bottom: 24px;
+}
+
+.st-pane-title-icon {
+  color: var(--wh-green-primary);
+}
+
+/* Salon Profile Settings - Full-width 3-card layout */
+.wh-profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wh-profile-card {
+  background: var(--wh-card);
+  border: 1px solid var(--wh-card-border);
+  border-radius: var(--wh-card-radius);
+  padding: 24px;
+}
+
+.wh-profile-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--wh-text-primary);
+  margin: 0 0 16px 0;
+}
+
+.wh-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.wh-profile-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.wh-color-presets {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.wh-color-preset {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 2px solid var(--wh-card-border);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.wh-color-preset:hover {
+  border-color: var(--wh-green-primary);
+  transform: scale(1.1);
+}
+
+.wh-color-preset--active {
+  border-color: var(--wh-green-primary);
+  box-shadow: 0 0 0 2px var(--wh-nav-active-bg);
+}
+
+/* Settings header with Discard/Save buttons */
+.wh-settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.wh-settings-header-actions {
+  display: flex;
+  gap: 12px;
+}
+
