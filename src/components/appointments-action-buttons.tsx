@@ -195,26 +195,18 @@ export function AppointmentActionButtons({
 
 // ── Status badge ──────────────────────────────────────────────────────────────
 
-const STATUS_STYLES: Record<AppointmentStatus, { bg: string; color: string; label: string }> = {
-  CONFIRMED:       { bg: "#dbeafe", color: "#1e40af", label: "Confirmed" },
-  ARRIVED:         { bg: "#fef9c3", color: "#854d0e", label: "Arrived" },
-  WAITING:         { bg: "#fef9c3", color: "#854d0e", label: "Waiting" },
-  IN_SERVICE:      { bg: "#dcfce7", color: "#166534", label: "In Service" },
-  PAYMENT_PENDING: { bg: "#fef3c7", color: "#92400e", label: "Payment Due" },
-  COMPLETED:       { bg: "#d1fae5", color: "#065f46", label: "Completed" },
-  CANCELLED:       { bg: "#f3f4f6", color: "#6b7280", label: "Cancelled" },
-  NO_SHOW:         { bg: "#fce7f3", color: "#9d174d", label: "No Show" },
+const STATUS_STYLES: Record<AppointmentStatus, { className: string; label: string }> = {
+  CONFIRMED:       { className: "wh-status-badge wh-status-badge--confirmed", label: "Confirmed" },
+  ARRIVED:         { className: "wh-status-badge wh-status-badge--active", label: "Arrived" },
+  WAITING:         { className: "wh-status-badge wh-status-badge--waiting", label: "Waiting" },
+  IN_SERVICE:      { className: "wh-status-badge wh-status-badge--in-chair", label: "In chair" },
+  PAYMENT_PENDING: { className: "wh-status-badge wh-status-badge--pending", label: "Payment pending" },
+  COMPLETED:       { className: "wh-status-badge wh-status-badge--completed", label: "Completed" },
+  CANCELLED:       { className: "wh-status-badge wh-status-badge--cancelled", label: "Cancelled" },
+  NO_SHOW:         { className: "wh-status-badge wh-status-badge--no-show", label: "No show" },
 };
 
 export function StatusBadge({ status }: { status: string }) {
-  const s = STATUS_STYLES[status as AppointmentStatus] ?? { bg: "#f3f4f6", color: "#6b7280", label: status };
-  return (
-    <span style={{
-      fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 5,
-      background: s.bg, color: s.color, letterSpacing: "0.04em",
-      whiteSpace: "nowrap",
-    }}>
-      {s.label}
-    </span>
-  );
+  const s = STATUS_STYLES[status as AppointmentStatus] ?? { className: "wh-status-badge", label: status };
+  return <span className={s.className}>{s.label}</span>;
 }
