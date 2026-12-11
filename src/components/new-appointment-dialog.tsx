@@ -1,6 +1,7 @@
 "use client";
 import { useState, useCallback, useEffect } from "react";
 import { X } from "lucide-react";
+import { ModalDialog, Button, TextInput } from "@/components/ui";
 
 interface Service {
   id: string;
@@ -150,17 +151,51 @@ export function NewAppointmentDialog({
 
   const categories = Array.from(new Set(services.map((s) => s.category || "Services")));
 
-  return (
-    <div className="wh-modal-backdrop" onClick={onClose}>
-      <div className="wh-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="wh-modal-header">
-          <h2 className="wh-modal-title">New Appointment</h2>
-          <button type="button" className="wh-modal-close" onClick={onClose} aria-label="Close">
-            <X size={20} strokeWidth={2} />
-          </button>
-        </div>
+  const modalFooter = (
+    <>
+      {step > 1 && (
+        <Button
+          variant="secondary"
+          size="md"
+          onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3)}
+        >
+          Back
+        </Button>
+      )}
+      {step < 3 && (
+        <Button
+          variant="primary"
+          size="md"
+          onClick={() => setStep((s) => (s + 1) as 1 | 2 | 3)}
+          disabled={
+            (step === 1 && selectedServiceIds.length === 0) ||
+            (step === 2 && !selectedSlot)
+          }
+        >
+          Continue
+        </Button>
+      )}
+      {step === 3 && (
+        <Button
+          variant="primary"
+          size="md"
+          onClick={submitAppointment}
+          disabled={submitting || !customerName.trim() || !customerPhone.trim()}
+        >
+          {submitting ? "Creating..." : "Create Appointment"}
+        </Button>
+      )}
+    </>
+  );
 
-        <div className="wh-modal-body">
+  return (
+    <ModalDialog
+      open={true}
+      onClose={onClose}
+      title="New Appointment"
+      footer={modalFooter}
+    >
+      <div>
           {/* Step indicators */}
           <div className="wh-steps">
             <div className={`wh-step ${step >= 1 ? "wh-step--active" : ""}`}>1. Services</div>
@@ -302,27 +337,20 @@ export function NewAppointmentDialog({
           {/* Step 3: Customer Info */}
           {step === 3 && (
             <div className="wh-step-content">
-              <div className="wh-field">
-                <label className="wh-label">Customer Name *</label>
-                <input
-                  type="text"
-                  className="wh-input"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Enter customer name"
-                />
-              </div>
+              <TextInput
+                label="Customer Name *"
+                placeholder="Enter customer name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+              />
 
-              <div className="wh-field">
-                <label className="wh-label">Phone Number *</label>
-                <input
-                  type="tel"
-                  className="wh-input"
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="+971 50 123 4567"
-                />
-              </div>
+              <TextInput
+                label="Phone Number *"
+                type="tel"
+                placeholder="+971 50 123 4567"
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+              />
 
               <div className="wh-field">
                 <label className="wh-label">Notes (optional)</label>
@@ -360,45 +388,7 @@ export function NewAppointmentDialog({
               </div>
             </div>
           )}
-        </div>
-
-        <div className="wh-modal-footer">
-          {step > 1 && (
-            <button
-              type="button"
-              className="wh-btn-secondary"
-              onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3)}
-            >
-              Back
-            </button>
-          )}
-          
-          {step < 3 && (
-            <button
-              type="button"
-              className="wh-btn-primary"
-              onClick={() => setStep((s) => (s + 1) as 1 | 2 | 3)}
-              disabled={
-                (step === 1 && selectedServiceIds.length === 0) ||
-                (step === 2 && !selectedSlot)
-              }
-            >
-              Continue
-            </button>
-          )}
-          
-          {step === 3 && (
-            <button
-              type="button"
-              className="wh-btn-primary"
-              onClick={submitAppointment}
-              disabled={submitting || !customerName.trim() || !customerPhone.trim()}
-            >
-              {submitting ? "Creating..." : "Create Appointment"}
-            </button>
-          )}
-        </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

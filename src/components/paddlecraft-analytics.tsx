@@ -3,6 +3,7 @@ import { analyticsData, ledgerRows } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
 import { AnalyticsChart } from "./analytics-chart";
 import Link from "next/link";
+import { KpiCard, Button, FilterChip } from "@/components/ui";
 
 const PERIODS = ["daily", "weekly", "monthly", "yearly", "all"] as const;
 type Period = (typeof PERIODS)[number];
@@ -108,149 +109,163 @@ export async function PaddlecraftAnalytics({
 
   return (
     <div className="wh-analytics-page">
-      {/* ── Page Header ─────────────────────────────────────────── */}
+      {/* ── Page Header with Breadcrumb & Live Status ─────────────────────────────────────────── */}
       <div className="wh-page-header">
         <div className="wh-page-header-content">
+          <div className="wh-breadcrumbs">
+            <Link href={`/t/${tenantId}/paddlecraft-home`} className="wh-breadcrumb-link">Home</Link>
+            <span className="wh-breadcrumb-sep">/</span>
+            <span className="wh-breadcrumb-current">Analytics</span>
+          </div>
           <h1 className="wh-page-title">Analytics</h1>
           <p className="wh-page-subtitle">Revenue, performance, and business insights</p>
         </div>
         <div className="wh-page-header-actions">
-          <button className="wh-btn-secondary">
+          <Button variant="secondary" size="md">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
             </svg>
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
-      {/* ── Date Range Pills: Today | 7 days | 30 days | Export ───── */}
-      <div className="wh-analytics-date-pills">
-        {PERIODS.map((p) => (
-          <Link
-            key={p}
-            href={`/t/${tenantId}/paddlecraft-analytics?period=${p}`}
-            className={p === activePeriod ? "wh-date-pill wh-date-pill--active" : "wh-date-pill"}
-          >
-            {p === 'daily' ? 'Today' : p === 'weekly' ? '7 days' : p === 'monthly' ? '30 days' : p.charAt(0).toUpperCase() + p.slice(1)}
+      {/* ── Range Switcher: Today | Week | Month + Ledger ───── */}
+      <div className="wh-analytics-controls">
+        <div className="wh-filter-pills">
+          <Link href={`/t/${tenantId}/paddlecraft-analytics?period=daily`}>
+            <FilterChip active={activePeriod === 'daily'}>Today</FilterChip>
           </Link>
-        ))}
+          <Link href={`/t/${tenantId}/paddlecraft-analytics?period=weekly`}>
+            <FilterChip active={activePeriod === 'weekly'}>Week</FilterChip>
+          </Link>
+          <Link href={`/t/${tenantId}/paddlecraft-analytics?period=monthly`}>
+            <FilterChip active={activePeriod === 'monthly'}>Month</FilterChip>
+          </Link>
+        </div>
+        <Link href={`/t/${tenantId}/paddlecraft-ledger`}>
+          <Button variant="secondary" size="md">Ledger</Button>
+        </Link>
       </div>
 
       {analytics ? (
         <>
           {/* ── 5-Card KPI Row: Hero Dark Green + 4 White Cards ────── */}
           <div className="wh-analytics-kpi-row">
-            {/* Hero Dark Green Card: Total Sales */}
-            <div className="wh-kpi-card wh-kpi-card--hero">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
-                </svg>
-                Total sales {periodLabel}
-              </span>
-              <span className="wh-kpi-value">{fmtMoney(analytics.totalSales)}</span>
-              <span style={{ fontSize: 12, opacity: 0.8, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
-                +12% vs last {activePeriod === "daily" ? "day" : activePeriod === "weekly" ? "week" : "month"}
-              </span>
-            </div>
-
-            {/* White Card: Customers Served */}
-            <div className="wh-kpi-card">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                Customers served
-              </span>
-              <span className="wh-kpi-value">{customersServed}</span>
-            </div>
-
-            {/* White Card: Avg Wait */}
-            <div className="wh-kpi-card">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                Avg wait
-              </span>
-              <span className="wh-kpi-value">{avgWaitMin}<span className="wh-kpi-unit">min</span></span>
-            </div>
-
-            {/* White Card: Avg Service */}
-            <div className="wh-kpi-card">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                Avg service
-              </span>
-              <span className="wh-kpi-value">{avgSvcMin}<span className="wh-kpi-unit">min</span></span>
-            </div>
-
-            {/* White Card: No-shows */}
-            <div className="wh-kpi-card">
-              <span className="wh-kpi-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                No-shows
-              </span>
-              <span className="wh-kpi-value">{noShows}</span>
-            </div>
+            <KpiCard
+              tone="brandHero"
+              title={`Total sales ${periodLabel}`}
+              value={fmtMoney(analytics.totalSales)}
+              delta={`+12% vs last ${activePeriod === "daily" ? "day" : activePeriod === "weekly" ? "week" : "month"}`}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+              </svg>}
+            />
+            <KpiCard
+              title="Customers served"
+              value={customersServed}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>}
+              iconTone="green"
+            />
+            <KpiCard
+              title="Avg wait"
+              value={`${avgWaitMin} min`}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>}
+              iconTone="green"
+            />
+            <KpiCard
+              title="Avg service"
+              value={`${avgSvcMin} min`}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>}
+              iconTone="green"
+            />
+            <KpiCard
+              title="No-shows"
+              value={noShows}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>}
+              iconTone="amber"
+            />
           </div>
 
-          {/* ── Busiest Hours Chart Card ────────────────────────────── */}
+          {/* ── Busiest Hours - Horizontal Progress Bars ────────────────────────────── */}
           <div className="wh-chart-card">
             <div className="wh-chart-card-header">
               <span className="wh-chart-card-title">Busiest hours</span>
             </div>
-            <div className="pc-busiest-chart" aria-label="Busiest hours bar chart">
+            <div className="wh-progress-list">
               {hourBars.map((bar, i) => {
-                const heightPct = Math.max(10, (bar.value / maxHourVal) * 100);
+                const widthPct = Math.max(5, (bar.value / maxHourVal) * 100);
                 return (
-                  <div key={i} className="pc-busiest-col">
-                    <div
-                      className={`pc-busiest-bar${bar.highlight ? " pc-busiest-bar--amber" : ""}`}
-                      style={{ height: `${heightPct}%` }}
-                      aria-label={`${bar.label}: ${bar.value}`}
-                    />
-                    <span className="pc-busiest-label">{bar.label}</span>
+                  <div key={i} className="wh-progress-row">
+                    <span className="wh-progress-label">{bar.label}</span>
+                    <div className="wh-progress-track">
+                      <div
+                        className={`wh-progress-fill${bar.highlight ? " wh-progress-fill--amber" : ""}`}
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                    <span className="wh-progress-value">{bar.value}</span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* ── Top Services Chart Card ──────────────────────────── */}
+          {/* ── Top Services - Horizontal Progress Bars with Percentages ──────────────────────────── */}
           <div className="wh-chart-card">
             <div className="wh-chart-card-header">
               <span className="wh-chart-card-title">Top services</span>
             </div>
-            <div className="pc-top-services">
+            <div className="wh-progress-list">
               {topServices.map((svc, i) => (
-                <div key={i} className="pc-top-svc-row">
-                  <span className="pc-top-svc-name">{svc.name}</span>
-                  <div className="pc-top-svc-bar-wrap">
-                    <div className="pc-top-svc-bar" style={{ width: `${svc.pct}%` }} />
+                <div key={i} className="wh-progress-row">
+                  <span className="wh-progress-label">{svc.name}</span>
+                  <div className="wh-progress-track">
+                    <div className="wh-progress-fill" style={{ width: `${svc.pct}%` }} />
                   </div>
-                  <span className="pc-top-svc-pct">{svc.pct}%</span>
+                  <span className="wh-progress-value">{svc.pct}%</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* ── Revenue & Bookings Chart Card ───────────────────── */}
+          {/* ── Sales Chart Card (Clean SVG/CSS Visualization) ───────────────────── */}
           <div className="wh-chart-card">
             <div className="wh-chart-card-header">
-              <span className="wh-chart-card-title">Revenue & bookings</span>
+              <span className="wh-chart-card-title">Sales</span>
             </div>
-            <div className="wh-chart-container">
-              <AnalyticsChart
-                chart={analytics.chart.map((b) => ({
-                  label: b.label,
-                  sales: b.sales.toString(),
-                  customers: b.customers,
-                }))}
-                period={activePeriod}
-              />
-            </div>
+            {analytics.chart.length > 0 ? (
+              <div className="wh-sales-chart">
+                <div className="wh-chart-bars">
+                  {analytics.chart.slice(0, 7).map((bar, i) => {
+                    const maxSales = Math.max(...analytics.chart.slice(0, 7).map(b => Number(b.sales.toString())), 1);
+                    const heightPct = Math.max(5, (Number(bar.sales.toString()) / maxSales) * 100);
+                    return (
+                      <div key={i} className="wh-chart-bar-col">
+                        <div className="wh-chart-bar-track">
+                          <div 
+                            className="wh-chart-bar-fill" 
+                            style={{ height: `${heightPct}%` }}
+                            title={`${bar.label}: ${fmtMoney(bar.sales)}`}
+                          />
+                        </div>
+                        <span className="wh-chart-bar-label">{bar.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="wh-chart-empty">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <path d="M3 3v18h18"/><path d="M18 17l-5-5-4 4-4-4"/>
+                </svg>
+                <p className="wh-chart-empty-text">No sales data for this period</p>
+              </div>
+            )}
           </div>
 
-          {/* ── Sales Transactions Table Card ───────────────────── */}
+          {/* ── Sales Transactions Table Card (Clean WaitHere Table) ───────────────────── */}
           <div className="wh-chart-card">
             <div className="wh-chart-card-header">
               <span className="wh-chart-card-title">Sales transactions</span>
@@ -259,21 +274,23 @@ export async function PaddlecraftAnalytics({
               </span>
             </div>
             {sales.length === 0 ? (
-              <p style={{ fontSize: 14, color: '#6B7770', textAlign: 'center', padding: '40px 20px' }}>
-                No transactions in this period.
-              </p>
+              <div className="wh-table-empty">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <p className="wh-table-empty-text">No transactions in this period</p>
+              </div>
             ) : (
-              <div className="pc-sales-list">
+              <div className="wh-simple-table">
                 {sales.map((row) => (
-                  <div key={row.id} className="pc-sales-row">
-                    <div className="pc-sales-row-left">
-                      <span className="pc-sales-row-time">
+                  <div key={row.id} className="wh-simple-table-row">
+                    <div className="wh-simple-table-cell">
+                      <span className="wh-table-cell-primary">
                         {activePeriod === "daily" ? fmtTime(row.createdAt) : fmtDate(row.createdAt)}
                       </span>
-                      <span className="pc-sales-row-detail">{row.detail}</span>
-                      {row.ref && <span className="pc-sales-row-ref">#{row.ref}</span>}
+                      <span className="wh-table-cell-secondary">{row.detail}</span>
                     </div>
-                    <span className="pc-sales-row-amount">
+                    <span className="wh-simple-table-amount">
                       {row.amount ? fmtMoney(row.amount) : "—"}
                     </span>
                   </div>

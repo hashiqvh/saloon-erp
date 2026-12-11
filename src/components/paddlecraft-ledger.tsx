@@ -3,7 +3,9 @@ import { ledgerRows } from "@/lib/paddlecraft-data";
 import { db } from "@/lib/db";
 import Decimal from "decimal.js";
 import Link from "next/link";
+import { Download } from "lucide-react";
 import { LedgerPdfButton } from "./ledger-pdf-button";
+import { KpiCard, Button, FilterChip } from "@/components/ui";
 
 const PERIODS = ["daily", "weekly", "monthly", "yearly", "all"] as const;
 const CATEGORIES = ["financial", "activity", "all"] as const;
@@ -133,58 +135,78 @@ export async function PaddlecraftLedger({
         </div>
       </div>
 
-      {/* Total Sales Card */}
+      {/* 3 KPI Cards in 3-Column Grid */}
       {activeCategory !== "activity" && rows.some((r) => r.kind === "financial") && (
-        <div className="wh-ledger-total-card">
-          <div>
-            <div className="wh-ledger-total-label">Total sales {activePeriod === "daily" ? "today" : activePeriod === "weekly" ? "this week" : activePeriod === "monthly" ? "this month" : "all time"}</div>
-            <div className="wh-ledger-total-value">₹{Number(totalFinancial).toLocaleString("en-IN")}</div>
-          </div>
+        <div className="wh-ledger-kpi-grid">
+          <KpiCard
+            title="Total sales"
+            value={`₹${Number(totalFinancial).toLocaleString("en-IN")}`}
+            subtext={activePeriod === "daily" ? "Today" : activePeriod === "weekly" ? "This week" : activePeriod === "monthly" ? "This month" : "All time"}
+            icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+            </svg>}
+            iconTone="green"
+          />
+          <KpiCard
+            title="Transactions"
+            value={rows.filter(r => r.kind === "financial").length}
+            subtext="Completed sales"
+            icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>}
+            iconTone="green"
+          />
+          <KpiCard
+            title="Average ticket"
+            value={rows.filter(r => r.kind === "financial" && r.amount).length > 0 
+              ? `₹${Math.round(Number(totalFinancial) / rows.filter(r => r.kind === "financial" && r.amount).length).toLocaleString("en-IN")}`
+              : "—"
+            }
+            subtext="Per transaction"
+            icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            </svg>}
+            iconTone="green"
+          />
         </div>
       )}
 
-      {/* Activity Timeline */}
-      {rows.length === 0 ? (
-        <div style={{ padding: 40, textAlign: 'center', color: '#6B7770' }}>
-          <p style={{ fontSize: 15, margin: 0 }}>
-            No {activeCategory} records for this period.
-          </p>
-        </div>
-      ) : (
-        <div className="wh-activity-timeline">
-          {rows.map((row) => (
-            <div key={row.id} className="wh-activity-item">
-              <div className="wh-activity-icon-tile">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  {row.kind === "financial" ? (
-                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
-                  ) : (
-                    <circle cx="12" cy="12" r="9"/>
-                  )}
-                </svg>
-              </div>
-              <div className="wh-activity-content">
-                <div className="wh-activity-label">
-                  {kindLabel[row.eventKind] ?? row.eventKind}
-                </div>
-                {row.detail && (
-                  <div className="wh-activity-detail">{row.detail}</div>
-                )}
-              </div>
-              <div style={{ textAlign: "right", flexShrink: 0 }}>
-                {row.amount && (
-                  <div style={{ fontWeight: 700, fontSize: 15, color: '#17201B', marginBottom: 2 }}>
-                    ₹{Number(row.amount.toString()).toLocaleString("en-IN")}
-                  </div>
-                )}
-                <span className="wh-activity-time">
-                  {fmtDate(row.createdAt)}
+      {/* 5-Column WaitHere Table */}
+      <div className="wh-ledger-table-card">
+        {rows.length === 0 ? (
+          <div className="wh-table-empty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p className="wh-table-empty-text">No {activeCategory} records for this period</p>
+          </div>
+        ) : (
+          <div className="wh-ledger-table">
+            <div className="wh-ledger-table-header">
+              <span>Date & time</span>
+              <span>Event</span>
+              <span>Description</span>
+              <span>Category</span>
+              <span>Amount</span>
+            </div>
+            {rows.map((row) => (
+              <div key={row.id} className="wh-ledger-table-row">
+                <span className="wh-ledger-table-date">{fmtDate(row.createdAt)}</span>
+                <span className="wh-ledger-table-event">{kindLabel[row.eventKind] ?? row.eventKind}</span>
+                <span className="wh-ledger-table-desc">{row.detail || "—"}</span>
+                <span className="wh-ledger-table-category">
+                  <span className={`wh-ledger-category-badge wh-ledger-category-badge--${row.kind}`}>
+                    {row.kind === "financial" ? "Financial" : "Activity"}
+                  </span>
+                </span>
+                <span className="wh-ledger-table-amount">
+                  {row.amount ? `₹${Number(row.amount.toString()).toLocaleString("en-IN")}` : "—"}
                 </span>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

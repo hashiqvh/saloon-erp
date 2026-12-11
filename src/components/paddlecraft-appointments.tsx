@@ -4,6 +4,7 @@ import type { AppointmentStatus } from "./appointments-action-buttons";
 import Link from "next/link";
 import { AppointmentFilters } from "./appointment-filters";
 import { AppointmentsWithModal } from "./appointments-with-modal";
+import { KpiCard, Button, FilterChip, SearchInput, IconTile } from "@/components/ui";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -365,11 +366,12 @@ export async function PaddlecraftAppointments({
           )}
           <Link
             href={`/t/${tenantId}/paddlecraft-appointments?tab=today&new=1${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
-            className="wh-btn-primary"
-            style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 7 }}
+            style={{ textDecoration: "none" }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            New appointment
+            <Button variant="primary" size="md">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New appointment
+            </Button>
           </Link>
         </div>
       </div>
@@ -382,9 +384,8 @@ export async function PaddlecraftAppointments({
           <Link
             key={t.id}
             href={`/t/${tenantId}/paddlecraft-appointments?tab=${t.id}${resolvedBranchId ? `&branch=${resolvedBranchId}` : ""}`}
-            className={tab === t.id ? "wh-filter-pill wh-filter-pill--active" : "wh-filter-pill"}
           >
-            {t.label}
+            <FilterChip active={tab === t.id}>{t.label}</FilterChip>
           </Link>
         ))}
       </div>
@@ -395,43 +396,34 @@ export async function PaddlecraftAppointments({
       {tab === "today" && (summary.total > 0 || summary.upcoming > 0) && (
         <div className="wh-bookings-summary">
           {summary.total > 0 && (
-            <div className="wh-summary-metric">
-              <div className="wh-summary-metric-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-              </div>
-              <div className="wh-summary-metric-content">
-                <span className="wh-summary-metric-label">Today</span>
-                <span className="wh-summary-metric-value">{summary.total}</span>
-              </div>
-            </div>
+            <KpiCard
+              title="Today"
+              value={summary.total}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>}
+              iconTone="green"
+            />
           )}
           {summary.completed > 0 && (
-            <div className="wh-summary-metric">
-              <div className="wh-summary-metric-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-                </svg>
-              </div>
-              <div className="wh-summary-metric-content">
-                <span className="wh-summary-metric-label">Completed</span>
-                <span className="wh-summary-metric-value">{summary.completed}</span>
-              </div>
-            </div>
+            <KpiCard
+              title="Completed"
+              value={summary.completed}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>}
+              iconTone="green"
+            />
           )}
           {summary.upcoming > 0 && (
-            <div className="wh-summary-metric">
-              <div className="wh-summary-metric-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-                </svg>
-              </div>
-              <div className="wh-summary-metric-content">
-                <span className="wh-summary-metric-label">Pending</span>
-                <span className="wh-summary-metric-value">{summary.upcoming}</span>
-              </div>
-            </div>
+            <KpiCard
+              title="Pending"
+              value={summary.upcoming}
+              icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+              </svg>}
+              iconTone="amber"
+            />
           )}
         </div>
       )}
@@ -461,15 +453,28 @@ export async function PaddlecraftAppointments({
       </div>
 
 
+      {/* Mobile: summary chips (< 768px only) */}
+      {tab === "today" && (
+        <div className="whm-only whm-appt-chips">
+          <span className="whm-chip whm-chip--green">{summary.total} today</span>
+          <span className="whm-chip whm-chip--amber">{summary.upcoming} pending</span>
+          {summary.completed > 0 && (
+            <span className="whm-chip">{summary.completed} done</span>
+          )}
+        </div>
+      )}
+
       {/* ══════════════════════════════════════════════════════════
           FILTER TOOLBAR with Search
       ══════════════════════════════════════════════════════════ */}
       <div className="wh-filter-toolbar">
-        <input 
-          type="search" 
-          className="wh-search-input" 
-          placeholder="Search by customer name, phone, or ref..." 
-          defaultValue={search}
+        <input
+          type="search"
+          name="search"
+          placeholder="Search by customer name, phone, or ref..."
+          defaultValue={search ?? ""}
+          className="wh-ui-input wh-ui-search-input"
+          aria-label="Search appointments"
         />
         <AppointmentFilters
           tab={tab}
@@ -484,8 +489,8 @@ export async function PaddlecraftAppointments({
           APPOINTMENT SCHEDULE
       ══════════════════════════════════════════════════════════ */}
       {appointments.length === 0 ? (
-        <div style={{ padding: 40, textAlign: 'center', color: '#6B7770' }}>
-          <p style={{ fontSize: 15, margin: 0 }}>
+        <div className="wh-appt-empty" style={{ padding: 40, textAlign: 'center', color: '#6B7770' }}>
+          <p className="wh-appt-empty-text" style={{ fontSize: 15, margin: 0, color: '#6B7770' }}>
             {tab === "today" && "No appointments for today."}
             {tab === "upcoming" && "No upcoming confirmed appointments."}
             {tab === "history" && "No appointment history yet."}

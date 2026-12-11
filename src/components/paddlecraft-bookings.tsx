@@ -6,6 +6,7 @@ import { CustomerInForm } from "./customer-in-form";
 import { ServiceCompleteDialog } from "./service-complete-dialog";
 import Link from "next/link";
 import { MoreVertical, ChevronRight } from "lucide-react";
+import { KpiCard, Button, FilterChip, SearchInput, Avatar, IconTile } from "@/components/ui";
 
 /** Deterministic avatar colour from a string */
 function avatarColor(seed: string): string {
@@ -97,15 +98,18 @@ export async function PaddlecraftBookings({
       <div className="wh-bookings-header">
         <div>
           <h1 className="wh-page-title">Bookings</h1>
-          <p className="wh-page-subtitle">Live queue and walk-in management</p>
+          <p className="wh-page-subtitle whd-only">Live bookings and walk-in management</p>
+          <p className="wh-page-subtitle whm-only whm-bookings-sub">
+            {bookingsWaiting} waiting{waitLabel ? ` · ${waitLabel}` : ""}
+          </p>
         </div>
         <div className="wh-page-header-actions">
-          <button className="wh-btn-secondary">
+          <Button variant="secondary" size="md">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
             </svg>
             Export
-          </button>
+          </Button>
           <CustomerInForm
             tenantId={tenantId}
             branchId={resolvedBranch?.id ?? ""}
@@ -117,41 +121,30 @@ export async function PaddlecraftBookings({
       {/* KPI Summary Strip */}
       {resolvedBranch && stats && (
         <div className="wh-bookings-summary">
-          <div className="wh-summary-metric">
-            <div className="wh-summary-metric-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
-              </svg>
-            </div>
-            <div className="wh-summary-metric-content">
-              <span className="wh-summary-metric-label">Waiting</span>
-              <span className="wh-summary-metric-value">{bookingsWaiting}</span>
-            </div>
-          </div>
-          
-          <div className="wh-summary-metric">
-            <div className="wh-summary-metric-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
-              </svg>
-            </div>
-            <div className="wh-summary-metric-content">
-              <span className="wh-summary-metric-label">Avg wait</span>
-              <span className="wh-summary-metric-value">{waitMin >= 60 ? `${Math.round(waitMin/60)}h` : `${waitMin}m`}</span>
-            </div>
-          </div>
-          
-          <div className="wh-summary-metric">
-            <div className="wh-summary-metric-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
-              </svg>
-            </div>
-            <div className="wh-summary-metric-content">
-              <span className="wh-summary-metric-label">Served today</span>
-              <span className="wh-summary-metric-value">{servedToday}</span>
-            </div>
-          </div>
+          <KpiCard
+            title="Waiting"
+            value={bookingsWaiting}
+            icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            </svg>}
+            iconTone="amber"
+          />
+          <KpiCard
+            title="Avg wait"
+            value={waitMin >= 60 ? `${Math.round(waitMin/60)}h` : `${waitMin}m`}
+            icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+            </svg>}
+            iconTone="green"
+          />
+          <KpiCard
+            title="Served today"
+            value={servedToday}
+            icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+            </svg>}
+            iconTone="green"
+          />
         </div>
       )}
 
@@ -175,25 +168,27 @@ export async function PaddlecraftBookings({
           {/* ── Filter Pills: All | Waiting | In chair | Completed ── */}
           <div className="wh-filter-toolbar">
             <div className="wh-filter-pills">
-              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}`} className="wh-filter-pill wh-filter-pill--active">
-                All <span style={{ marginLeft: 4, fontSize: 11, opacity: 0.7 }}>({entries.length})</span>
+              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}`}>
+                <FilterChip active={true} count={entries.length}>All</FilterChip>
               </Link>
-              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}&status=waiting`} className="wh-filter-pill">
-                Waiting <span style={{ marginLeft: 4, fontSize: 11, opacity: 0.7 }}>({bookingsWaiting})</span>
+              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}&status=waiting`}>
+                <FilterChip count={bookingsWaiting}>Waiting</FilterChip>
               </Link>
-              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}&status=in-chair`} className="wh-filter-pill">
-                In chair <span style={{ marginLeft: 4, fontSize: 11, opacity: 0.7 }}>(1)</span>
+              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}&status=in-chair`}>
+                <FilterChip count={1}>In chair</FilterChip>
               </Link>
-              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}&status=completed`} className="wh-filter-pill">
-                Completed <span style={{ marginLeft: 4, fontSize: 11, opacity: 0.7 }}>({servedToday})</span>
+              <Link href={`/t/${tenantId}/paddlecraft-bookings?branch=${resolvedBranch.id}&status=completed`}>
+                <FilterChip count={servedToday}>Completed</FilterChip>
               </Link>
             </div>
             
-            <input 
-              type="search" 
-              className="wh-search-input" 
-              placeholder="Search by name or token..." 
-              style={{ position: 'relative' }}
+            <input
+              type="search"
+              name="search"
+              placeholder="Search by name or token..."
+              defaultValue=""
+              className="wh-ui-input wh-ui-search-input"
+              aria-label="Search bookings"
             />
           </div>
 
@@ -201,78 +196,46 @@ export async function PaddlecraftBookings({
             <>
               {/* ── Now Serving hero card ── */}
               {nowServing && (
-                <div className="pc-now-serving-card">
-                  <span className="pc-now-serving-label">Now serving</span>
-                  <div className="pc-now-serving-row">
-                    <span
-                      className="pc-entry-avatar pc-entry-avatar--lg"
-                      style={{ background: avatarColor(nowServing.ref || "00") }}
-                    >
-                      {initials(nowServing.ref, 0)}
-                    </span>
-                    <div className="pc-now-serving-info">
-                      <div className="pc-now-serving-name">
-                        {nowServing.isAppointment ? nowServing.ref : "Walk-in"}
-                        <span className="pc-entry-token">{token(0)}</span>
-                      </div>
-                      <div className="pc-now-serving-service">
-                        {nowServing.isAppointment ? "Appointment" : "Walk-in"}
-                      </div>
+                <div className="wh-now-serving-card">
+                  <span className="wh-token-chip">{token(0)}</span>
+                  <Avatar variant="brand" initial={initials(nowServing.ref, 0)} size={40} />
+                  <div className="wh-now-serving-info">
+                    <div className="wh-now-serving-name">
+                      {nowServing.isAppointment ? nowServing.ref : "Walk-in"}
                     </div>
-                    <span className="pc-now-serving-badge">
-                      {minWait} min
-                    </span>
+                    <div className="wh-now-serving-service">
+                      {nowServing.isAppointment ? "Appointment" : "Walk-in"}
+                    </div>
                   </div>
+                  <span className="wh-wait-badge">{minWait} min</span>
+                  <Button variant="primary" size="md">Service complete</Button>
                 </div>
               )}
 
               {/* ── Waiting list rows ── */}
               {waitingList.length > 0 && (
-                <div className="pc-bk-list">
+                <div className="wh-bookings-list">
                   {waitingList.map((entry, i) => {
-                    const pos = i + 1; // position in waiting list (1-based)
+                    const pos = i + 1;
                     const eta = (pos + 1) * minWait;
                     const etaLabel =
                       eta >= 60
-                        ? `~${Math.round(eta / 60)} hr ${eta % 60 > 0 ? `${eta % 60} min` : ""}`.trim()
+                        ? `~${Math.round(eta / 60)} hr`
                         : `~${eta} min`;
                     return (
-                      <div key={i} className="pc-bk-entry">
-                        {/* Position badge */}
-                        <span className="pc-entry-pos">{pos}</span>
-                        {/* Avatar */}
-                        <span
-                          className="pc-entry-avatar"
-                          style={{ background: avatarColor(entry.ref || String(i)) }}
-                        >
-                          {initials(entry.ref, i + 1)}
-                        </span>
-                        {/* Name + service */}
-                        <div className="pc-entry-body">
-                          <div className="pc-entry-name">
+                      <div key={i} className="wh-booking-row">
+                        <span className="wh-token-chip">{token(i + 1)}</span>
+                        <Avatar variant="brand" initial={initials(entry.ref, i + 1)} size={32} />
+                        <div className="wh-booking-info">
+                          <div className="wh-booking-name">
                             {entry.isAppointment ? entry.ref : "Walk-in"}
-                            <span className="pc-entry-token">{token(i + 1)}</span>
                           </div>
-                          <div className="pc-entry-service">
+                          <div className="wh-booking-service">
                             {entry.isAppointment ? "Appointment" : "Walk-in"}
                           </div>
                         </div>
-                        {/* ETA + Call */}
-                        <div className="pc-entry-right">
-                          <span className="pc-entry-eta">{etaLabel}</span>
-                          <ServiceCompleteDialog
-                            tenantId={tenantId}
-                            branchId={resolvedBranch.id}
-                            editable={editable}
-                          />
-                        </div>
-                        <button
-                          type="button"
-                          className="pc-entry-more"
-                          aria-label="More options"
-                        >
-                          <MoreVertical size={18} strokeWidth={1.6} />
-                        </button>
+                        <span className="wh-wait-time">{etaLabel}</span>
+                        <Button variant="secondary" size="sm">Call</Button>
                       </div>
                     );
                   })}

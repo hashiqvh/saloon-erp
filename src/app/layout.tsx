@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import "./globals.css";
+import "../styles/waithere.css";
+import "../styles/waithere-mobile.css";
 import { Geist, Inter, DM_Sans, Manrope } from "next/font/google";
 import { cn } from "@/lib/utils";
 

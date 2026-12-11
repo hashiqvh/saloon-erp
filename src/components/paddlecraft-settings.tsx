@@ -1,7 +1,6 @@
 import { tenantAccess } from "@/lib/auth";
-import { Panel, Field, Hidden, Badge } from "./ui";
+import { Field, Hidden } from "./common-ui";
 import { Form } from "./form";
-import { Heading } from "./ui";
 import { mutate } from "@/app/actions";
 import { operate } from "@/app/operations-actions";
 import { AppearancePicker } from "./appearance-picker";
@@ -97,13 +96,6 @@ export async function PaddlecraftSettings({
 
   return (
     <>
-      <Heading
-        eyebrow={`${t.name.toUpperCase()} / SETTINGS`}
-        title="Settings"
-      >
-        <Badge>{data.ctx.role.name}</Badge>
-      </Heading>
-
       <SettingsBody
         tenantId={tenantId}
         tenant={{
