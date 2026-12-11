@@ -1821,3 +1821,173 @@ textarea.wh-input:focus {
   border-color: var(--wh-primary) !important;
   box-shadow: 0 0 0 3px rgba(15, 77, 54, 0.08) !important;
 }
+
+/* ── v4 local: Home compact "Shop open" pill + visible toggle (Figma 01-home) ── */
+.wh-shop-status-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  height: 40px !important;
+  padding: 0 8px 0 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid #ECE4D9 !important;
+  background: #FFFFFF !important;
+  box-sizing: border-box;
+}
+.wh-shop-status-pill .wh-shop-status-label {
+  background: #E5F2E7 !important;
+  color: #1F7A3F !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.wh-shop-status-pill .wh-shop-status-label.is-closed {
+  background: #FBEAE4 !important;
+  color: #A8432A !important;
+}
+.wh-shop-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2E9E4F;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.wh-shop-status-label.is-closed .wh-shop-status-dot {
+  background: #A8432A;
+}
+.wh-shop-status-pill .wh-shop-switch {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 22px !important;
+  border-radius: 999px !important;
+  background: #D5CDC1 !important;
+  padding: 2px !important;
+  position: relative !important;
+  border: none !important;
+  cursor: pointer;
+  flex: none;
+  display: inline-flex !important;
+  align-items: center;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: background-color 0.18s ease;
+}
+.wh-shop-status-pill .wh-shop-switch.is-on {
+  background: #0F4D36 !important;
+}
+.wh-shop-status-pill .wh-shop-switch:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.wh-shop-status-pill .wh-shop-switch-thumb {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  background: #FFFFFF !important;
+  display: block !important;
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.wh-shop-status-pill .wh-shop-switch.is-on .wh-shop-switch-thumb {
+  transform: translateX(16px);
+}
+
+/* ── v4 local: Settings — single white 230px rail card (Figma 07-settings-salon-profile) ── */
+.wh-settings-toggle-hint { display: none !important; }
+@media (min-width: 681px) {
+  .st-layout.wh-settings-layout {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 20px;
+    background: transparent;
+    min-height: 0;
+  }
+  nav.st-nav.wh-settings-nav {
+    display: flex !important;
+    flex-direction: column;
+    width: 230px !important;
+    flex: none;
+    background: #FFFFFF !important;
+    border: 1px solid #ECE4D9 !important;
+    border-radius: 18px !important;
+    padding: 6px 10px 10px !important;
+    gap: 0;
+    position: static;
+    min-height: 0;
+    align-self: flex-start;
+    box-shadow: none;
+  }
+  .wh-settings-nav .wh-settings-group {
+    margin-bottom: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0;
+  }
+  .wh-settings-nav .wh-settings-group-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8C958F;
+    margin: 18px 8px 6px;
+  }
+  .wh-settings-nav .wh-settings-group:first-child .wh-settings-group-label {
+    margin-top: 10px;
+  }
+  .wh-settings-nav .wh-settings-group-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .wh-settings-nav .wh-settings-nav-item {
+    display: flex;
+    align-items: center !important;
+    gap: 11px;
+    height: 39px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #2B3630;
+    white-space: nowrap;
+  }
+  .wh-settings-nav .wh-settings-nav-icon {
+    margin-top: 0 !important;
+    color: #6B7770;
+    display: inline-flex;
+  }
+  .wh-settings-nav .wh-settings-nav-label {
+    flex: 1;
+    font-size: 13.5px;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wh-settings-nav .wh-settings-nav-item--active {
+    background: #E3EEE5 !important;
+    color: #0F4D36 !important;
+  }
+  .wh-settings-nav .wh-settings-nav-item--active .wh-settings-nav-icon {
+    color: #0F4D36;
+  }
+  .wh-settings-layout .st-pane {
+    padding: 0 !important;
+    background: transparent;
+  }
+}

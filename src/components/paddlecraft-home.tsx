@@ -113,10 +113,98 @@ export async function PaddlecraftHome({
         ? `~${waitMin} min wait`
         : null;
 
+  const dubaiHour = Number(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", hour: "2-digit", hour12: false }).format(new Date()),
+  );
+  const greeting = dubaiHour < 12 ? "Good morning" : dubaiHour < 17 ? "Good afternoon" : "Good evening";
+  const firstName = data.tenantName.split(" ")[0];
+
   return (
     <>
+      {/* ══════════════════════════════════════════════════════
+          WAITHERE MOBILE HOME (< 768px only)
+      ══════════════════════════════════════════════════════ */}
+      <section className="whm-only whm-home" aria-label="Today at a glance">
+        <div className="whm-home-head">
+          <div className="whm-home-head-text">
+            <h1 className="whm-home-greeting" suppressHydrationWarning>
+              {greeting}, <span>{firstName}</span>
+            </h1>
+            <p className="whm-home-date" suppressHydrationWarning>
+              {todayLabel()}
+              {selectedBranch && ` · ${selectedBranch.name}`}
+            </p>
+          </div>
+          {selectedBranch && (
+            <div className="wh-shop-status-pill whm-shop-pill">
+              <span className={`wh-shop-status-label${stats?.shopStatus === "open" ? "" : " is-closed"}`}>
+                <i className="wh-shop-status-dot" aria-hidden="true" />
+                {stats?.shopStatus === "open" ? "Shop open" : "Shop closed"}
+              </span>
+              <ShopToggleCompact
+                tenantId={tenantId}
+                branchId={selectedBranch.id}
+                status={stats?.shopStatus ?? "closed"}
+                reopenAt={stats?.reopenAt?.toISOString() ?? null}
+                closedReason={stats?.closedReason ?? ""}
+                canManage={data.canManageShop}
+                editable={data.editable}
+              />
+            </div>
+          )}
+        </div>
+
+        {selectedBranch && stats && (
+          <Link href={`/t/${tenantId}/paddlecraft-bookings`} className="whm-hero">
+            <span className="whm-hero-label">Live bookings</span>
+            <span className="whm-hero-row">
+              <span className="whm-hero-value">
+                {stats.bookingsWaiting}
+                <small>waiting</small>
+              </span>
+              {waitLabel && <span className="whm-hero-chip">{waitLabel}</span>}
+            </span>
+            {stats.bookingsEntries.length > 0 && (
+              <span className="whm-hero-avatars" aria-hidden="true">
+                {stats.bookingsEntries.slice(0, 6).map((entry, i) => (
+                  <span key={i} className="whm-hero-avatar" data-tone={i % 6}>
+                    {entry.isAppointment
+                      ? (entry.ref ?? "?").slice(0, 2).toUpperCase()
+                      : `W${i + 1}`}
+                  </span>
+                ))}
+              </span>
+            )}
+            <span className="whm-hero-link">
+              View bookings <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+            </span>
+          </Link>
+        )}
+
+        {selectedBranch && (
+          <div className="whm-home-actions">
+            <div className="whm-home-action-primary">
+              <CustomerInForm
+                tenantId={tenantId}
+                branchId={selectedBranch.id}
+                editable={data.editable}
+              />
+            </div>
+            <Link
+              href={`/t/${tenantId}/paddlecraft-appointments?tab=today&new=1&branch=${selectedBranch.id}`}
+              className="whm-btn-outline"
+            >
+              <CalendarPlus size={17} strokeWidth={2} aria-hidden="true" />
+              Appointment
+            </Link>
+          </div>
+        )}
+
+        {selectedBranch && stats && <h2 className="whm-section-title">Today</h2>}
+      </section>
+
       {/* ── Desktop heading with controls ── */}
-      <div className="wh-home-header" style={{ marginBottom: 24 }}>
+      <div className="wh-home-header whd-only" style={{ marginBottom: 24 }}>
         <div className="wh-home-header-left">
           <h1 className="wh-home-greeting">
             Good morning, <span className="wh-home-name">{data.tenantName.split(' ')[0]}</span>
@@ -137,7 +225,10 @@ export async function PaddlecraftHome({
             <>
               {/* Compact Shop status pill with inline toggle */}
               <div className="wh-shop-status-pill">
-                <span className="wh-shop-status-label">{stats?.shopStatus === "open" ? "Shop open" : "Shop closed"}</span>
+                <span className={`wh-shop-status-label${stats?.shopStatus === "open" ? "" : " is-closed"}`}>
+                  <i className="wh-shop-status-dot" aria-hidden="true" />
+                  {stats?.shopStatus === "open" ? "Shop open" : "Shop closed"}
+                </span>
                 <ShopToggleCompact
                   tenantId={tenantId}
                   branchId={selectedBranch.id}
@@ -390,6 +481,38 @@ export async function PaddlecraftHome({
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Mobile: Recent activity (< 768px only) */}
+          <div className="wh-card whm-only whm-activity-card">
+            <div className="wh-card-header">
+              <div className="wh-card-header-left">
+                <h2 className="wh-card-title">Recent activity</h2>
+              </div>
+              <Link href={`/t/${tenantId}/paddlecraft-activity`} className="wh-link">
+                All →
+              </Link>
+            </div>
+            {stats.recentActivity.length > 0 ? (
+              <div className="whm-activity-list">
+                {stats.recentActivity.slice(0, 4).map((a) => (
+                  <div key={a.id} className="whm-activity-row">
+                    <span className="whm-activity-icon" aria-hidden="true">
+                      {activityIcons[a.kind] ?? <Users size={18} strokeWidth={1.8} />}
+                    </span>
+                    <span className="whm-activity-text">
+                      <span className="whm-activity-title">{activityLabels[a.kind] ?? a.kind}</span>
+                      {a.detail && a.detail !== (activityLabels[a.kind] ?? a.kind) && (
+                        <span className="whm-activity-sub">{a.detail}</span>
+                      )}
+                    </span>
+                    <span className="whm-activity-time" suppressHydrationWarning>{fmtTime(a.createdAt)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="whm-empty-note">No activity yet today.</p>
+            )}
           </div>
         </>
       ) : (

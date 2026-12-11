@@ -49,6 +49,15 @@ export function PaddlecraftShell({
     (l) => pathname === l.href || pathname.startsWith(`${l.href}/`),
   );
   const settingsHref = `/t/${tenantId}/paddlecraft-settings`;
+  // WaitHere mobile: bottom tab bar shows the five primary tabs only
+  const mobileSections = new Set([
+    "paddlecraft-home",
+    "paddlecraft-bookings",
+    "paddlecraft-appointments",
+    "paddlecraft-analytics",
+    "paddlecraft-settings",
+  ]);
+  const mobileLinks = links.filter((l) => mobileSections.has(l.section));
   const renderLink = (l: NavLink, mobile = false) => {
     const Icon = icons[l.icon as keyof typeof icons] ?? House;
     const active = current?.href === l.href;
@@ -61,7 +70,7 @@ export function PaddlecraftShell({
           aria-current={active ? "page" : undefined}
         >
           <span className="pc-nav-icon-wrap">
-            <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+            <Icon size={21} strokeWidth={active ? 2 : 1.7} aria-hidden="true" />
           </span>
           <span className="pc-nav-label">{l.label}</span>
         </Link>
@@ -125,6 +134,29 @@ export function PaddlecraftShell({
       </aside>
       
       <div className="main pc-main wh-main">
+        {/* WaitHere mobile header (< 768px only) */}
+        <header className="whm-topbar">
+          <Link href={`/t/${tenantId}/paddlecraft-home`} className="whm-topbar-brand">
+            <span className="whm-topbar-logo" aria-hidden="true">
+              <Scissors size={15} strokeWidth={2} />
+            </span>
+            <span className="whm-topbar-text">
+              <span className="whm-topbar-name">{name}</span>
+              <span className="whm-topbar-live">
+                <i aria-hidden="true" />
+                Live on Customer App
+              </span>
+            </span>
+          </Link>
+          <div className="whm-topbar-actions">
+            <button type="button" className="whm-icon-btn" aria-label="Notifications">
+              <Bell size={18} strokeWidth={1.8} />
+            </button>
+            <Link href={settingsHref} aria-label={`Account settings for ${user}`} className="whm-topbar-avatar">
+              <Avatar variant="brand" initial={user} size={34} />
+            </Link>
+          </div>
+        </header>
         {/* Top bar with breadcrumb, Live pill, bell, avatar */}
         <header className="wh-topbar">
           <div className="wh-topbar-left">
@@ -163,7 +195,7 @@ export function PaddlecraftShell({
       </div>
       
       <nav className="pc-bottom-nav" aria-label="Mobile navigation">
-        {links.map((l) => renderLink(l, true))}
+        {mobileLinks.map((l) => renderLink(l, true))}
       </nav>
     </div>
   );

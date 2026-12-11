@@ -453,6 +453,17 @@ export async function PaddlecraftAppointments({
       </div>
 
 
+      {/* Mobile: summary chips (< 768px only) */}
+      {tab === "today" && (
+        <div className="whm-only whm-appt-chips">
+          <span className="whm-chip whm-chip--green">{summary.total} today</span>
+          <span className="whm-chip whm-chip--amber">{summary.upcoming} pending</span>
+          {summary.completed > 0 && (
+            <span className="whm-chip">{summary.completed} done</span>
+          )}
+        </div>
+      )}
+
       {/* ══════════════════════════════════════════════════════════
           FILTER TOOLBAR with Search
       ══════════════════════════════════════════════════════════ */}
@@ -478,8 +489,8 @@ export async function PaddlecraftAppointments({
           APPOINTMENT SCHEDULE
       ══════════════════════════════════════════════════════════ */}
       {appointments.length === 0 ? (
-        <div style={{ padding: 40, textAlign: 'center', color: '#6B7770' }}>
-          <p style={{ fontSize: 15, margin: 0 }}>
+        <div className="wh-appt-empty" style={{ padding: 40, textAlign: 'center', color: '#6B7770' }}>
+          <p className="wh-appt-empty-text" style={{ fontSize: 15, margin: 0, color: '#6B7770' }}>
             {tab === "today" && "No appointments for today."}
             {tab === "upcoming" && "No upcoming confirmed appointments."}
             {tab === "history" && "No appointment history yet."}

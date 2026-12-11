@@ -3,7 +3,6 @@ import { useState, useActionState, startTransition, useEffect } from "react";
 import { operate } from "@/app/operations-actions";
 import type { Result } from "@/app/auth-actions";
 import { useRouter } from "next/navigation";
-import { Switch } from "@heroui/react";
 
 export function ShopToggleCompact({
   tenantId,
@@ -60,19 +59,17 @@ export function ShopToggleCompact({
   return (
     <>
       {canManage && editable && (
-        <Switch
-          isSelected={isOpen}
-          onChange={handleToggle}
-          isDisabled={pending}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isOpen}
           aria-label={isOpen ? "Close shop" : "Open shop"}
-          size="sm"
+          disabled={pending}
+          onClick={handleToggle}
+          className={`wh-shop-switch${isOpen ? " is-on" : " is-off"}`}
         >
-          <Switch.Content>
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-          </Switch.Content>
-        </Switch>
+          <span className="wh-shop-switch-thumb" aria-hidden="true" />
+        </button>
       )}
 
       {/* ── Open shop confirmation ── */}

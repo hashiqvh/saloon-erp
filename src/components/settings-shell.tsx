@@ -95,7 +95,6 @@ export function SettingsShell({
                   <span className="wh-settings-nav-icon" aria-hidden="true">{s.icon}</span>
                   <span className="wh-settings-nav-label">{s.label}</span>
                   {s.subtitle && <span className="wh-settings-nav-sub">{s.subtitle}</span>}
-                  {s.hasToggle && <span className="wh-settings-toggle-hint">Toggle</span>}
                 </button>
               ))}
             </div>
